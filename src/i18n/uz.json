@@ -1,0 +1,236 @@
+﻿{
+  "headerMin": {
+    "forHome": "Uy uchun",
+    "forOffice": "Biznesingiz uchun",
+    "coverage": "Hizmat doirasi",
+    "aboutUs": "Biz haqimizda",
+    "contacts": "Kontaktlar",
+    "vacancy": "Bo'sh ish o'rinlari",
+    "support": "Texnik qollab quvvatlash 24/7"
+  },
+  "headerLinks": {
+    "internet": "Internet",
+    "tv": "Televideniya",
+    "resources": "Ichki resurslar",
+    "saleAndNews": "Aksiyalar va yangiliklar",
+    "services": "Xizmatlar",
+    "personalCabinet": "Shaxsiy kabinet"
+  },
+  "tarifBlock": {
+    "title": "Tarif rejalar",
+    "tarifItem": {
+      "technology": "Texnologiya",
+      "infinityTraffic": "Cheksiz trafik",
+      "tasixSpeed": "TAS-IX tarmogida tezlik",
+      "freeIPTV": "Bepul IPTV",
+      "channels": "160+ kanallar"
+    },
+    "connect": "Ulanish",
+    "conditions": "\"OptiPrime\" tarif rejasidagi istalgan tarifda 12 oylik obuna faollashtirilganda \"Servis plyus\" xizmati bepul taqdim etiladi. Ushbu xizmat abonent tomonidagi Optikom provayderi tomonidan koʻrsatiladigan xizmatlar bilan bogʻliq nosozliklarni bepul bartaraf etish imkonini beradi. Xizmat narxiga sarflanadigan materiallar kirmaydi. \"OptiPrime 300\" tarifida 12 oylik obuna faollashtirilganda, abonentga Optikom provayderi xizmatlaridan foydalanish muddati davomida ikki diapazonli Wi-Fi router taqdim etiladi. Har qanday obuna (12 oy, 6 oy, 3 oy) yaxlit hisoblanadi, butun obuna muddati uchun mo'ljallangan va oylarga boʻlinmaydi. Abonent obunani faollashtirgandan soʻng dastlabki 10 kun ichida undan voz kechish va mablagʻlarni qaytarib olish huquqiga ega."
+  },
+  "servicesBlock": {
+    "title": "Bizning hizmatlar",
+    "services": {
+      "internet": "Internet",
+      "smartHome": "Aqlli uy",
+      "security": "Xavfsizlik",
+      "IPTV": "IP Televideniya",
+      "IPPhone": "IP Telefoniya",
+      "mediaPortal": "Media portali",
+      "coLocation": "Co-location",
+      "installationWork": "Montaj ishlari"
+    }
+  },
+  "resourceBlock": {
+    "title": " Ichki resurslar",
+    "freeTry": "Bepul ishlatib ko'rish"
+  },
+  "contactBlock": {
+    "application": "Ulanishga ariza qoldirish",
+    "weContact": "Tez orada Siz bilan bog'lanamiz",
+    "input": {
+      "name": "Ismingizni kiriting",
+      "phone": "Telefon raqamingizni kiriting",
+      "message": "Sizning xabaringiz",
+      "createApplication": "Ariza qoldirish"
+    }
+  },
+  "footer": {
+    "servicesForHome": {
+      "title": "Uy uchun hizmatlar",
+      "internet": "Internet",
+      "coverage": "Hizmat doirasi",
+      "tv": "Televideniya",
+      "resources": "Ichki resurslar",
+      "phone": "Telefoniya",
+      "video": "Video kuzatuv",
+      "smartHome": " Aqlli uy ",
+      "payments": "Biz qabul qilamiz"
+    },
+    "forOffice": {
+      "title": "Biznes uchun",
+      "internet": "Internet",
+      "phone": "Telefoniya",
+      "video": "Video kuzatuv"
+    },
+    "aboutCompany": {
+      "title": "Kompaniya haqida",
+      "aboutUs": "Biz haqida",
+      "contacts": "Kontaktlar",
+      "saleAndNews": "Aksiya va yangiliklar",
+      "publicOffer": "Ommaviy oferta",
+      "uzkom": "Uzkomnazorat"
+    },
+    "weContact": "Tez orada Siz bilan bog'lanamiz",
+    "input": {
+      "name": "Ismingizni kiriting",
+      "phone": "Telefon raqamingizni kiriting",
+      "message": "Sizning xabaringiz",
+      "createApplication": "Ariza qoldirish"
+    }
+  },
+  "utils": {
+    "close": "Yopish",
+    "remember": " Iltimos, arizangiz raqamini eslang",
+    "connect": "Ulanish",
+    "thanks": "Rahmat!",
+    "more": "Batafsil",
+    "wait": "Iltimos, 1-3 kun kuting, biz sizga albatta qo'ng'iroq qilamiz",
+    "sendApplication": " Murojaat qoldirish ",
+    "respond": "Rezyumeni biriktirish",
+    "cv": "Rezyume",
+    "input": {
+      "name": "Ismingizni kiriting",
+      "phone": "Telefon raqamingizni kiriting",
+      "message": "Sizning xabaringiz",
+      "flat": "Uy raqamini kiriting",
+      "apartment": "Xonadon raqamini kiriting",
+      "createApplication": "Ariza qoldirish",
+      "city": " Shaharingizni kiriting",
+      "region": "Tumaningizni kiriting",
+      "street": "Ko'changizni kiriting"
+    },
+    "ru": "Русский язык",
+    "uz": "O'zbek tili",
+    "en": "Ingliz tili"
+  },
+  "coverage": {
+    "address": "Manzilingizni kiriting",
+    "toCheckAddress": "Ulanish imkoniyatini tekshirish uchun",
+    "connect": "Ulanish",
+    "thanks": "Rahmat!",
+    "wait": "Iltimos, 1-3 kun kuting, biz sizga albatta qo'ng'iroq qilamiz"
+  },
+  "contact": {
+    "title": "Bizning kontaktlarimiz",
+    "thanksApplication": "Murojaat qilganingiz uchun tashakkur!",
+    "contacts": {
+      "addressTitle": "Manzilimiz",
+      "addressBody": "Toshkent sh., Sirg'ali tumani, 7-mavze, 33-uy, 20-ofis",
+      "supportTitle": "Qo'llab quvvatlash markazi raqami",
+      "supportBody": "+998 78 777 00 01",
+      "emailTitle": "Elektron pochtamiz",
+      "emailBody": "info@optikom.uz"
+    }
+  },
+  "vacancy": {
+    "title": "Bo'sh ish o'rinlari",
+    "thanksApplication": "Murojaat qilganingiz uchun tashakkur!",
+    "contacts": {
+      "addressTitle": "Manzilimiz",
+      "addressBody": "Toshkent sh., Sirg'ali tumani, 7-mavze, 33-uy, 20-ofis",
+      "supportTitle": "Qo'llab quvvatlash markazi raqami",
+      "supportBody": "+998 78 777 00 01",
+      "emailTitle": "Elektron pochtamiz",
+      "emailBody": "info@optikom.uz"
+    }
+  },
+  "tariff": {
+    "title": "Tarif rejalar",
+    "speed": " Kunduzgi tezlikni tanlang",
+    "roundTheClock": "Tezlik kunu-tun bir xil",
+    "subscribe": "Obuna sotib oling",
+    "mbs": "Mbit/s",
+    "month": "oy",
+    "sum": "so'm",
+    "additions": {
+      "first": {
+        "title": "Texnologiya",
+        "body": "GPON/FTTx trafik cheksiz"
+      },
+      "second": {
+        "title": "TAS-IX tarmog'iga kirish tezligi",
+        "body": "200 Mbit/s"
+      }
+    }
+  },
+  "internet": {
+    "title": "Nima uchun Optikomdan Internetni tanlash kerak?",
+    "additions": {
+      "first": {
+        "title": "Hamma onlayn bo'lsa ham ishonchli aloqa",
+        "body": "Aloqa kanallarining yuqori o'tkazuvchanligi"
+      },
+      "second": {
+        "title": "Optimal tezlik",
+        "body": "Tariflarning katta tanlovi. Sizga mos keladigan narsani topishingiz mumkin"
+      },
+      "third": {
+        "title": "Elektrsiz ishlash imkoniyati",
+        "body": "Bizning routerimiz akkumulyator bilan ishlaydi, bu sizga elektr ta'minoti o'chirilgan bo'lsa ham ishlash imkonini beradi"
+      },
+      "fourth": {
+        "title": "To'lovning qulay usullari",
+        "body": "Barcha turdagi onlayn to'lovlar"
+      }
+    },
+    "connect": {
+      "title": "Qanday ulanish kerak?",
+      "steps": {
+        "first": {
+          "title": "Arizangizni yuboring",
+          "body": "Biz sizga qo'ng'iroq qilamiz va ulanish haqida ma'lumot beramiz"
+        },
+        "second": {
+          "title": "O'rnatuvchini kuting",
+          "body": "Mutaxassis niqob va qo‘lqop kiygan holda yetib keladi va kerakli jihozlarni bepul ulab beradi."
+        },
+        "third": {
+          "title": "Internetga ulaning",
+          "body": "Uyda Internet, aloqa va televizordan bahramand bo'ling"
+        }
+      }
+    }
+  },
+  "service": {
+    "additional": "Qo'shimcha xizmatlar",
+    "more": "Ko'proq xizmatlar",
+    "services": {
+      "first": "Internet",
+      "second": "Aqlli uy",
+      "third": "Videokuzatuv",
+      "fourth": "IP Televideniya",
+      "fifth": "IP Televideniya",
+      "sixth": "Media portali",
+      "seventh": "Co-location"
+    }
+  },
+  "aboutUs": {
+    "aboutOptikom": "Optikom kompaniyasi IT sohasida katta tajribaga ega bo'lgan professional ishqibozlar jamoasi tomonidan foydalanuvchilarning barcha ehtiyojlarini o'rgangan holda yaratilgan. Bizning ustuvor vazifamiz - har bir mijozga g'amxo'rlik qilish va benuqson xizmat!",
+    "features": {
+      "first": "Passiv optik tarmoq",
+      "second": "Ilg'or innovatsion texnologiyalar",
+      "third": "Professional mutaxassislar jamoasi"
+    },
+    "team": "OPTIKOM jamoasi"
+  },
+  "tv": {
+    "title": "Qaysi kanalni ko'rmoqchisiz?",
+    "more": "Yana kanallar"
+  },
+  "news": {
+    "title": "Aktsiyalar va yangiliklar",
+    "sale": "Aktsiyalar",
+    "newsTitle": "Yangiliklar"
+  }
+}
