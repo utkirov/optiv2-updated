@@ -77,7 +77,8 @@ export default {
   },
   async created() {
     try {
-      const response = await axios.get(`https://admin.optikom.uz/api/v1/web/tariffs`);
+      // ОБНОВЛЕННЫЙ ЭНДПОИНТ
+      const response = await axios.get(`https://admin.optikom.uz/api/v1/web/new/tariffs`);
       this.opti = response.data.data.list;
     } catch (error) {
       console.error("Не удалось загрузить тарифы:", error);
@@ -96,7 +97,8 @@ export default {
 
       const {name, phone, selectedTariff} = this;
 
-      axios.post(`https://admin.optikom.uz/api/v1/web/send-ticket?name=${name}&phone=${phone}&tariff_name=${selectedTariff.name}&daytime_speed=${selectedTariff.daytimeSpeed}&period=${selectedTariff.period}&price=${selectedTariff.price}`)
+      // При отправке заявки берем цену из объекта тарифа (price)
+      axios.post(`https://admin.optikom.uz/api/v1/web/send-ticket?name=${name}&phone=${phone}&tariff_name=${selectedTariff.name}&daytime_speed=${selectedTariff.currentSpeed}&period=${selectedTariff.period}&price=${selectedTariff.currentPrice}`)
           .then(response => {
             this.successMessage = response.data.message;
             this.isSuccessDialogActive = true;
