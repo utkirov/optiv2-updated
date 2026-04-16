@@ -52,7 +52,7 @@ export default {
   methods: {
     async changeCrntPage() {
       this.currentPage += 1;
-      let DATA_FROM_API = await axios.get(`https://admin.optikom.uz/api/v1/web/tv/getList?page=${this.currentPage}`);
+      let DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/tv/getList?page=${this.currentPage}`);
       let data = DATA_FROM_API.data.data.list;
       for (let i = 0; i < data.length; i++) {
         this.canals.push(data[i]);
@@ -61,7 +61,7 @@ export default {
   },
   async created() {
 
-    const DATA_FROM_API = await axios.get(`https://admin.optikom.uz/api/v1/web/tv/getList?page=${this.currentPage}`);
+    const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/tv/getList?page=${this.currentPage}`);
     this.lastPage = DATA_FROM_API.data.data.lastPage
     this.canals = DATA_FROM_API.data.data.list;
   }

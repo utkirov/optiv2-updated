@@ -43,9 +43,6 @@ export default {
     setLocaleSelect() {
       localStorage.setItem('lang', this.selectedCountry.code)
       window.location.reload();
-      this.$i18n.locale = this.selectedCountry.code;
-      
-
     },
   },
   created() {

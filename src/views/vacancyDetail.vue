@@ -35,7 +35,7 @@ export default {
 
   },
   async created() {
-    const vacancy = await axios.get(`https://admin.optikom.uz/api/v1/web/getVacancyDetail`, {
+    const vacancy = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getVacancyDetail`, {
       headers: {
         'lang': 'ru',
         'vacancy-id': this.$route.params.id

@@ -57,7 +57,7 @@
           <h1>
             {{ title }}
           </h1>
-          <div class="body" v-html="vacancy_text">
+          <div class="body" v-html="safeVacancyText">
 
           </div>
           <div class="vacancy__btn">
@@ -77,10 +77,16 @@
 <script>
 import {maska} from "maska";
 import axios from "axios";
+import { sanitizeHtml } from "@/utils/sanitize";
 
 export default {
   name: "vacancyDetail-body",
   props: ['vacancy_text', 'title', 'vacancy_id'],
+  computed: {
+    safeVacancyText() {
+      return sanitizeHtml(this.vacancy_text)
+    }
+  },
   data: function () {
     return {
       active: false,
@@ -106,7 +112,7 @@ export default {
       data.append('file', imagefile.files[0])
       data.append('name', s.name)
       data.append('phone', s.phone)
-      axios.post('https://admin.optikom.uz/api/v1/web/postVacancy', data, {
+      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/postVacancy`, data, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }

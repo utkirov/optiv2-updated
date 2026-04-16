@@ -42,7 +42,7 @@ export default {
   },
   async created() {
     const lang = localStorage.getItem('lang')
-    const DATA_FROM_API = await axios.get(`https://admin.optikom.uz/api/v1/web/getEmployeeList?lang=${lang}`);
+    const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getEmployeeList?lang=${lang}`);
     this.team = DATA_FROM_API.data.data;
 
 

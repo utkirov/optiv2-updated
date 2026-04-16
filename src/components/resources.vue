@@ -210,7 +210,7 @@ export default {
 
   async created() {
 
-    const DATA_FROM_API = await axios.get("https://admin.optikom.uz/api/v1/web/getOptimedia");
+    const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getOptimedia`);
     this.dataFromApi = DATA_FROM_API.data.data;
 
 

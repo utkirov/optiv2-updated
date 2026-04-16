@@ -48,7 +48,7 @@ export default {
   async created() {
     const lang = localStorage.getItem('lang') || 'ru';
     try {
-      const banner = await axios.get('https://admin.optikom.uz/api/v1/web/getBanners', {
+      const banner = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getBanners`, {
         params: { lang: lang },
         headers: {
           lang: lang,
@@ -57,7 +57,7 @@ export default {
       });
       this.bannerArray = banner.data.data
     } catch (e) {
-      console.error(e);
+      // silent
     }
   }
 }

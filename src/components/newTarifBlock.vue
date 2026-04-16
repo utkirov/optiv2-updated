@@ -78,10 +78,9 @@ export default {
   async created() {
     try {
       // ОБНОВЛЕННЫЙ ЭНДПОИНТ
-      const response = await axios.get(`https://admin.optikom.uz/api/v1/web/new/tariffs`);
+      const response = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/new/tariffs`);
       this.opti = response.data.data.list;
     } catch (error) {
-      console.error("Не удалось загрузить тарифы:", error);
     }
   },
   methods: {
@@ -98,7 +97,7 @@ export default {
       const {name, phone, selectedTariff} = this;
 
       // При отправке заявки берем цену из объекта тарифа (price)
-      axios.post(`https://admin.optikom.uz/api/v1/web/send-ticket?name=${name}&phone=${phone}&tariff_name=${selectedTariff.name}&daytime_speed=${selectedTariff.currentSpeed}&period=${selectedTariff.period}&price=${selectedTariff.currentPrice}`)
+      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/send-ticket?name=${name}&phone=${phone}&tariff_name=${selectedTariff.name}&daytime_speed=${selectedTariff.currentSpeed}&period=${selectedTariff.period}&price=${selectedTariff.currentPrice}`)
           .then(response => {
             this.successMessage = response.data.message;
             this.isSuccessDialogActive = true;
@@ -107,8 +106,7 @@ export default {
             this.phone = '';
             this.selectedTariff = null;
           })
-          .catch(function (error) {
-            console.log(error);
+          .catch(function () {
             alert('Произошла ошибка при отправке заявки.');
           });
     },

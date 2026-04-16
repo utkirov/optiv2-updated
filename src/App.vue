@@ -38,7 +38,7 @@ export default {
   },
   created() {
     if(this.$route.fullPath=== "/ref=mf") {
-      window.location.replace("https://admin.optikom.uz/api/v1/redirect");
+      window.location.replace(`${process.env.VUE_APP_API_BASE}/api/v1/redirect`);
     }
   }
 }

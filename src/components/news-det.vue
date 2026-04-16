@@ -15,6 +15,7 @@
 
 <script>
 import axios from "axios";
+import { sanitizeHtml } from "@/utils/sanitize";
 
 export default {
   name: "news-det",
@@ -29,16 +30,16 @@ export default {
     let routeId = this.$route.params.id;
     const lang = localStorage.getItem('lang') || 'ru';
     try {
-      const DATA_FROM_API = await axios.get(`https://admin.optikom.uz/api/v1/web/getArticleDetail/id=${routeId}`, {
+      const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getArticleDetail/id=${routeId}`, {
         params: { lang: lang },
         headers: { 'lang': lang }
       });
       let news = DATA_FROM_API.data.data;
       this.name = news.name;
-      this.text = news.text;
+      this.text = sanitizeHtml(news.text);
       this.poster = news.poster;
     } catch (e) {
-      console.error(e);
+      // silent — страница покажет пустой контент
     }
   },
 }

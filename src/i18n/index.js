@@ -7,7 +7,6 @@ export const defaultLocale = 'ru'
 if (lang === null) {
     localStorage.setItem('lang', defaultLocale)
 }
-console.log()
 
 export const languages = {
     en, ru, uz

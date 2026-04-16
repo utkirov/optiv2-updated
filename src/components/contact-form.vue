@@ -30,8 +30,8 @@
                 type="text">
          <textarea v-model="message" :placeholder="$t('utils.input.message')" required>
         </textarea>
-         <button class="btn" data-cursor-hover @click="form">
-           {{ $t('utils.sendApplication') }}
+         <button class="btn" data-cursor-hover @click="form" :disabled="loading">
+           {{ loading ? $t('utils.sending') : $t('utils.sendApplication') }}
          </button>
        </div>
 
@@ -56,31 +56,33 @@ export default {
       active: false,
       input1: '',
       input2: '',
-      mes: ''
+      mes: '',
+      loading: false
 
     }
   },
   directives: {maska},
   methods: {
     form() {
-      axios.post('https://admin.optikom.uz/api/v1/web/postTicket', {
-        name: this.name,
+      if (!this.name.trim() || this.name.trim().length < 2) return
+      if (!this.phone || this.phone.replace(/\D/g, '').length < 9) return
+      this.loading = true
+      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/postTicket`, {
+        name: this.name.trim(),
         phone: this.phone,
-        message: this.message,
+        message: this.message.trim(),
         tariff_id: null,
       }, {
         headers: {
-          lang: 'ru'
+          lang: localStorage.getItem('lang') || 'ru'
         }
       })
-          .then(response => (this.mes = response.data.message, this.active = true))
-          .catch(function (error) {
-            console.log(error);
-          });
-
-      console.log(this.mes)
-
-
+        .then(response => {
+          this.mes = response.data.message
+          this.active = true
+        })
+        .catch(function () {})
+        .finally(() => { this.loading = false })
     },
 
   }

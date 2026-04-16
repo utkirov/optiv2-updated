@@ -1,29 +1,5 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import mainPage from '../views/mainPage.vue'
-import internet from "@/views/internet";
-import tv from "@/views/tv";
-import news from "@/views/news";
-import newsDetail from "@/views/newsDetail";
-import about from "@/views/about";
-import contacts from "@/views/contacts";
-import vacancy from "@/views/vacancy";
-import vacancyDetail from "@/views/vacancyDetail";
-import corporate from "@/views/corporate";
-import coverage from "@/views/coverage";
-import services from "@/views/services";
-import home from "@/views/home";
-import notFound from "@/views/page404"
-import optiMan from "@/views/optiMan";
-import cabinetOptiman from "@/views/cabinetOptiman";
-import documents from "@/components/documents";
-
-
-
-
-
-
-
 
 Vue.use(VueRouter)
 
@@ -31,80 +7,68 @@ const routes = [
     {
         path: '/',
         name: 'home',
-        component: mainPage
+        component: () => import('../views/mainPage.vue')
     },
     {
         path: '/internet',
         name: 'internet',
-        component: internet
+        component: () => import('@/views/internet.vue')
     },
     {
         path: '/tv',
         name: 'tv',
-        component: tv
+        component: () => import('@/views/tv.vue')
     },
     {
         path: '/article',
         name: 'news',
-        component: news,
-
+        component: () => import('@/views/news.vue')
     },
     {
         path: '/about',
         name: 'about',
-        component: about,
-
+        component: () => import('@/views/about.vue')
     },
     {
         path: '/contact',
         name: 'contact',
-        component: contacts,
-
+        component: () => import('@/views/contacts.vue')
     },
     {
         path: '/vacancy',
-        name: 'vacancyr',
-        component: vacancy,
-
+        name: 'vacancy',
+        component: () => import('@/views/vacancy.vue')
     },
     {
         path: '/corporate',
         name: 'corporates',
-        component: corporate,
-
+        component: () => import('@/views/corporate.vue')
     },
     {
         path: '/coverage',
         name: 'coverages',
-        component: coverage,
-
+        component: () => import('@/views/coverage.vue')
     },
     {
         path: '/services',
         name: 'service',
-        component: services,
-
+        component: () => import('@/views/services.vue')
     },
     {
         path: '/home',
         name: 'homePage',
-        component: home,
-
+        component: () => import('@/views/home.vue')
     },
     {
         path: '/documents',
         name: 'documents',
-        component: documents,
-
+        component: () => import('@/components/documents.vue')
     },
-    {path: '/article/show/:id-:slug', component: newsDetail, name: 'newsDetail'},
-    {path: '/vacancyDetail/:id', component: vacancyDetail, name: 'vacancyDetail', props: true},
-    {path: '/optiman', component: optiMan, name: 'cheackPage'},
-    {path: '/optimanCabinet', component: cabinetOptiman, name: 'checkCabinet'},
-    { path: "/:pathMatch(.*)*", name: "NotFound", component: notFound },
-
-
-
+    {path: '/article/show/:id-:slug', component: () => import('@/views/newsDetail.vue'), name: 'newsDetail'},
+    {path: '/vacancyDetail/:id', component: () => import('@/views/vacancyDetail.vue'), name: 'vacancyDetail', props: true},
+    {path: '/optiman', component: () => import('@/views/optiMan.vue'), name: 'checkPage'},
+    {path: '/optimanCabinet', component: () => import('@/views/cabinetOptiman.vue'), name: 'checkCabinet'},
+    { path: "/:pathMatch(.*)*", name: "NotFound", component: () => import('@/views/page404.vue') },
 ]
 
 const router = new VueRouter({
@@ -114,7 +78,6 @@ const router = new VueRouter({
         return { x: 0, y: 0 }
     },
     routes,
-
 })
 
 export default router

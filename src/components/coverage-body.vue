@@ -120,7 +120,7 @@ export default {
   directives: {maska},
   methods: {
     async cityAction(event) {
-      const districts = await axios.get(`https://admin.optikom.uz/api/v1/web/addresses/getDistricts?city_id=${event.target.value}`);
+      const districts = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/addresses/getDistricts?city_id=${event.target.value}`);
 
       this.districtShow = false;
       this.districts = districts.data.data;
@@ -128,7 +128,7 @@ export default {
     },
     async districtAction(event) {
       this.district = event.target.value
-      const streets = await axios.get(`https://admin.optikom.uz/api/v1/web/addresses/getStreets?district_id=${event.target.value}`);
+      const streets = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/addresses/getStreets?district_id=${event.target.value}`);
       this.streetShow = false;
       this.streets = streets.data.data;
 
@@ -155,7 +155,7 @@ export default {
 
 
     form(e) {
-      axios.post('https://admin.optikom.uz/api/v1/web/postTicket', {
+      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/postTicket`, {
         name: this.name,
         phone: this.phone,
         tariff_id: '',

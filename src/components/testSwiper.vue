@@ -109,24 +109,20 @@ export default {
 
     })
 
-    console.log(swiper)
   },
   methods: {
     sendTicket(tariff) {
       this.selectedTariff = tariff
       this.active1 = true
-      console.log(tariff)
     },
     postTicket(e) {
-      axios.post(`https://admin.optikom.uz/api/v1/web/send-ticket?name=${this.name}&phone=${this.phone}&tariff_name=${this.selectedTariff.name}&daytime_speed=${this.selectedTariff.daytimeSpeed}&period=${this.selectedTariff.period}&price=${this.selectedTariff.price}`,)
+      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/send-ticket?name=${this.name}&phone=${this.phone}&tariff_name=${this.selectedTariff.name}&daytime_speed=${this.selectedTariff.daytimeSpeed}&period=${this.selectedTariff.period}&price=${this.selectedTariff.price}`,)
           .then(response => {
             this.mes = response.data.message
             this.active2 = true
             this.active1 = false
           })
-          .catch(function (error) {
-            console.log(error);
-          });
+          .catch(function () {});
 
       e.preventDefault();
 

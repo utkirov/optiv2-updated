@@ -52,7 +52,8 @@
       "name": "Ismingizni kiriting",
       "phone": "Telefon raqamingizni kiriting",
       "message": "Sizning xabaringiz",
-      "createApplication": "Ariza qoldirish"
+      "createApplication": "Ariza qoldirish",
+      "send": "Yuborish"
     }
   },
   "footer": {
@@ -97,6 +98,7 @@
     "more": "Batafsil",
     "wait": "Iltimos, 1-3 kun kuting, biz sizga albatta qo'ng'iroq qilamiz",
     "sendApplication": " Murojaat qoldirish ",
+    "sending": "Yuborilmoqda...",
     "respond": "Rezyumeni biriktirish",
     "cv": "Rezyume",
     "input": {

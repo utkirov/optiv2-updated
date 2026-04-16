@@ -35,6 +35,7 @@
 
 <script>
 import axios from "axios";
+import { sanitizeHtml } from "@/utils/sanitize";
 
 export default {
   name: "news-item",
@@ -59,12 +60,15 @@ export default {
     async uploadNews() {
       const lang = localStorage.getItem('lang') || 'ru';
       const type = this.news ? 'news' : 'promo';
-      const DATA_FROM_API = await axios.get(`https://admin.optikom.uz/api/v1/web/getArticleList`, {
+      const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getArticleList`, {
         params: { page: this.currentPage, lang: lang },
         headers: { 'type': type, 'lang': lang }
       });
       this.lastPage = DATA_FROM_API.data.data.lastPage;
-      this.newsItems = DATA_FROM_API.data.data.list;
+      this.newsItems = DATA_FROM_API.data.data.list.map(item => ({
+        ...item,
+        text: sanitizeHtml(item.text)
+      }));
     },
   },
   async created() {

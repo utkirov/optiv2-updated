@@ -28,8 +28,8 @@
               {{ $t('headerMin.contacts') }}
             </router-link>
           </li>
-          <li :class="{ active: this.$route.name === 'vacancyr' }">
-            <router-link :to="{ name: 'vacancyr' }">
+          <li :class="{ active: this.$route.name === 'vacancy' }">
+            <router-link :to="{ name: 'vacancy' }">
               {{ $t('headerMin.vacancy') }}
             </router-link>
           </li>
@@ -199,7 +199,7 @@
               </router-link>
             </li>
             <li :class="{ active: this.$route.name === 'vacancy' }">
-              <router-link :to="{ name: 'vacancyr' }">
+              <router-link :to="{ name: 'vacancy' }">
                 {{ $t('headerMin.vacancy') }}
               </router-link>
             </li>
@@ -241,24 +241,34 @@ export default {
       this.burger = false;
       document.querySelector("body").classList.remove("overflow");
     },
+    safeNavigate(url) {
+      try {
+        const parsed = new URL(url)
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          window.location.href = url
+        }
+      } catch (e) {
+        // невалидный URL — игнорируем
+      }
+    },
     async checkOptiMan(url) {
       const DATA_FROM_API = await axios.get(
-          "https://admin.optikom.uz/api/v1/check"
+          `${process.env.VUE_APP_API_BASE}/api/v1/check`
       );
       let optiman = DATA_FROM_API.data.data.optiMan;
       if (optiman === true) {
-        window.location.href = url;
+        this.safeNavigate(url);
       } else {
         window.location.href = "/optiman";
       }
     },
     async cheackCabinet(url) {
       const DATA_FROM_API = await axios.get(
-          "https://admin.optikom.uz/api/v1/check"
+          `${process.env.VUE_APP_API_BASE}/api/v1/check`
       );
       let optiman = DATA_FROM_API.data.data.optiMan;
       if (optiman === true) {
-        window.location.href = url;
+        this.safeNavigate(url);
       } else {
         window.location.href = "/optimanCabinet";
       }
