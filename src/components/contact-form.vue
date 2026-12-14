@@ -30,6 +30,7 @@
                 type="text">
          <textarea v-model="message" :placeholder="$t('utils.input.message')" required>
         </textarea>
+         <p v-if="error" class="form__error">{{ error }}</p>
          <button class="btn" data-cursor-hover @click="form" :disabled="loading">
            {{ loading ? $t('utils.sending') : $t('utils.sendApplication') }}
          </button>
@@ -49,7 +50,7 @@ export default {
   name: "contact-form",
   data: function () {
     return {
-      illustUrl: 'img/support.png',
+      illustUrl: 'img/support.webp',
       name: '',
       phone: '',
       message: '',
@@ -57,15 +58,23 @@ export default {
       input1: '',
       input2: '',
       mes: '',
-      loading: false
+      loading: false,
+      error: ''
 
     }
   },
   directives: {maska},
   methods: {
     form() {
-      if (!this.name.trim() || this.name.trim().length < 2) return
-      if (!this.phone || this.phone.replace(/\D/g, '').length < 9) return
+      this.error = ''
+      if (!this.name.trim() || this.name.trim().length < 2) {
+        this.error = this.$t('contactBlock.input.nameError')
+        return
+      }
+      if (!this.phone || this.phone.replace(/\D/g, '').length < 9) {
+        this.error = this.$t('contactBlock.input.phoneError')
+        return
+      }
       this.loading = true
       axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/postTicket`, {
         name: this.name.trim(),
@@ -81,7 +90,7 @@ export default {
           this.mes = response.data.message
           this.active = true
         })
-        .catch(function () {})
+        .catch(() => { this.error = this.$t('utils.sendError') })
         .finally(() => { this.loading = false })
     },
 
@@ -118,6 +127,13 @@ export default {
   max-width: 600px;
   justify-content: center;
   box-shadow: 0 0 40px rgba(0,0,0,0.1);
+
+  &__error {
+    color: #e53935;
+    font-size: 0.85rem;
+    margin: -15px 0 15px;
+    padding-left: 8px;
+  }
 
   input {
     padding: 25px 50px;

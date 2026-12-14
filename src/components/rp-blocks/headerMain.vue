@@ -8,10 +8,11 @@
               {{ $t('headerMin.forHome') }}
             </router-link>
           </li>
-          <li :class="{ active: this.$route.name === 'corporates' }">
-            <router-link :to="{ name: 'corporates' }">
+          <li>
+            <!-- Ведёт на отдельный сайт для бизнеса, а не на внутренний маршрут -->
+            <a :href="businessUrl">
               {{ $t('headerMin.forOffice') }}
-            </router-link>
+            </a>
           </li>
           <li :class="{ active: this.$route.name === 'coverages' }">
             <router-link :to="{ name: 'coverages' }">
@@ -77,7 +78,9 @@
             </router-link>
           </li>
           <li>
-            <a href="https://optimedia.uz" target="_blank">
+            <!-- Ресурсы доступны только из сети Optikom, поэтому сначала
+                 спрашиваем /api/v1/check, а не ведём сразу на optimedia.uz -->
+            <a href="#!" @click="checkOptiMan('https://optimedia.uz')">
               {{ $t('headerLinks.resources') }}
             </a>
           </li>
@@ -148,7 +151,7 @@
               </router-link>
             </li>
             <li>
-              <a href="https://optimedia.uz" target="_blank">
+              <a href="#!" @click="checkOptiMan('https://optimedia.uz')">
                 {{ $t('headerLinks.resources') }}
               </a>
             </li>
@@ -178,10 +181,10 @@
                 {{ $t('headerMin.forHome') }}
               </router-link>
             </li>
-            <li :class="{ active: this.$route.name === 'corporates' }">
-              <router-link :to="{ name: 'corporates' }">
+            <li>
+              <a :href="businessUrl">
                 {{ $t('headerMin.forOffice') }}
-              </router-link>
+              </a>
             </li>
             <li :class="{ active: this.$route.name === 'coverages' }">
               <router-link :to="{ name: 'coverages' }">
@@ -229,6 +232,7 @@ export default {
     return {
       logoUrl: "img/optikom.svg",
       burger: false,
+      businessUrl: "https://business.optikom.uz",
     };
   },
 
@@ -252,13 +256,19 @@ export default {
       }
     },
     async checkOptiMan(url) {
-      const DATA_FROM_API = await axios.get(
-          `${process.env.VUE_APP_API_BASE}/api/v1/check`
-      );
-      let optiman = DATA_FROM_API.data.data.optiMan;
-      if (optiman === true) {
-        this.safeNavigate(url);
-      } else {
+      try {
+        const DATA_FROM_API = await axios.get(
+            `${process.env.VUE_APP_API_BASE}/api/v1/check`
+        );
+        let optiman = DATA_FROM_API.data.data.optiMan;
+        if (optiman === true) {
+          this.safeNavigate(url);
+        } else {
+          window.location.href = "/optiman";
+        }
+      } catch (e) {
+        // Проверку выполнить не удалось. Вести на ресурс нельзя — снаружи сети
+        // он не откроется, и человек упрётся в пустую страницу без объяснений.
         window.location.href = "/optiman";
       }
     },

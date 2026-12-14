@@ -58,27 +58,27 @@ export default {
       servicePosters: [
         {
           name: this.$t('service.services.first'),
-          imgUrl: 'img/services/service-1.png'
+          imgUrl: 'img/services/service-1.webp'
         },
         {
           name: this.$t('service.services.second'),
-          imgUrl: 'img/services/service-2.png'
+          imgUrl: 'img/services/service-2.webp'
         },
         {
           name: this.$t('service.services.third'),
-          imgUrl: 'img/services/service-3.png'
+          imgUrl: 'img/services/service-3.webp'
         },
         {
           name: this.$t('service.services.fourth'),
-          imgUrl: 'img/services/service-4.png'
+          imgUrl: 'img/services/service-4.webp'
         },
         {
           name: this.$t('service.services.fifth'),
-          imgUrl: 'img/services/service-5.png'
+          imgUrl: 'img/services/service-5.webp'
         },
         {
           name: this.$t('service.services.sixth'),
-          imgUrl: 'img/services/service-6.png'
+          imgUrl: 'img/services/service-6.webp'
         },
         {
           name: this.$t('service.services.seventh'),

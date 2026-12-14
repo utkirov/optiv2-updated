@@ -57,9 +57,9 @@ export default {
   name: "filmItemOnly",
   props: {
     film: {
-      type: Array,
+      type: Object,
       default: function () {
-        return [];
+        return {};
       }
     },
 

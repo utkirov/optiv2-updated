@@ -1,11 +1,5 @@
 <template>
   <div id="app">
-<!--    <cursor-fx-->
-<!--        color="#5463ff"-->
-<!--        color-hover="#fff"-->
-
-
-<!--    ></cursor-fx>-->
     <transition name="slide-fade" mode="out-in" >
       <router-view></router-view>
     </transition>

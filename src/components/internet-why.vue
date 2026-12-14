@@ -84,7 +84,7 @@ export default {
   name: "internet-why",
   data: function () {
     return {
-      router: 'img/router.png'
+      router: 'img/router.webp'
     }
   }
 }

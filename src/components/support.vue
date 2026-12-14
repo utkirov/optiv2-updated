@@ -26,12 +26,15 @@
         <div class="support__form">
           <div v-scroll-reveal="{ delay: 200 }" class="form">
             <form @submit="form" action="#!">
-              <input v-model="name" :placeholder="$t('contactBlock.input.name')" required type="text">
-              <input v-model="phone" v-maska="'+998(##)-###-##-##'" :placeholder="$t('contactBlock.input.phone')" required
+              <input v-model="name" :placeholder="$t('contactBlock.input.name')" type="text">
+              <span v-if="errors.name" class="field-error">{{ errors.name }}</span>
+              <input v-model="phone" v-maska="'+998(##)-###-##-##'" :placeholder="$t('contactBlock.input.phone')"
                      type="text">
+              <span v-if="errors.phone" class="field-error">{{ errors.phone }}</span>
               <textarea v-model="message" :placeholder="$t('contactBlock.input.message')" required>
 
         </textarea>
+              <span v-if="errors.submit" class="field-error">{{ errors.submit }}</span>
               <button class="btn" data-cursor-hover :disabled="loading">
                 {{ loading ? $t('utils.sending') : $t('contactBlock.input.send') }}
               </button>
@@ -67,24 +70,28 @@ export default {
 
   data: function () {
     return {
-      illustUrl: 'img/support.png',
+      illustUrl: 'img/support.webp',
       name: '',
       phone: '',
       message: '',
       active: false,
-      input1: '',
-      input2: '',
       mes: '',
-      loading: false
-
+      loading: false,
+      errors: {}
     }
   },
   directives: {maska},
   methods: {
     form(e) {
       e.preventDefault();
-      if (!this.name.trim() || this.name.trim().length < 2) return
-      if (!this.phone || this.phone.replace(/\D/g, '').length < 9) return
+      this.errors = {};
+      if (!this.name.trim() || this.name.trim().length < 2) {
+        this.errors.name = this.$t('contactBlock.input.nameError') || 'Введите имя (минимум 2 символа)';
+      }
+      if (!this.phone || this.phone.replace(/\D/g, '').length < 9) {
+        this.errors.phone = this.$t('contactBlock.input.phoneError') || 'Введите корректный номер телефона';
+      }
+      if (Object.keys(this.errors).length) return;
       this.loading = true
       axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/postTicket`, {
         name: this.name.trim(),
@@ -100,7 +107,8 @@ export default {
           this.mes = response.data.message
           this.active = true
         })
-        .catch(function () {})
+        // Пересоздаём объект целиком: во Vue 2 новый ключ у существующего объекта не реактивен
+        .catch(() => { this.errors = { ...this.errors, submit: this.$t('utils.sendError') } })
         .finally(() => { this.loading = false })
     },
 
@@ -139,31 +147,46 @@ export default {
 
       }
 
-      input {
-        padding: 25px 30px;
+      input, textarea {
         width: 100%;
-        margin-bottom: 30px;
-        border: 1px solid #DDDDDE;
-        border-radius: 25px;
+        padding: 14px 20px;
+        background: #f4f5fc;
+        border: 1.5px solid transparent;
+        border-radius: 14px;
+        font-size: 0.95rem;
+        color: #1a1a2e;
+        outline: none;
+        transition: all 0.2s ease;
+        margin-bottom: 14px;
+        font-family: inherit;
+        resize: none;
+
+        &::placeholder { color: #9fa3b8; }
+        &:focus {
+          background: #fff;
+          border-color: #5c67ff;
+          box-shadow: 0 0 0 4px rgba(92, 103, 255, 0.10);
+        }
       }
 
-      ::placeholder {
-        color: $colorBlack;
-      }
-
-      textarea {
-        width: 100%;
-        padding: 25px 30px;
-        border: 1px solid #DDDDDE;
-        border-radius: 25px;
-        margin-bottom: 30px;
+      .field-error {
+        color: #e53935;
+        font-size: 0.8rem;
+        margin-top: -10px;
+        margin-bottom: 10px;
+        padding-left: 8px;
+        display: block;
       }
 
       button {
         width: 100%;
-        padding: 25px;
+        padding: 15px 24px;
         text-align: center;
         justify-content: center;
+        border-radius: 14px;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 6px;
       }
     }
 
@@ -246,15 +269,6 @@ export default {
 
         .form {
           padding: 30px;
-
-          input {
-            padding: 20px 30px;
-            margin-bottom: 20px;
-          }
-
-          textarea {
-            padding: 20px 30px;
-          }
         }
       }
 
@@ -284,18 +298,6 @@ export default {
         .form {
           padding: 20px;
           border-radius: 20px;
-
-          input {
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-          }
-
-          textarea {
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-          }
         }
       }
 

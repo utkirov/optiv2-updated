@@ -74,8 +74,10 @@ const routes = [
 const router = new VueRouter({
     mode: 'history',
     base: process.env.BASE_URL,
+    // Мгновенно, без плавной прокрутки: высота документа при смене маршрута
+    // меняется на тысячи пикселей, и smooth-анимация мотала страницу вверх-вниз.
     scrollBehavior() {
-        return { x: 0, y: 0 }
+        return { x: 0, y: 0, behavior: 'instant' }
     },
     routes,
 })

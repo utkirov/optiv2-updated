@@ -101,10 +101,8 @@
 
           <div class="payments">
             <img src="../../assets/payments/click.png" alt="click"/>
-            <img src="../../assets/payments/humans.png" alt="humans"/>
             <img src="../../assets/payments/payme.png" alt="payme"/>
             <img src="../../assets/payments/paynet.png" alt="paynet"/>
-            <img src="../../assets/payments/uzum.png" alt="upay"/>
             <img
                 src="../../assets/payments/kapitalbank.png"
                 alt="kapitalbank"
@@ -283,15 +281,15 @@ export default {
         flex-wrap: wrap;
         gap: 20px 6%;
         align-items: center;
-        justify-content: center;
 
+        /* Логотипы разной пропорции: click широкий и низкий. При одной только
+           ширине они разъезжались по высоте — ограничиваем ещё и по высоте,
+           тогда выглядят одного оптического размера. */
         img {
           width: 47%;
           max-width: 150px;
-
-          &:last-child {
-            width: 100%;
-          }
+          max-height: 46px;
+          object-fit: contain;
         }
       }
     }

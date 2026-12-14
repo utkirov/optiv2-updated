@@ -1,6 +1,6 @@
 <template>
   <section class="home">
-    <img alt="" class="img-fluid" src="../assets/smarthome.jpg">
+    <img alt="" class="img-fluid" src="../assets/smarthome.webp">
 
     <div class="first__element">
       <div class="pulse_holder">
@@ -10,7 +10,7 @@
           <div class="pulse_ray pulse_rays4"></div>
         </div>
       </div>
-      <img alt="first item" src="../assets/second_item.png">
+      <img alt="first item" src="../assets/second_item.webp">
     </div>
     <div class="second__element">
       <div class="pulse_holder">

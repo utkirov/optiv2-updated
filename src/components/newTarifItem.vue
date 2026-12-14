@@ -37,24 +37,31 @@
     <!-- ВЫБОР ПОДПИСКИ -->
     <div class="subscribe">
       <h3>{{ $t('tariff.subscribe') }}</h3>
-      <h4>
-        <vs-switch v-model="is3MonthActive"></vs-switch>
-        3 oy - 5% - {{ musk(calcPriceForPeriod(3, 0.05)) }} {{ $t('tariff.sum') }}
-      </h4>
-      <h4>
-        <vs-switch v-model="is6MonthActive"></vs-switch>
-        6 oy - 15% - {{ musk(calcPriceForPeriod(6, 0.15)) }} {{ $t('tariff.sum') }}
-      </h4>
-      <h4>
-        <vs-switch v-model="is12MonthActive"></vs-switch>
-        12 oy - 30% - {{ musk(calcPriceForPeriod(12, 0.3)) }} {{ $t('tariff.sum') }}
-      </h4>
+      <div class="subscribe__pills">
+        <button class="subscribe__pill" :class="{ active: selectedPeriod === 3 }" @click="selectedPeriod = selectedPeriod === 3 ? 1 : 3">
+          3 {{ $t('tariff.month') }}<em>−5%</em>
+        </button>
+        <button class="subscribe__pill" :class="{ active: selectedPeriod === 6 }" @click="selectedPeriod = selectedPeriod === 6 ? 1 : 6">
+          6 {{ $t('tariff.month') }}<em>−15%</em>
+        </button>
+        <button class="subscribe__pill" :class="{ active: selectedPeriod === 12 }" @click="selectedPeriod = selectedPeriod === 12 ? 1 : 12">
+          12 {{ $t('tariff.month') }}<em>−30%</em>
+        </button>
+      </div>
     </div>
 
     <!-- ИТОГОВАЯ ЦЕНА -->
-    <div class="price">
-      <h2>{{ musk(currentMonthlyPrice) }}</h2>
-      <h4>{{ $t('tariff.month') }}/{{ $t('tariff.sum') }}</h4>
+    <div class="price" :class="{ 'has-period': selectedPeriod > 1 }">
+      <div class="price__main">
+        <h2>{{ musk(animatedPrice) }}</h2>
+        <h4>{{ $t('tariff.sum') }}/{{ $t('tariff.month') }}</h4>
+      </div>
+      <transition name="price-total">
+        <div v-if="selectedPeriod > 1" class="price__total">
+          <span class="price__total-amount">{{ musk(calcPriceForPeriod(selectedPeriod, currentDiscount)) }}</span>
+          <span class="price__total-label">{{ $t('tariff.sum') }} / {{ selectedPeriod }} {{ $t('tariff.month') }}</span>
+        </div>
+      </transition>
     </div>
 
     <!-- ДОПОЛНИТЕЛЬНО -->
@@ -89,12 +96,20 @@ export default {
     tariffIndex: { type: Number }
   },
   data() {
-    return { selectedPeriod: 1 };
+    return { selectedPeriod: 1, animatedPrice: 0, rafId: null };
+  },
+  watch: {
+    currentMonthlyPrice: {
+      immediate: true,
+      handler(newVal, oldVal) {
+        this.animateCounter(oldVal != null ? oldVal : newVal, newVal);
+      }
+    }
   },
   computed: {
-    is3MonthActive: { get() { return this.selectedPeriod === 3 }, set(val) { this.selectedPeriod = val ? 3 : 1 } },
-    is6MonthActive: { get() { return this.selectedPeriod === 6 }, set(val) { this.selectedPeriod = val ? 6 : 1 } },
-    is12MonthActive: { get() { return this.selectedPeriod === 12 }, set(val) { this.selectedPeriod = val ? 12 : 1 } },
+    currentDiscount() {
+      return this.selectedPeriod === 3 ? 0.05 : this.selectedPeriod === 6 ? 0.15 : this.selectedPeriod === 12 ? 0.3 : 0;
+    },
 
     currentMonthlyPrice() {
       const discount = this.selectedPeriod === 3 ? 0.05 : this.selectedPeriod === 6 ? 0.15 : this.selectedPeriod === 12 ? 0.3 : 0;
@@ -116,6 +131,25 @@ export default {
     },
     musk(val) {
       return val ? val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") : '0';
+    },
+    animateCounter(from, to) {
+      if (this.rafId) cancelAnimationFrame(this.rafId);
+      if (from === to) { this.animatedPrice = to; return; }
+      const duration = 480;
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - start) / duration, 1);
+        // ease-out cubic: fast then decelerate to a stop
+        const eased = 1 - Math.pow(1 - p, 3);
+        this.animatedPrice = Math.round(from + (to - from) * eased);
+        if (p < 1) {
+          this.rafId = requestAnimationFrame(tick);
+        } else {
+          this.animatedPrice = to;
+          this.rafId = null;
+        }
+      };
+      this.rafId = requestAnimationFrame(tick);
     }
   }
 }
@@ -125,7 +159,7 @@ export default {
 @import "src/scss/vars";
 
 .tariffItem {
-  background: #fff; padding: 2rem; border-radius: 2.5rem; display: flex; flex-direction: column; gap: 15px; min-height: 600px;
+  background: #fff; padding: 2rem; border-radius: 2.5rem; display: flex; flex-direction: column; gap: 15px; height: 100%; box-sizing: border-box;
 
   &.only-one {
     .tariffItem__speed { display: flex; justify-content: center; }
@@ -150,15 +184,104 @@ export default {
 }
 
 .subscribe {
-  h3 { font-size: 1rem; text-align: center; font-weight: bold; margin-bottom: 10px; }
-  h4 { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; margin-bottom: 8px; font-weight: 500; }
+  h3 { font-size: 0.9rem; text-align: center; font-weight: 700; margin-bottom: 10px; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  &__pills {
+    display: flex;
+    gap: 6px;
+  }
+
+  &__pill {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+    border-radius: 14px;
+    border: 1.5px solid #e8eaff;
+    background: #f8f9ff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #555;
+    transition: all 0.18s ease;
+    line-height: 1.3;
+
+    em {
+      font-style: normal;
+      font-size: 0.7rem;
+      color: #5c67ff;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    &:hover { border-color: #5c67ff; background: #eef0ff; }
+
+    &.active {
+      background: #5c67ff;
+      border-color: #5c67ff;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(92, 103, 255, 0.3);
+      em { color: #c8ccff; }
+    }
+  }
+
 }
 
 .price {
-  text-align: center; margin: 15px 0;
-  h2 { font-size: 2.5rem; font-weight: bold; font-family: 'Orbitron', sans-serif; margin-bottom: -5px; color: #000; }
-  h4 { font-size: 1rem; color: #666; }
+  text-align: center;
+  margin: 15px 0;
+
+  &__main {
+    display: block;
+  }
+
+  h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    font-family: 'Orbitron', sans-serif;
+    margin: 0;
+    color: #000;
+    white-space: nowrap;
+    /* font-size убран из перехода: .has-period h2 задаёт тот же 2.5rem,
+       то есть размер не меняется, а браузер зря отслеживал layout-свойство. */
+    transition: color 0.3s ease;
+  }
+
+  &.has-period h2 {
+    font-size: 2.5rem;
+  }
+
+  h4 { font-size: 1rem; color: #666; margin: 0; }
+
+  &__total {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &__total-amount {
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    color: #5c67ff;
+    line-height: 1.2;
+  }
+
+  &__total-label {
+    font-size: 0.78rem;
+    color: #9fa3b8;
+    font-weight: 500;
+  }
 }
+
+// Анимация появления итоговой суммы
+.price-total-enter-active { transition: all 0.3s ease; }
+.price-total-leave-active { transition: all 0.15s ease; }
+.price-total-enter { transform: translateY(-6px); opacity: 0; }
+.price-total-leave-to { transform: translateY(-6px); opacity: 0; }
 
 .additions {
   display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #eee; padding-top: 15px;

@@ -127,27 +127,27 @@ export default {
       servicePosters: [
         {
           name: 'Интернет',
-          imgUrl: 'img/services/service-1.png'
+          imgUrl: 'img/services/service-1.webp'
         },
         {
           name: 'Умный дом',
-          imgUrl: 'img/services/service-2.png'
+          imgUrl: 'img/services/service-2.webp'
         },
         {
           name: 'Безопасность',
-          imgUrl: 'img/services/service-3.png'
+          imgUrl: 'img/services/service-3.webp'
         },
         {
           name: 'IP Телевидение',
-          imgUrl: 'img/services/service-4.png'
+          imgUrl: 'img/services/service-4.webp'
         },
         {
           name: 'IP Телефония',
-          imgUrl: 'img/services/service-5.png'
+          imgUrl: 'img/services/service-5.webp'
         },
         {
           name: 'Медиа портал',
-          imgUrl: 'img/services/service-6.png'
+          imgUrl: 'img/services/service-6.webp'
         },
         {
           name: 'Co-location',
@@ -155,7 +155,7 @@ export default {
         },
         {
           name: ' Монтажные работы',
-          imgUrl: 'img/services/service-8.png'
+          imgUrl: 'img/services/service-8.webp'
         },
       ]
     }

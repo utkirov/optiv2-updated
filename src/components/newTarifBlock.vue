@@ -80,7 +80,7 @@ export default {
       // ОБНОВЛЕННЫЙ ЭНДПОИНТ
       const response = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/new/tariffs`);
       this.opti = response.data.data.list;
-    } catch (error) {
+    } catch (error) { // silent
     }
   },
   methods: {
@@ -96,8 +96,15 @@ export default {
 
       const {name, phone, selectedTariff} = this;
 
-      // При отправке заявки берем цену из объекта тарифа (price)
-      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/send-ticket?name=${name}&phone=${phone}&tariff_name=${selectedTariff.name}&daytime_speed=${selectedTariff.currentSpeed}&period=${selectedTariff.period}&price=${selectedTariff.currentPrice}`)
+      // Персональные данные идут телом запроса, не в query — иначе оседают в логах и истории браузера
+      axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/send-ticket`, {
+        name,
+        phone,
+        tariff_name: selectedTariff.name,
+        daytime_speed: selectedTariff.currentSpeed,
+        period: selectedTariff.period,
+        price: selectedTariff.currentPrice,
+      })
           .then(response => {
             this.successMessage = response.data.message;
             this.isSuccessDialogActive = true;

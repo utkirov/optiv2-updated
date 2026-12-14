@@ -4,7 +4,33 @@
 @import "vars";
 @import "~primevue/resources/themes/saga-blue/theme.css";
 @import "~primevue/resources/primevue.min.css";
-@import "~primeicons/primeicons.css";
+
+/* bootstrap-reboot включает :root { scroll-behavior: smooth }. При смене
+   маршрута высота документа меняется прямо во время плавной прокрутки,
+   цель пересчитывается на лету — и страницу мотает вверх-вниз около секунды.
+   Возврат наверх делаем мгновенным (см. scrollBehavior в router/index.js),
+   плавность оставляем только переходам по якорям. */
+:root {
+  scroll-behavior: auto;
+}
+
+:root:focus-within {
+  scroll-behavior: smooth;
+}
+
+/* Из всего шрифта primeicons (618 КБ) использовалась одна иконка — стрелка
+   в выпадающем списке выбора языка. Рисуем её маской, пакет не нужен.
+   currentColor сохраняет управление цветом из темы PrimeVue. */
+.pi-chevron-down {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 11.2 2.4 5.6 3.5 4.5 8 9l4.5-4.5 1.1 1.1z"/></svg>') no-repeat center;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 11.2 2.4 5.6 3.5 4.5 8 9l4.5-4.5 1.1 1.1z"/></svg>') no-repeat center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
 
 
 
@@ -35,53 +61,86 @@ body.overflow {
   overflow-y: auto !important;
 }
 
+/* Раньше здесь было cursor: none — курсор прятали ради плагина vue-cursor-fx,
+   который рисовал свой. Плагин удалён, поэтому возвращаем обычный указатель. */
 button {
-  cursor: none !important;
+  cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Переход между страницами.
+   Анимируем только opacity и transform — «transition: all» тянул за собой
+   и размеры, из-за чего вёрстка дёргалась во время смены страницы.
+   Уход делаем быстрее входа: так навигация ощущается отзывчивой
+   (при mode="out-in" длительности складываются). */
 .slide-fade-enter-active {
-  transition: all .5s ease-in-out;
-  opacity: 1;
+  transition: opacity .28s ease-out, transform .28s ease-out;
 }
 
 .slide-fade-leave-active {
-  transition: all .5s cubic-bezier(1.0, 0.5, 0.8, 1.0);
-  opacity: 1;
+  transition: opacity .16s ease-in, transform .16s ease-in;
 }
 
 .slide-fade-enter {
   opacity: 0;
   transform: translateX(25px);
-
 }
 
 .slide-fade-leave-to {
   opacity: 0;
-  transform: translateX(25px);
-
+  transform: translateX(-12px);
 }
 
 
 .slide-fade-right-enter-active {
-  transition: all .5s ease-in-out;
-  opacity: 1;
+  transition: opacity .32s ease-out, transform .32s ease-out;
 }
 
 .slide-fade-right-leave-active {
-  transition: all .8s cubic-bezier(1.0, 0.5, 0.8, 1.0);
-  opacity: 1;
+  transition: opacity .18s ease-in, transform .18s ease-in;
 }
 
 .slide-fade-right-enter {
   opacity: 0;
   transform: translateY(80px);
-
 }
 
 .slide-fade-right-leave-to {
   opacity: 0;
-  transform: translateY(80px);
+  transform: translateY(-30px);
+}
 
+/* Уважаем системную настройку «уменьшить движение».
+   Раньше здесь глушились только переходы между страницами, а scroll-reveal,
+   swiper и глобальный transition: all продолжали двигаться в полном объёме. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .slide-fade-enter,
+  .slide-fade-leave-to,
+  .slide-fade-right-enter,
+  .slide-fade-right-leave-to {
+    transform: none;
+  }
+
+  /* ScrollReveal при reduce отключён в main.js и элементы не прячет,
+     но если разметка уже была обработана — страхуемся, чтобы контент
+     не остался невидимым. */
+  .v-scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
 }
 
 html {

@@ -4,7 +4,11 @@
     <bigSlider
         data-cursor-hover
     />
-    <internetWhy v-show="false"/>
+    <!-- v-if, а не v-show: при v-show блок монтировался, регистрировался
+         в ScrollReveal и навсегда застревал с opacity: 0 (display: none —
+         показать его нечем). С v-if он не монтируется вовсе, а если условие
+         когда-нибудь станет истинным — смонтируется заново и анимация отработает. -->
+    <internetWhy v-if="false"/>
     <services/>
     <support/>
 
@@ -34,7 +38,7 @@ export default {
         {
           title: 'Честный корпоративный интернет',
           text: 'Широкий спектр IT решений для Вашего бизнеса',
-          photo: 'img/post2.png',
+          photo: 'img/post2.webp',
           btnText: 'Подробнее',
           btnRoute: 'internet',
         }

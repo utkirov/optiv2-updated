@@ -1,8 +1,5 @@
 <template>
   <main>
-    <cursor-fx
-        color-hover="#fff"
-    ></cursor-fx>
     <headerMain/>
     <bigSlider/>
     <newsItem/>
