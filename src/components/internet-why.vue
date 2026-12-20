@@ -1,255 +1,95 @@
 <template>
-  <section class="why">
-    <div class="container-fluid">
-      <div class="section__title center">
-        <h2>
-          {{ $t('internet.title') }}
-        </h2>
+  <section class="ui-section why">
+    <div class="ui-container">
+      <div class="ui-head">
+        <div class="ui-head__text">
+          <span class="ui-eyebrow">{{ $t('internetPage.why.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ $t('internet.title') }}</h2>
+        </div>
       </div>
 
-      <div class="why__block">
-
-        <div class="why__block-item best">
-          <div v-scroll-reveal="{ delay: 250 }" class="best__item">
-            <div class="best__item-icon">
-              <i class="icon-signal"></i>
-            </div>
-
-            <div class="best__item-title">
-              <h4>
-                {{ $t('internet.additions.first.title') }}
-              </h4>
-              <p>
-                {{ $t('internet.additions.first.body') }}
-              </p>
-            </div>
-          </div>
-          <div v-scroll-reveal="{ delay: 300 }" class="best__item">
-            <div class="best__item-icon">
-              <i class="icon-speedtest"></i>
-            </div>
-
-            <div class="best__item-title">
-              <h4>
-                {{ $t('internet.additions.second.title') }}
-              </h4>
-              <p>
-                {{ $t('internet.additions.second.body') }}
-              </p>
-            </div>
-          </div>
-
-        </div>
-        <div v-scroll-reveal="{ delay: 350 }" class="why__block-item center">
-          <img :src=router alt="">
-        </div>
-        <div class="why__block-item best">
-          <div v-scroll-reveal="{ delay: 400 }" class="best__item">
-            <div class="best__item-icon">
-              <i class="icon-rocket"></i>
-            </div>
-
-            <div class="best__item-title">
-              <h4>
-                {{ $t('internet.additions.third.title') }}
-              </h4>
-              <p>
-                {{ $t('internet.additions.third.body') }}
-              </p>
-            </div>
-          </div>
-          <div v-scroll-reveal="{ delay:  450 }" class="best__item">
-            <div class="best__item-icon">
-              <i class="icon-card"></i>
-            </div>
-
-            <div class="best__item-title">
-              <h4>
-                {{ $t('internet.additions.fourth.title') }}
-              </h4>
-              <p>
-                {{ $t('internet.additions.fourth.body') }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-      </div>
+      <ul class="why__grid">
+        <li v-for="item in items" :key="item.key" class="benefit">
+          <span class="benefit__icon" :class="`benefit__icon--${item.tone}`">
+            <ui-icon :name="item.icon" size="26"/>
+          </span>
+          <h3 class="benefit__title">{{ $t(`internet.additions.${item.key}.title`) }}</h3>
+          <p class="benefit__text">{{ $t(`internet.additions.${item.key}.body`) }}</p>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
 
 <script>
+import uiIcon from "@/components/ui/uiIcon";
+
 export default {
   name: "internet-why",
-  data: function () {
+  components: {uiIcon},
+  data() {
     return {
-      router: 'img/router.webp'
-    }
-  }
-}
+      items: [
+        {key: 'first', icon: 'bars', tone: 'accent'},
+        {key: 'second', icon: 'speed', tone: 'brand'},
+        {key: 'third', icon: 'battery', tone: 'accent'},
+        {key: 'fourth', icon: 'card', tone: 'brand'},
+      ],
+    };
+  },
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
 .why {
-  padding: 100px 0;
+  background: var(--c-surface);
 
-  &__block {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 60px;
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
 
-    &-item {
-      width: 30%;
-      margin-right: 3%;
-
-      img {
-        width: 100%;
-      }
-
-
-    }
-
-    .best {
-      display: flex;
-      flex-wrap: wrap;
-      flex-direction: column;
-
-      &__item {
-        &-icon {
-          width: 120px;
-          height: 120px;
-          margin: 0 auto;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background: $colorLightBlue;
-          border-radius: 25px;
-          margin-bottom: 15px;
-
-          i {
-            font-size: 4.2rem;
-            color: $colorBlue;
-          }
-
-
-        }
-
-        &-title {
-          max-width: 350px;
-          margin: 0 auto;
-
-          h4 {
-            font-weight: 700;
-            font-size: 1.3rem;
-            line-height: 120%;
-            text-align: center;
-            letter-spacing: -0.025em;
-            color: $colorBlack;
-          }
-
-          p {
-            font-weight: 400;
-            font-size: 0.9rem;
-            line-height: 144%;
-            text-align: center;
-            color: $colorBlack;
-
-
-          }
-        }
-
-      }
-
-    }
-  }
-
-  @media screen and (max-width: 1000px) {
-    .why__block {
-      justify-content: center;
-      flex-wrap: wrap;
-      flex-direction: column;
-    }
-    .why__block-item {
-      width: 100%;
-      margin-right: 0;
-
-
-    }
-    .best {
-      flex-direction: row;
-
-      &__item {
-        width: 50%;
-        margin-bottom: 30px;
-
-        &-icon {
-          width: 80px;
-          height: 80px;
-
-          i {
-            font-size: 2rem;
-          }
-        }
-
-        &-title {
-          max-width: 250px;
-        }
-      }
-    }
-    .why__block-item.center {
-      display: none;
-    }
-  }
-
-  @media screen and (max-width: 600px) {
-    .why__block {
-
-      justify-content: center;
-    }
-    .why__block-item {
-      justify-content: center !important;
-      flex-direction: column !important;
-
-      &:last-child {
-        .best {
-          &:last-child {
-            margin-bottom: 0 !important;
-          }
-        }
-      }
-
-
-    }
-    .best {
-      flex-direction: row;
-
-      &__item {
-        width: 100%;
-        margin-bottom: 30px;
-
-        &-icon {
-          width: 80px;
-          height: 80px;
-
-          i {
-            font-size: 2rem;
-          }
-        }
-
-        &-title {
-          max-width: 250px;
-        }
-      }
-    }
-    .why__block-item.center {
-      display: none;
-    }
+    @include down($bp-lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-sm) { grid-template-columns: 1fr; }
   }
 }
 
+.benefit {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-6);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
 
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: var(--sp-6);
+    border-radius: var(--r-md);
+
+    &--brand { background: var(--c-brand-soft); color: var(--c-brand); }
+    &--accent { background: var(--c-accent-soft); color: var(--c-accent); }
+  }
+
+  &__title {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink);
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-normal);
+    color: var(--c-muted);
+  }
+}
 </style>

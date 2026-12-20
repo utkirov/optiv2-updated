@@ -1,10 +1,10 @@
 <template>
-  <section class="ui-section services">
+  <section class="ui-section services" :class="{ 'services--muted': muted }">
     <div class="ui-container">
       <div class="ui-head">
         <div class="ui-head__text">
-          <span class="ui-eyebrow">{{ $t('home.services.eyebrow') }}</span>
-          <h2 class="ui-h2">{{ $t('home.services.title') }}</h2>
+          <span class="ui-eyebrow">{{ eyebrow || $t('home.services.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ title || $t('home.services.title') }}</h2>
         </div>
         <router-link :to="{ name: 'service' }" class="ui-btn ui-btn--secondary">
           {{ $t('home.services.all') }}
@@ -12,8 +12,8 @@
         </router-link>
       </div>
 
-      <ul class="services__grid">
-        <li v-for="item in items" :key="item.key">
+      <ul class="services__grid" :class="{ 'services__grid--3': visible.length === 3 }">
+        <li v-for="item in visible" :key="item.key">
           <router-link :to="{ name: item.route }" class="svc">
             <span class="svc__icon" :class="`svc__icon--${item.tone}`">
               <ui-icon :name="item.icon" size="28"/>
@@ -35,6 +35,13 @@ import uiIcon from "@/components/ui/uiIcon";
 export default {
   name: "services",
   components: {uiIcon},
+  props: {
+    // Ключи карточек для показа; пусто — все восемь
+    only: {type: Array, default: () => []},
+    eyebrow: {type: String, default: ''},
+    title: {type: String, default: ''},
+    muted: {type: Boolean, default: false},
+  },
   data() {
     return {
       items: [
@@ -49,6 +56,12 @@ export default {
       ],
     };
   },
+  computed: {
+    visible() {
+      if (!this.only.length) return this.items;
+      return this.only.map(k => this.items.find(i => i.key === k)).filter(Boolean);
+    },
+  },
 };
 </script>
 
@@ -58,10 +71,14 @@ export default {
 .services {
   background: var(--c-surface);
 
+  &--muted { background: var(--c-bg); .svc { background: var(--c-surface); } }
+
   &__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--sp-4);
+
+    &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     @include down($bp-lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     @include down(480px) { gap: var(--sp-3); }

@@ -305,5 +305,28 @@
     "footer": {
       "social": "Ijtimoiy tarmoqlarda"
     }
+  },
+  "pageHero": {
+    "home": "Bosh sahifa"
+  },
+  "internetPage": {
+    "hero": {
+      "eyebrow": "Uy interneti",
+      "title": "Optik tolali internet — tez, barqaror va cheklovsiz",
+      "lead": "GPON/FTTx texnologiyasi bo'yicha ulaymiz: xonadongacha optik tola, cheksiz trafik va 1 Gbit/s gacha tezlik. TV kanallar va Optimedia videoklubi — har bir tarifda.",
+      "badge1": "GPON/FTTx",
+      "badge2": "1 Gbit/s gacha",
+      "badge3": "Cheksiz"
+    },
+    "why": {
+      "eyebrow": "Afzalliklar"
+    },
+    "connect": {
+      "eyebrow": "Uch qadam"
+    },
+    "more": {
+      "eyebrow": "Internetga qo'shimcha",
+      "title": "Yana nimalar mavjud"
+    }
   }
 }
