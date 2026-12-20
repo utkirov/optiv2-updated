@@ -426,5 +426,23 @@
     "formEyebrow": "Murojaat",
     "formTitle": "Bizga yozing",
     "formText": "Ulanish, to'lov yoki internet ishlashi bo'yicha savol — tez orada javob beramiz."
+  },
+  "vacancyPage": {
+    "eyebrow": "Karyera",
+    "title": "Optikom'da ish",
+    "lead": "Biz bilan birga tez va ishonchli tarmoq qurishni xohlaydigan odamlarni izlaymiz. Vakansiyani tanlang va onlayn murojaat qiling.",
+    "open": "Ochiq vakansiyalar",
+    "count": "Vakansiyalar: {n}",
+    "empty": "Hozircha ochiq vakansiyalar yo'q. Keyinroq qarang.",
+    "loadError": "Vakansiyalarni yuklab bo'lmadi. Sahifani yangilang.",
+    "back": "Barcha vakansiyalar",
+    "notFound": "Vakansiya topilmadi yoki yopilgan",
+    "applyTitle": "Murojaat qilish",
+    "applyText": "Kontaktlaringizni qoldiring va rezyumeni biriktiring — biz siz bilan bog'lanamiz.",
+    "file": "Rezyume",
+    "fileHint": "PDF, DOC, DOCX yoki rasm",
+    "fileChoose": "Faylni biriktirish",
+    "fileChange": "Almashtirish",
+    "submit": "Murojaatni yuborish"
   }
 }
