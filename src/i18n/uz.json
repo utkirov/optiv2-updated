@@ -384,5 +384,28 @@
     "back": "Barcha aksiyalar va yangiliklar",
     "related": "Shuningdek o'qing",
     "notFound": "Maqola topilmadi"
+  },
+  "servicesPage": {
+    "hero": {
+      "eyebrow": "Xizmatlar",
+      "title": "Qo'shimcha xizmatlar va narxlar",
+      "lead": "Uskunani sozlash va ko'chirish, kabel montaji va TopGEAR internet tezlatgichi — ulanishingizga buyurtma qilish mumkin bo'lgan hamma narsa.",
+      "cta": "Xizmatga buyurtma berish"
+    },
+    "price": {
+      "eyebrow": "Narxlar ro'yxati",
+      "note": "Narxlar usta ishi uchun ko'rsatilgan. Xizmatga buyurtma berish uchun qo'llab-quvvatlash xizmatiga qo'ng'iroq qiling yoki ariza qoldiring.",
+      "title": "O'rnatish va sozlash"
+    },
+    "topgear": {
+      "eyebrow": "Tungi tezlatish",
+      "title": "TopGEAR — kerak bo'lganda ko'proq tezlik",
+      "text": "Tezlik soat 00:00 dan ertasi kuni 12:00 gacha oshadi — o'yinlar, filmlar va yangilanishlarni yuklab olish uchun qulay.",
+      "window": "00:00 – 12:00",
+      "speedCaption": "tungi tezlik"
+    },
+    "order": "Buyurtma berish",
+    "orderMessage": "Xizmatga buyurtma bermoqchiman: {name}",
+    "empty": "Xizmatlar ro'yxatini yuklab bo'lmadi. Bizga qo'ng'iroq qiling — narxlar haqida aytib beramiz."
   }
 }
