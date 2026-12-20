@@ -1,199 +1,175 @@
 <template>
-  <section class="canal">
-
-    <div class="container-fluid">
-      <div class="section__title center">
-        <h2>
-          {{ $t('tv.title') }}
-        </h2>
-      </div>
-
-      <div class="canal__block">
-        <div v-for="(canalItem, index) in canals" :key="index" class="canal__item">
-          <div class="canal__item-poster">
-            <img :alt="canalItem.name" :src=canalItem.image>
-          </div>
-
-          <div class="canal__item-title">
-            <h3>
-              {{ canalItem.name }}
-            </h3>
-          </div>
-          <a href="https://optimedia.uz" class="canal__link">
-
-          </a>
+  <section id="channels" class="ui-section channels">
+    <div class="ui-container">
+      <div class="ui-head">
+        <div class="ui-head__text">
+          <span class="ui-eyebrow">{{ $t('tvPage.channels.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ $t('tv.title') }}</h2>
+          <p v-if="channels.length" class="ui-lead">{{ $t('tvPage.channels.count', { n: channels.length }) }}</p>
         </div>
+
+        <label class="search">
+          <span class="ui-visually-hidden">{{ $t('tvPage.channels.search') }}</span>
+          <ui-icon name="search" size="20" class="search__icon"/>
+          <input v-model.trim="query" type="search" class="ui-input search__input" :placeholder="$t('tvPage.channels.search')">
+        </label>
       </div>
 
+      <ul v-if="loading" class="channels__grid" aria-hidden="true">
+        <li v-for="n in 12" :key="n" class="tile tile--skeleton"></li>
+      </ul>
 
-      <div v-show="currentPage<lastPage" class="canal__btn">
-        <button class="btn white big" @click="changeCrntPage" data-cursor-hover>
-          {{ $t('tv.more') }}
-        </button>
-      </div>
+      <template v-else>
+        <ul class="channels__grid">
+          <li v-for="item in visible" :key="item.id || item.name" class="tile">
+            <span class="tile__logo">
+              <img :src="item.image" :alt="item.name" loading="lazy">
+            </span>
+            <span class="tile__name">{{ item.name }}</span>
+          </li>
+        </ul>
+
+        <p v-if="query && !filtered.length" class="channels__empty">
+          {{ $t('tvPage.channels.empty', { q: query }) }}
+        </p>
+
+        <div v-if="!query && channels.length > limit" class="channels__more">
+          <button type="button" class="ui-btn ui-btn--secondary" :aria-expanded="expanded ? 'true' : 'false'" @click="expanded = !expanded">
+            {{ expanded ? $t('tvPage.channels.collapse') : $t('tvPage.channels.showAll') }}
+            <ui-icon name="chevronDown" size="20" class="channels__chevron" :class="{ 'is-up': expanded }"/>
+          </button>
+        </div>
+      </template>
     </div>
-
   </section>
 </template>
 
 <script>
-import axios from "axios";
+import uiIcon from "@/components/ui/uiIcon";
 
+// Список каналов приходит из страницы tv.vue целиком — по нему же
+// строится коллаж на первом экране и работает поиск без запросов к API.
 export default {
-
   name: "tv-canals",
-  data: function () {
+  components: {uiIcon},
+  props: {
+    channels: {type: Array, default: () => []},
+    loading: {type: Boolean, default: false},
+  },
+  data() {
     return {
-      canals: [],
-      currentPage: 1,
-      lastPage: 0,
-    }
+      query: '',
+      expanded: false,
+      // На телефоне сначала показываем меньше каналов — список и так длинный
+      limit: window.matchMedia('(max-width: 599px)').matches ? 12 : 24,
+    };
   },
-  methods: {
-    async changeCrntPage() {
-      this.currentPage += 1;
-      let DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/tv/getList?page=${this.currentPage}`);
-      let data = DATA_FROM_API.data.data.list;
-      for (let i = 0; i < data.length; i++) {
-        this.canals.push(data[i]);
-      }
-    }
+  computed: {
+    filtered() {
+      const q = this.query.toLowerCase();
+      if (!q) return this.channels;
+      return this.channels.filter(c => (c.name || '').toLowerCase().includes(q));
+    },
+    visible() {
+      if (this.query || this.expanded) return this.filtered;
+      return this.filtered.slice(0, this.limit);
+    },
   },
-  async created() {
-
-    const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/tv/getList?page=${this.currentPage}`);
-    this.lastPage = DATA_FROM_API.data.data.lastPage
-    this.canals = DATA_FROM_API.data.data.list;
-  }
-}
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
-.canal {
-  padding: 100px 0;
+.channels {
+  background: var(--c-bg);
 
-  &__block {
-    display: flex;
-    margin-top: 60px;
-    gap: 30px 2%;
-    flex-wrap: wrap;
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--sp-3);
 
-    //justify-content: space-between;
-
-
-    .canal__item {
-      width: 15%;
-      background: $colorWhite;
-      padding: 20px;
-      border-radius: 25px;
-      position: relative;
-
-      .canal__link {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-      }
-
-      @extend .transition;
-
-      &:hover {
-        transform: translateY(-20px);
-        box-shadow: 0px 2px 15px rgba(0, 0, 0, 0.05);
-      }
-
-      &:active {
-        @extend .scaleMin
-      }
-
-      &-poster {
-        img {
-          width: 100%;
-          border-radius: 12.5px;
-        }
-
-        border: 1px solid $bodyColor;
-        border-radius: 12.5px;
-        margin-bottom: 15px;
-      }
-
-      &-title {
-        h3 {
-          font-weight: 700;
-          font-size: 1.1rem;
-          line-height: 120%;
-          text-align: center;
-          color: $colorBlack;
-          margin-bottom: 0;
-        }
-      }
-
-    }
-
+    @include down($bp-lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @include down($bp-sm) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
   }
 
-  &__btn {
+  &__empty {
+    margin: var(--sp-6) 0 0;
+    color: var(--c-muted);
+  }
+
+  &__more {
     display: flex;
     justify-content: center;
-    margin-top: 60px;
+    margin-top: var(--sp-8);
   }
 
-  @media screen and (max-width: 1200px) {
+  &__chevron {
+    transition: transform var(--dur) var(--ease);
 
-    .canal__item {
-      width: 18.4% !important;
-    }
-
+    &.is-up { transform: rotate(180deg); }
   }
-  @media screen and (max-width: 1000px) {
-
-    .canal__item {
-      width: 23.5% !important;
-    }
-
-  }
-  @media screen and (max-width: 800px) {
-
-    .canal__item {
-      width: 32% !important;
-    }
-
-  }
-
-  @media screen and (max-width: 600px) {
-
-    .canal__item {
-      width: 49% !important;
-
-      &-title {
-        h3 {
-          font-weight: 700;
-          font-size: 0.9rem;
-          line-height: 120%;
-          text-align: center;
-          color: $colorBlack;
-          margin-bottom: 0;
-        }
-      }
-    }
-
-  }
-  @media screen and (max-width: 350px) {
-
-    .canal__block {
-      gap: 30px 0 !important;
-    }
-
-    .canal__item {
-      width: 100% !important;
-
-    }
-
-  }
-
 }
 
+.search {
+  position: relative;
+  width: min(100%, 340px);
+
+  @include down($bp-sm) { width: 100%; }
+
+  &__icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    color: var(--c-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  &__input { padding-left: 44px; }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  text-align: center;
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+
+    img { max-width: 80%; max-height: 100%; object-fit: contain; }
+  }
+
+  @include down($bp-sm) { gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-3); border-radius: var(--r-md); }
+
+  &__name {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink);
+
+    @include down($bp-sm) { font-size: var(--fs-xs); }
+  }
+
+  &--skeleton {
+    min-height: 150px;
+    border: 0;
+    background: linear-gradient(100deg, #E9ECF1 30%, #F1F3F6 50%, #E9ECF1 70%) 0 0 / 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  to { background-position: -300% 0; }
+}
 </style>

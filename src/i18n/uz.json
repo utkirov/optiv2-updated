@@ -328,5 +328,21 @@
       "eyebrow": "Internetga qo'shimcha",
       "title": "Yana nimalar mavjud"
     }
+  },
+  "tvPage": {
+    "hero": {
+      "eyebrow": "IP-televideniye",
+      "title": "Televideniye tarifingizga allaqachon kiritilgan",
+      "lead": "TV kanallar va Optimedia videoklubi har bir OptiPrime tarifida ulangan — televideniye uchun alohida to'lash shart emas.",
+      "ctaChannels": "Kanallar ro'yxati"
+    },
+    "channels": {
+      "eyebrow": "Kanallar",
+      "count": "Ro'yxatdagi kanallar: {n}",
+      "search": "Kanalni topish",
+      "empty": "«{q}» kanali topilmadi",
+      "showAll": "Barcha kanallarni ko'rsatish",
+      "collapse": "Yig'ish"
+    }
   }
 }
