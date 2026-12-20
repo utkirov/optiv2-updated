@@ -374,5 +374,15 @@
       "title": "Optikom mavjud bo'lgan Toshkent tumanlari",
       "streets": "Ko'chalar: {n}"
     }
+  },
+  "newsPage": {
+    "eyebrow": "Optikom yangiliklari",
+    "lead": "Abonentlar uchun aksiyalar, yangi xizmatlar va tarmoq ishi haqidagi muhim e'lonlar.",
+    "tabs": "Bo'lim",
+    "empty": "Hozircha bu yerda hech narsa yo'q",
+    "loadError": "Yuklab bo'lmadi. Sahifani yangilab ko'ring.",
+    "back": "Barcha aksiyalar va yangiliklar",
+    "related": "Shuningdek o'qing",
+    "notFound": "Maqola topilmadi"
   }
 }

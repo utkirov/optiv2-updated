@@ -1,40 +1,33 @@
 <template>
-  <main>
+  <div class="page">
     <headerMain/>
-    <bigSlider/>
-    <newsItem/>
-
-
+    <main>
+      <page-hero
+          :eyebrow="$t('newsPage.eyebrow')"
+          :title="$t('news.title')"
+          :lead="$t('newsPage.lead')"
+          :crumbs="[{ label: $t('headerLinks.saleAndNews') }]"
+      />
+      <newsItem/>
+    </main>
     <footerMain/>
-
-
-  </main>
-
-
+  </div>
 </template>
 
 <script>
 import headerMain from "@/components/rp-blocks/headerMain"
-import bigSlider from "@/components/bigSlider";
 import footerMain from "@/components/rp-blocks/footer";
+import pageHero from "@/components/ui/pageHero";
 import newsItem from "@/components/news-item";
-
 
 export default {
   name: 'news',
-  components: {
-    headerMain, bigSlider, footerMain, newsItem
-
+  components: {headerMain, footerMain, pageHero, newsItem},
+  metaInfo() {
+    return {
+      title: 'OPTIKOM',
+      titleTemplate: `%s | ${this.$t('headerLinks.saleAndNews')}`,
+    };
   },
-  metaInfo: {
-    title: 'OPTIKOM',
-    titleTemplate: '%s | Акции и Новости'
-  }
 }
 </script>
-
-<style lang="scss">
-@import "src/scss/vars";
-
-
-</style>

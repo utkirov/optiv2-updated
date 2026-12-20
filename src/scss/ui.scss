@@ -235,3 +235,47 @@ select.ui-input {
   &::-webkit-scrollbar { display: none; }
   > * { scroll-snap-align: start; }
 }
+
+/* --- Текст статей из админки (v-html) -------------------------------- */
+.ui-prose {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--c-ink-2);
+  overflow-wrap: anywhere;
+
+  > * + * { margin-top: 1em; }
+  p { margin: 0; }
+  // Админка ставит пустые абзацы ради отступов — они удваивают интервалы
+  p:empty { display: none; }
+
+  strong, b { font-weight: var(--fw-bold); color: var(--c-ink); }
+  a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--c-brand); }
+
+  h2, h3, h4 {
+    margin-top: 1.6em;
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink);
+  }
+  h2 { font-size: var(--fs-h3); }
+  h3, h4 { font-size: var(--fs-lg); }
+
+  ul, ol { display: block; padding-left: 1.4em; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  li + li { margin-top: .4em; }
+
+  img { max-width: 100%; height: auto; border-radius: var(--r-md); }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { padding: 10px 12px; border: 1px solid var(--c-line); text-align: left; }
+  th { background: var(--c-bg); color: var(--c-ink); }
+
+  blockquote {
+    padding: var(--sp-4) var(--sp-5);
+    border-left: 3px solid var(--c-brand);
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    background: var(--c-bg);
+  }
+}

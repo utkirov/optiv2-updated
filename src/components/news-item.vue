@@ -1,39 +1,37 @@
 <template>
-  <section class="news">
-    <div class="container-fluid">
-      <div class="section__title center">
-        <h2>
-          <router-link to="">{{ $t('news.title') }}</router-link>
-        </h2>
-      </div>
-      <div class="news__btn">
-        <span class="btn-toggle">
-          <button :class="{ blue: promo, 'white': news }" class="btn" @click="changeType">
-               {{ $t('news.sale') }}
-          </button>
-          <button :class="{ blue: news, 'white': promo }" class="btn" @click="changeType">
-             {{ $t('news.newsTitle') }}
-          </button>
-        </span>
-      </div>
-      <div class="news__block">
-        <div v-for="(newsItem, index) in newsItems" :key="index" class="news__item" v-scroll-reveal="{ delay: 300 }">
-          <div class="news__item-poster">
-            <img :alt="newsItem.alt" :src="newsItem.poster">
-          </div>
-          <div class="news__item-title">
-            <time v-if="newsItem.dateLabel" class="news__item-date" :datetime="newsItem.dateIso">
-              {{ newsItem.dateLabel }}
-            </time>
-            <!-- Заголовок отдельным полем API не отдаёт — он идёт первой строкой text -->
-            <div class="news-text" v-html="newsItem.text"></div>
-          </div>
-          <router-link :to="{name: 'newsDetail', params: {id: newsItem.id, slug: newsItem.slug}}" class="news__item-link"></router-link>
-        </div>
+  <section class="ui-section news">
+    <div class="ui-container">
+      <div class="tabs" role="tablist" :aria-label="$t('newsPage.tabs')">
+        <button
+            v-for="t in types"
+            :key="t.key"
+            type="button"
+            role="tab"
+            class="tabs__btn"
+            :class="{ 'is-active': type === t.key }"
+            :aria-selected="type === t.key ? 'true' : 'false'"
+            @click="setType(t.key)"
+        >
+          {{ $t(t.label) }}
+          <span v-if="totals[t.key] != null" class="tabs__count">{{ totals[t.key] }}</span>
+        </button>
       </div>
 
-      <div v-show="currentPage < lastPage" class="news__more">
-        <button class="btn white big" :disabled="loadingMore" data-cursor-hover @click="loadMore">
+      <div v-if="loading" class="news__grid" aria-hidden="true">
+        <div v-for="n in 6" :key="n" class="news__skeleton" :class="{ 'news__skeleton--featured': n === 1 }"></div>
+      </div>
+
+      <p v-else-if="error" class="news__empty">{{ $t('newsPage.loadError') }}</p>
+      <p v-else-if="!items.length" class="news__empty">{{ $t('newsPage.empty') }}</p>
+
+      <ul v-else class="news__grid">
+        <li v-for="(item, i) in items" :key="item.id" :class="{ 'news__featured': i === 0 }">
+          <news-card :article="item" :featured="i === 0"/>
+        </li>
+      </ul>
+
+      <div v-if="!loading && currentPage < lastPage" class="news__more">
+        <button type="button" class="ui-btn ui-btn--secondary" :disabled="loadingMore" @click="loadMore">
           {{ loadingMore ? $t('news.loading') : $t('news.more') }}
         </button>
       </div>
@@ -43,126 +41,175 @@
 
 <script>
 import axios from "axios";
-import { sanitizeHtml } from "@/utils/sanitize";
+import newsCard from "@/components/news-card";
+import {normalizeArticle} from "@/utils/article";
 
 export default {
   name: "news-item",
-  data: function () {
+  components: {newsCard},
+  data() {
     return {
-      promo: true,
-      news: false,
-      newsItems: [],
+      types: [
+        {key: 'promo', label: 'news.sale'},
+        {key: 'news', label: 'news.newsTitle'},
+      ],
+      // Вкладка запоминается в адресе (?type=news), чтобы «назад» со статьи
+      // возвращал в тот же раздел
+      type: this.$route.query.type === 'news' ? 'news' : 'promo',
+      items: [],
+      totals: {},
       currentPage: 1,
       lastPage: 0,
+      loading: true,
       loadingMore: false,
-    }
+      error: false,
+    };
+  },
+  async created() {
+    await this.load();
+    // Число материалов во второй вкладке — для счётчика
+    const other = this.type === 'promo' ? 'news' : 'promo';
+    this.fetchPage(1, other).catch(() => {});
   },
   methods: {
-    changeType() {
-      if (this.promo) {
-        this.promo = false; this.news = true;
-      } else {
-        this.news = false; this.promo = true;
-      }
-      // Смена раздела — это новый список, счётчик страниц надо обнулить
-      this.currentPage = 1;
-      this.uploadNews();
-    },
-    async fetchPage(page) {
+    async fetchPage(page, type = this.type) {
       const lang = localStorage.getItem('lang') || 'ru';
-      const type = this.news ? 'news' : 'promo';
-      const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getArticleList`, {
-        params: { page, lang: lang },
-        headers: { 'type': type, 'lang': lang }
+      const res = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getArticleList`, {
+        params: {page, lang},
+        headers: {type, lang},
       });
-      this.lastPage = DATA_FROM_API.data.data.lastPage;
-      return DATA_FROM_API.data.data.list.map(item => {
-        const text = sanitizeHtml(item.text)
-        return {
-          ...item,
-          text,
-          ...this.parseDate(item.date),
-          // API не отдаёт заголовок отдельным полем, поэтому alt берём
-          // из первой строки текста — иначе он оставался пустым.
-          alt: this.plainTitle(text)
-        }
-      });
+      const data = res.data.data;
+      this.$set(this.totals, type, data.total);
+      return {list: (data.list || []).map(normalizeArticle), lastPage: data.lastPage};
     },
-    // API отдаёт "01.08.2026 12:41". Время в карточке не нужно,
-    // datetime для <time> требует ISO-формат.
-    parseDate(raw) {
-      const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(raw || '')
-      if (!m) return { dateLabel: '', dateIso: '' }
-      const [, d, mo, y] = m
-      return { dateLabel: `${d}.${mo}.${y}`, dateIso: `${y}-${mo}-${d}` }
+    async load() {
+      this.loading = true;
+      this.error = false;
+      this.currentPage = 1;
+      try {
+        const {list, lastPage} = await this.fetchPage(1);
+        this.items = list;
+        this.lastPage = lastPage;
+      } catch (e) {
+        this.items = [];
+        this.error = true;
+      } finally {
+        this.loading = false;
+      }
     },
-    plainTitle(html) {
-      const t = new DOMParser().parseFromString(html, 'text/html').body.textContent || ''
-      return t.trim().slice(0, 80)
-    },
-    async uploadNews() {
-      this.newsItems = await this.fetchPage(this.currentPage);
+    setType(type) {
+      if (type === this.type) return;
+      this.type = type;
+      this.$router.replace({query: {...this.$route.query, type}}).catch(() => {});
+      this.load();
     },
     async loadMore() {
       if (this.loadingMore || this.currentPage >= this.lastPage) return;
       this.loadingMore = true;
       const next = this.currentPage + 1;
       try {
-        this.newsItems = this.newsItems.concat(await this.fetchPage(next));
+        const {list} = await this.fetchPage(next);
+        this.items = this.items.concat(list);
         this.currentPage = next;
+      } catch (e) {
+        // кнопка остаётся — можно попробовать ещё раз
       } finally {
         this.loadingMore = false;
       }
     },
   },
-  async created() {
-    await this.uploadNews();
-  }
-}
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
 .news {
-  padding: 100px 0;
-  &__block {
-    display: flex; gap: 30px 2%; margin-top: 60px; flex-wrap: wrap;
-    .news__item {
-      position: relative; width: 32%; background: $colorWhite; padding: 20px; border-radius: 25px; @extend .transition;
-      &-link { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-      &:hover { transform: translateY(-20px); box-shadow: 0px 2px 15px rgba(0, 0, 0, 0.05); }
-      &:active { @extend .scaleMin }
-      &-poster { img { width: 100%; border-radius: 12.5px; } border: 1px solid $bodyColor; border-radius: 12.5px; margin-bottom: 15px; }
-      &-date {
-        display: block;
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: #8a8fa3;
-        margin-bottom: 8px;
-      }
+  padding-top: 0;
+  background: var(--c-surface);
 
-      &-title {
-        h3 { font-style: normal; font-weight: 600; font-size: 1.1rem; line-height: 120%; letter-spacing: -0.025em; color: $colorBlack; }
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-6) var(--sp-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-        /* Стили для блока с текстом (бывший p) */
-        .news-text {
-          font-weight: 400; font-size: 0.9rem; line-height: 150%; letter-spacing: -0.025em; color: $colorBlack;
-          /* Обрезаем текст, если он слишком длинный, так как это превью */
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-line-clamp: 3; /* Количество строк */
-          -webkit-box-orient: vertical;
-          
-          /* Стили для элементов внутри v-html, если нужно */
-          ::v-deep p { margin-bottom: 5px; }
-        }
-      }
+    @include down($bp-lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-sm) { grid-template-columns: 1fr; gap: var(--sp-4); }
+  }
+
+  &__featured { grid-column: 1 / -1; }
+
+  &__skeleton {
+    min-height: 360px;
+    border-radius: var(--r-lg);
+    background: linear-gradient(100deg, #E9ECF1 30%, #F1F3F6 50%, #E9ECF1 70%) 0 0 / 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+
+    &--featured { grid-column: 1 / -1; }
+  }
+
+  &__empty {
+    padding: var(--sp-16) 0;
+    text-align: center;
+    color: var(--c-muted);
+  }
+
+  &__more {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--sp-10);
+  }
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: var(--sp-8);
+  padding: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--c-ink-2);
+    font: inherit;
+    font-weight: var(--fw-bold);
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+
+    &:hover { color: var(--c-ink); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    &.is-active {
+      background: var(--c-surface);
+      color: var(--c-ink);
+      box-shadow: var(--shadow-sm);
     }
   }
-  &__btn { display: flex; justify-content: center; margin-top: 60px; }
-  &__more { display: flex; justify-content: center; margin-top: 50px; }
-  @media screen and (max-width: 1000px) { .news__item { width: 49% !important; } }
-  @media screen and (max-width: 600px) { .news__item { width: 100% !important; } }
+
+  &__count {
+    min-width: 24px;
+    padding: 1px 7px;
+    border-radius: var(--r-pill);
+    background: var(--c-line);
+    font-size: var(--fs-xs);
+    color: var(--c-ink-2);
+
+    .is-active & { background: var(--c-brand); color: #fff; }
+  }
+}
+
+@keyframes shimmer {
+  to { background-position: -300% 0; }
 }
 </style>

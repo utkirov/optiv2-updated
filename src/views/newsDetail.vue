@@ -1,36 +1,22 @@
 <template>
-  <main>
+  <div class="page">
     <headerMain/>
-    <bigSlider/>
-    <newsDet/>
-
-
+    <main>
+      <newsDet/>
+      <support/>
+    </main>
     <footerMain/>
-
-
-  </main>
-
-
+  </div>
 </template>
 
 <script>
 import headerMain from "@/components/rp-blocks/headerMain"
-import bigSlider from "@/components/bigSlider";
 import footerMain from "@/components/rp-blocks/footer";
 import newsDet from "@/components/news-det";
-
+import support from "@/components/support";
 
 export default {
-  name: 'news',
-  components: {
-    headerMain, bigSlider, footerMain, newsDet
-
-  }
+  name: 'newsDetail',
+  components: {headerMain, footerMain, newsDet, support},
 }
 </script>
-
-<style lang="scss">
-@import "src/scss/vars";
-
-
-</style>
