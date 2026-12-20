@@ -1,292 +1,253 @@
 <template>
-  <article class="tariffItem" :class="{'only-one': tariffItem.fulltime}">
-    <div class="tariffItem__title">
-      <h2>
-        {{ tariffName }} {{ tariffItem.name }}
-      </h2>
+  <article class="tcard">
+    <header class="tcard__head">
+      <h3 class="tcard__name">{{ lineName }} {{ tariff.name }}</h3>
+      <p class="tcard__speed">
+        <span class="tcard__speed-num">{{ headlineSpeed }}</span>
+        <span class="tcard__speed-unit">{{ $t('tariff.mbs') }}</span>
+      </p>
+
+      <ul class="tcard__schedule">
+        <li v-if="tariff.fulltime">
+          <ui-icon name="clock" size="16"/>
+          {{ $t('home.tariffs.allDay') }}
+        </li>
+        <template v-else>
+          <li>
+            <ui-icon name="moon" size="16"/>
+            <span>{{ tariff.nighttime }}</span>
+            <strong>{{ tariff.night_speed }} {{ $t('tariff.mbs') }}</strong>
+          </li>
+          <li>
+            <ui-icon name="sun" size="16"/>
+            <span>{{ tariff.daytime }}</span>
+            <strong>{{ tariff.daytime_speed }} {{ $t('tariff.mbs') }}</strong>
+          </li>
+        </template>
+      </ul>
+    </header>
+
+    <div class="tcard__price">
+      <p class="tcard__amount">
+        <span class="tcard__amount-num">{{ format(animatedPrice) }}</span>
+        <span class="tcard__amount-unit">{{ $t('home.tariffs.perMonth') }}</span>
+      </p>
+      <p class="tcard__meta" :class="{ 'is-hidden': period === 1 }" :aria-hidden="period === 1 ? 'true' : null">
+        <s>{{ format(tariff.price) }}</s>
+        <span>{{ $t('home.tariffs.total', { sum: format(totalPrice), n: period }) }}</span>
+      </p>
     </div>
 
-    <!-- БЛОК СКОРОСТЕЙ -->
-    <div class="tariffItem__speed">
+    <ul class="tcard__features">
+      <li><ui-icon name="check" size="18"/>{{ $t('home.tariffs.unlimited') }}</li>
+      <li><ui-icon name="check" size="18"/>{{ $t('home.tariffs.tasix', { speed: tariff.tasix_speed }) }}</li>
+      <li v-if="tariff.tv"><ui-icon name="check" size="18"/>{{ tariff.tv }}</li>
+    </ul>
 
-      <!-- Круг 1: Ночная скорость (показываем только если НЕ fulltime) -->
-      <div class="speed__container" v-if="!tariffItem.fulltime">
-        <div class="speed__block">
-          <div class="speed__title active">
-            <h3>{{ tariffItem.night_speed }}</h3>
-            <h5>{{ $t('tariff.mbs') }}</h5>
-          </div>
-        </div>
-        <h3 class="speed__container-speed">{{ tariffItem.nighttime }}</h3>
-      </div>
-
-      <!-- Круг 2: Дневная скорость или 24/7 -->
-      <div class="speed__container">
-        <div class="speed__block">
-          <div class="speed__title active">
-            <h3 v-if="tariffItem.fulltime">{{ tariffItem.speed }}</h3>
-            <h3 v-else>{{ tariffItem.daytime_speed }}</h3>
-            <h5>{{ $t('tariff.mbs') }}</h5>
-          </div>
-        </div>
-        <h3 v-if="tariffItem.fulltime" class="speed__container-speed">24/7</h3>
-        <h3 v-else class="speed__container-speed">{{ tariffItem.daytime }}</h3>
-      </div>
-    </div>
-
-    <!-- ВЫБОР ПОДПИСКИ -->
-    <div class="subscribe">
-      <h3>{{ $t('tariff.subscribe') }}</h3>
-      <div class="subscribe__pills">
-        <button class="subscribe__pill" :class="{ active: selectedPeriod === 3 }" @click="selectedPeriod = selectedPeriod === 3 ? 1 : 3">
-          3 {{ $t('tariff.month') }}<em>−5%</em>
-        </button>
-        <button class="subscribe__pill" :class="{ active: selectedPeriod === 6 }" @click="selectedPeriod = selectedPeriod === 6 ? 1 : 6">
-          6 {{ $t('tariff.month') }}<em>−15%</em>
-        </button>
-        <button class="subscribe__pill" :class="{ active: selectedPeriod === 12 }" @click="selectedPeriod = selectedPeriod === 12 ? 1 : 12">
-          12 {{ $t('tariff.month') }}<em>−30%</em>
-        </button>
-      </div>
-    </div>
-
-    <!-- ИТОГОВАЯ ЦЕНА -->
-    <div class="price" :class="{ 'has-period': selectedPeriod > 1 }">
-      <div class="price__main">
-        <h2>{{ musk(animatedPrice) }}</h2>
-        <h4>{{ $t('tariff.sum') }}/{{ $t('tariff.month') }}</h4>
-      </div>
-      <transition name="price-total">
-        <div v-if="selectedPeriod > 1" class="price__total">
-          <span class="price__total-amount">{{ musk(calcPriceForPeriod(selectedPeriod, currentDiscount)) }}</span>
-          <span class="price__total-label">{{ $t('tariff.sum') }} / {{ selectedPeriod }} {{ $t('tariff.month') }}</span>
-        </div>
-      </transition>
-    </div>
-
-    <!-- ДОПОЛНИТЕЛЬНО -->
-    <div class="additions">
-      <div class="additions__item">
-        <div class="additions__item-title"><h5>{{ $t('tariff.additions.first.title') }}</h5></div>
-        <div class="additions__item-body"><h6>{{ $t('tariff.additions.first.body') }}</h6></div>
-      </div>
-      <div class="additions__item">
-        <div class="additions__item-title"><h5>TAS-IX</h5></div>
-        <div class="additions__item-body"><h6>{{ tariffItem.tasix_speed }} {{ $t('tariff.mbs') }}</h6></div>
-      </div>
-      <div class="additions__item">
-        <div class="additions__item-title"><h5>Optimedia</h5></div>
-        <div class="additions__item-body"><h6>{{ tariffItem.tv }}</h6></div>
-      </div>
-    </div>
-
-    <div class="connect">
-      <button class="btn" data-cursor-hover @click="sendTicket()">
-        {{ $t('tarifBlock.connect') }}
-      </button>
-    </div>
+    <button type="button" class="ui-btn ui-btn--block tcard__cta" @click="connect">
+      {{ $t('tarifBlock.connect') }}
+    </button>
   </article>
 </template>
 
 <script>
+import uiIcon from "@/components/ui/uiIcon";
+
 export default {
+  name: "tariffCard",
+  components: {uiIcon},
   props: {
-    tariffItem: { type: Object },
-    tariffName: { type: String },
-    tariffIndex: { type: Number }
+    tariff: {type: Object, required: true},
+    lineName: {type: String, default: ''},
+    // Срок подписки в месяцах и скидка за него — выбираются одни на весь блок
+    period: {type: Number, default: 1},
+    discount: {type: Number, default: 0},
   },
   data() {
-    return { selectedPeriod: 1, animatedPrice: 0, rafId: null };
-  },
-  watch: {
-    currentMonthlyPrice: {
-      immediate: true,
-      handler(newVal, oldVal) {
-        this.animateCounter(oldVal != null ? oldVal : newVal, newVal);
-      }
-    }
+    return {animatedPrice: 0, rafId: null};
   },
   computed: {
-    currentDiscount() {
-      return this.selectedPeriod === 3 ? 0.05 : this.selectedPeriod === 6 ? 0.15 : this.selectedPeriod === 12 ? 0.3 : 0;
+    headlineSpeed() {
+      const t = this.tariff;
+      return t.fulltime ? t.speed : Math.max(t.night_speed || 0, t.daytime_speed || 0);
     },
-
-    currentMonthlyPrice() {
-      const discount = this.selectedPeriod === 3 ? 0.05 : this.selectedPeriod === 6 ? 0.15 : this.selectedPeriod === 12 ? 0.3 : 0;
-      return Math.round(this.tariffItem.price * (1 - discount));
-    }
+    monthlyPrice() {
+      return Math.round(this.tariff.price * (1 - this.discount));
+    },
+    totalPrice() {
+      return Math.round(this.tariff.price * this.period * (1 - this.discount));
+    },
+  },
+  watch: {
+    monthlyPrice: {
+      immediate: true,
+      handler(to, from) {
+        this.animate(from != null ? from : to, to);
+      },
+    },
+  },
+  beforeDestroy() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
   },
   methods: {
-    calcPriceForPeriod(months, sale) {
-      return Math.round((this.tariffItem.price * months) * (1 - sale));
-    },
-    sendTicket() {
-      const speedStr = this.tariffItem.fulltime ? this.tariffItem.speed : `${this.tariffItem.night_speed} / ${this.tariffItem.daytime_speed}`;
-      this.$emit('sendTicket', {
-        name: `${this.tariffName} ${this.tariffItem.name}`,
-        period: this.selectedPeriod,
-        currentPrice: this.currentMonthlyPrice,
-        currentSpeed: speedStr
+    connect() {
+      const t = this.tariff;
+      // Формат полей тот же, что ждёт /send-ticket
+      this.$emit('connect', {
+        name: `${this.lineName} ${t.name}`,
+        period: this.period,
+        currentPrice: this.monthlyPrice,
+        currentSpeed: t.fulltime ? t.speed : `${t.night_speed} / ${t.daytime_speed}`,
       });
     },
-    musk(val) {
-      return val ? val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") : '0';
+    format(val) {
+      return val ? String(val).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') : '0';
     },
-    animateCounter(from, to) {
+    // Плавная смена цены при переключении срока подписки
+    animate(from, to) {
       if (this.rafId) cancelAnimationFrame(this.rafId);
-      if (from === to) { this.animatedPrice = to; return; }
-      const duration = 480;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (from === to || reduce) {
+        this.animatedPrice = to;
+        return;
+      }
+      const duration = 400;
       const start = performance.now();
       const tick = (now) => {
         const p = Math.min((now - start) / duration, 1);
-        // ease-out cubic: fast then decelerate to a stop
         const eased = 1 - Math.pow(1 - p, 3);
         this.animatedPrice = Math.round(from + (to - from) * eased);
-        if (p < 1) {
-          this.rafId = requestAnimationFrame(tick);
-        } else {
-          this.animatedPrice = to;
-          this.rafId = null;
-        }
+        this.rafId = p < 1 ? requestAnimationFrame(tick) : null;
       };
       this.rafId = requestAnimationFrame(tick);
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+.tcard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--sp-6);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 
-.tariffItem {
-  background: #fff; padding: 2rem; border-radius: 2.5rem; display: flex; flex-direction: column; gap: 15px; height: 100%; box-sizing: border-box;
-
-  &.only-one {
-    .tariffItem__speed { display: flex; justify-content: center; }
+  &:hover {
+    border-color: var(--c-line-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
   }
 
-  &__title h2 { font-size: 1.8rem; font-weight: bold; text-align: center; color: #000; }
-
-  &__speed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
-}
-
-.speed__container {
-  display: flex; flex-direction: column; align-items: center;
-  .speed__block {
-    border: 0.2rem solid #F2F3F7; width: 140px; height: 140px; border-radius: 2.5rem; display: flex; justify-content: center; align-items: center;
-    .speed__title.active {
-      color: #5c67ff; text-align: center;
-      h3 { font-size: 2.2rem; font-weight: bold; margin-bottom: -5px; }
-      h5 { font-size: 0.8rem; opacity: 0.8; }
-    }
-  }
-  &-speed { margin-top: 10px; font-size: 0.85rem; font-weight: 600; color: #333; }
-}
-
-.subscribe {
-  h3 { font-size: 0.9rem; text-align: center; font-weight: 700; margin-bottom: 10px; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
-
-  &__pills {
-    display: flex;
-    gap: 6px;
+  &__head {
+    padding-bottom: var(--sp-5);
+    border-bottom: 1px solid var(--c-line);
   }
 
-  &__pill {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 8px 4px;
-    border-radius: 14px;
-    border: 1.5px solid #e8eaff;
-    background: #f8f9ff;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #555;
-    transition: all 0.18s ease;
-    line-height: 1.3;
-
-    em {
-      font-style: normal;
-      font-size: 0.7rem;
-      color: #5c67ff;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    &:hover { border-color: #5c67ff; background: #eef0ff; }
-
-    &.active {
-      background: #5c67ff;
-      border-color: #5c67ff;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(92, 103, 255, 0.3);
-      em { color: #c8ccff; }
-    }
-  }
-
-}
-
-.price {
-  text-align: center;
-  margin: 15px 0;
-
-  &__main {
-    display: block;
-  }
-
-  h2 {
-    font-size: 2.5rem;
-    font-weight: bold;
-    font-family: 'Orbitron', sans-serif;
+  &__name {
     margin: 0;
-    color: #000;
-    white-space: nowrap;
-    /* font-size убран из перехода: .has-period h2 задаёт тот же 2.5rem,
-       то есть размер не меняется, а браузер зря отслеживал layout-свойство. */
-    transition: color 0.3s ease;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    color: var(--c-muted);
   }
 
-  &.has-period h2 {
-    font-size: 2.5rem;
+  &__speed {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: var(--sp-2) 0 var(--sp-3);
+    color: var(--c-ink);
+
+    &-num {
+      font-size: 48px;
+      font-weight: var(--fw-extrabold);
+      line-height: 1;
+      letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &-unit {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-bold);
+      color: var(--c-ink-2);
+    }
   }
 
-  h4 { font-size: 1rem; color: #666; margin: 0; }
-
-  &__total {
-    margin-top: 8px;
+  &__schedule {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    gap: 6px;
+    min-height: 52px; // две строки — карточки с одной строкой не «проседают»
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-sm);
+      color: var(--c-muted);
+
+      .ui-icon { flex: none; color: var(--c-accent); }
+      strong { margin-left: auto; font-weight: var(--fw-bold); color: var(--c-ink-2); white-space: nowrap; }
+    }
+  }
+
+  &__price { padding: var(--sp-5) 0; }
+
+  &__amount {
+    display: flex;
+    flex-direction: column;
     gap: 2px;
+    margin: 0;
+
+    &-num {
+      font-size: 30px;
+      font-weight: var(--fw-extrabold);
+      letter-spacing: -.02em;
+      color: var(--c-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    &-unit { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-muted); }
   }
 
-  &__total-amount {
-    font-size: 1.2rem;
-    font-weight: 700;
-    font-family: 'Orbitron', sans-serif;
-    color: #5c67ff;
-    line-height: 1.2;
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    min-height: 20px;
+    margin: 6px 0 0;
+    font-size: var(--fs-sm);
+    color: var(--c-success);
+    font-weight: var(--fw-semibold);
+    transition: opacity var(--dur) var(--ease);
+
+    s { color: var(--c-muted); font-weight: var(--fw-medium); }
+
+    // Место под строку держим всегда, чтобы карточки не прыгали при смене срока
+    &.is-hidden { opacity: 0; }
   }
 
-  &__total-label {
-    font-size: 0.78rem;
-    color: #9fa3b8;
-    font-weight: 500;
+  &__features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-6);
+
+    li {
+      display: flex;
+      gap: var(--sp-2);
+      font-size: var(--fs-sm);
+      line-height: 1.45;
+      color: var(--c-ink-2);
+
+      .ui-icon { flex: none; margin-top: 1px; color: var(--c-success); }
+    }
   }
+
+  &__cta { margin-top: auto; }
 }
-
-// Анимация появления итоговой суммы
-.price-total-enter-active { transition: all 0.3s ease; }
-.price-total-leave-active { transition: all 0.15s ease; }
-.price-total-enter { transform: translateY(-6px); opacity: 0; }
-.price-total-leave-to { transform: translateY(-6px); opacity: 0; }
-
-.additions {
-  display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #eee; padding-top: 15px;
-  &__item { text-align: center; h5 { font-size: 0.75rem; font-weight: bold; margin-bottom: 2px; } h6 { font-size: 0.8rem; margin: 0; color: #444; } }
-}
-
-.connect button { width: 100%; justify-content: center; margin-top: 10px; }
 </style>

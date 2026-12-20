@@ -244,5 +244,66 @@
     "openInNewTab": "Yangi oynada ochish",
     "download": "PDF yuklab olish",
     "cantDisplay": "Brauzeringiz PDF faylni sahifada ko'rsata olmaydi."
+  },
+  "home": {
+    "nav": {
+      "menu": "Menyu",
+      "callUs": "Qo'ng'iroq qilish"
+    },
+    "hero": {
+      "eyebrow": "Optik tola xonadoningizgacha",
+      "title": "Uy uchun tez internet va TV bitta tarifda",
+      "text": "1 Gbit/s gacha tezlik, cheklanmagan trafik, TV kanallar va Optimedia videoklubi — har bir OptiPrime tarifida bepul.",
+      "ctaTariffs": "Tarifni tanlash",
+      "ctaCoverage": "Manzilni tekshirish",
+      "fact1Value": "1 Gbit/s",
+      "fact1Label": "maksimal tezlik",
+      "fact2Value": "160+",
+      "fact2Label": "bepul TV kanal",
+      "fact3Value": "24/7",
+      "fact3Label": "texnik yordam",
+      "promo": "Aksiyalar va yangiliklar"
+    },
+    "tariffs": {
+      "eyebrow": "Uy uchun tariflar",
+      "title": "Tezlikni tanlang",
+      "text": "Obunani bir necha oyga oldindan to'lang — 30% gacha chegirma oling.",
+      "period": "Obuna muddati",
+      "month1": "1 oy",
+      "month3": "3 oy",
+      "month6": "6 oy",
+      "month12": "12 oy",
+      "perMonth": "so'm/oy",
+      "total": "{n} oy uchun {sum} so'm",
+      "allDay": "Kun bo'yi",
+      "unlimited": "Cheksiz trafik, GPON/FTTx",
+      "tasix": "TAS-IX — {speed} Mbit/s",
+      "conditions": "Obuna shartlari",
+      "modalTitle": "Ulanish uchun ariza",
+      "selected": "Siz tanladingiz",
+      "nameLabel": "Ism",
+      "phoneLabel": "Telefon",
+      "successTitle": "Ariza yuborildi"
+    },
+    "services": {
+      "eyebrow": "Xizmatlar",
+      "title": "Uy va ofis uchun hammasi bitta provayderda",
+      "all": "Barcha xizmatlar"
+    },
+    "media": {
+      "eyebrow": "Faqat Optikom tarmog'ida",
+      "title": "Optimedia'da kino va seriallar",
+      "countLabel": "film va serial — katalog har kuni yangilanadi",
+      "watch": "Ko'rish"
+    },
+    "lead": {
+      "eyebrow": "Ulanish",
+      "messageLabel": "Xabar",
+      "optional": "ixtiyoriy",
+      "telegram": "Telegramga yozish"
+    },
+    "footer": {
+      "social": "Ijtimoiy tarmoqlarda"
+    }
   }
 }

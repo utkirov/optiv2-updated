@@ -1,305 +1,183 @@
 <template>
-  <section class="optimedia">
-
-    <div class="container-fluid">
-      <div class="section__title center">
-        <h2>
-          {{$t('resourceBlock.title')}}
-        </h2>
-      </div>
-
-      <div class="optimedia__logo">
-        <a href="https://optimedia.uz" target="_blank">
-          <img :src=logoUrl alt="optimedia">
-        </a>
-      </div>
-      <div class="optimedia__text">
-        <h2>
-          10,000+
-          <small>
-            контента, который дополняется каждый день
-
-          </small>
-        </h2>
-      </div>
-
-      <div class="optimedia__btn">
-        <a class="btn blue" href="https://optimedia.uz" target="_blank">
-          {{$t('resourceBlock.freeTry')}}
-        </a>
-      </div>
-
-
-      <div class="optimedia__film">
-        <div class="swiper film-swipe">
-          <!-- Additional required wrapper -->
-          <div class="swiper-wrapper">
-            <!-- Slides -->
-            <div v-for="(filmItem, index) in dataFromApi" :key="index" class="swiper-slide">
-              <filmItem
-
-                  :film=filmItem
-
-              />
-
-            </div>
-
-          </div>
+  <section class="ui-section ui-section--dark media">
+    <div class="ui-container">
+      <div class="media__top">
+        <div class="media__intro">
+          <span class="ui-eyebrow">{{ $t('home.media.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ $t('home.media.title') }}</h2>
+          <img :src="logoUrl" alt="Optimedia" class="media__logo" width="200" height="40">
         </div>
 
+        <div class="media__stat">
+          <p class="media__count">10&nbsp;000+</p>
+          <p class="media__count-label">{{ $t('home.media.countLabel') }}</p>
+          <a class="ui-btn ui-btn--light" href="https://optimedia.uz" target="_blank" rel="noopener">
+            {{ $t('resourceBlock.freeTry') }}
+            <ui-icon name="arrowUpRight" size="20"/>
+          </a>
+        </div>
+      </div>
 
-        <button class="freeSwiper-button-next">
-          <svg id="Capa_1" style="enable-background:new 0 0 47.255 47.255;" viewBox="0 0 47.255 47.255" x="0px"
-               xml:space="preserve"
-               xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0px">
-<g>
-	<path d="M12.314,47.255c-0.256,0-0.512-0.098-0.707-0.293c-0.391-0.391-0.391-1.023,0-1.414l21.92-21.92l-21.92-21.92
-		c-0.391-0.391-0.391-1.023,0-1.414s1.023-0.391,1.414,0L35.648,22.92c0.391,0.391,0.391,1.023,0,1.414L13.021,46.962
-		C12.825,47.157,12.57,47.255,12.314,47.255z"/>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-</svg>
-
+      <div v-if="films.length" class="media__rail-wrap">
+        <ul ref="rail" class="media__rail" @scroll.passive="updateArrows">
+          <li v-for="(film, i) in films" :key="i">
+            <film-item :film="film"/>
+          </li>
+        </ul>
+        <button type="button" class="media__arrow media__arrow--prev" :disabled="atStart" aria-label="←" @click="scrollRail(-1)">
+          <ui-icon name="chevronLeft" size="22"/>
         </button>
-        <button class="freeSwiper-button-prev">
-          <svg id="Capa_1" style="enable-background:new 0 0 47.255 47.255;" viewBox="0 0 47.255 47.255" x="0px"
-               xml:space="preserve"
-               xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0px">
-<g>
-	<path d="M12.314,47.255c-0.256,0-0.512-0.098-0.707-0.293c-0.391-0.391-0.391-1.023,0-1.414l21.92-21.92l-21.92-21.92
-		c-0.391-0.391-0.391-1.023,0-1.414s1.023-0.391,1.414,0L35.648,22.92c0.391,0.391,0.391,1.023,0,1.414L13.021,46.962
-		C12.825,47.157,12.57,47.255,12.314,47.255z"/>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-            <g>
-</g>
-</svg>
+        <button type="button" class="media__arrow media__arrow--next" :disabled="atEnd" aria-label="→" @click="scrollRail(1)">
+          <ui-icon name="chevronRight" size="22"/>
         </button>
       </div>
     </div>
-
-
   </section>
 </template>
 
 <script>
-import filmItem from "@/components/filmItem";
 import axios from "axios";
-import Swiper, {Navigation, Pagination} from "swiper";
+import filmItem from "@/components/filmItem";
+import uiIcon from "@/components/ui/uiIcon";
 
+// Лента постеров — обычная горизонтальная прокрутка со snap вместо Swiper:
+// работает свайпом, колесом и клавиатурой без отдельной библиотеки.
 export default {
   name: "resources",
-  components: {
-    filmItem
-  },
-  data: function () {
+  components: {filmItem, uiIcon},
+  data() {
     return {
       logoUrl: 'img/optimedia.svg',
-      dataFromApi: []
+      films: [],
+      atStart: true,
+      atEnd: false,
+    };
+  },
+  async created() {
+    try {
+      const res = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getOptimedia`);
+      this.films = res.data.data || [];
+      this.$nextTick(this.updateArrows);
+    } catch (e) {
+      // Без постеров секция остаётся с описанием и кнопкой
     }
   },
-
-  mounted() {
-    new Swiper(".film-swipe", {
-      modules: [Navigation, Pagination],
-      slidesPerView: 1,
-      spaceBetween: 15,
-      autoplay: {
-        delay: 2500,
-        disableOnInteraction: false,
-      },
-      navigation: {
-        nextEl: ".freeSwiper-button-next",
-        prevEl: ".freeSwiper-button-prev"
-      },
-      breakpoints: {
-        0: {
-          slidesPerView: "auto",
-          spaceBetween: 10
-        },
-        320: {
-          slidesPerView: 2,
-          spaceBetween: 10
-        },
-        650: {
-          slidesPerView: 3,
-          spaceBetween: 10
-        },
-        900: {
-          slidesPerView: 4,
-          spaceBetween: 15
-        },
-        1050: {
-          slidesPerView: 5
-        },
-        1180: {
-          slidesPerView: 6
-        },
-        1350: {
-          slidesPerView: 7
-        },
-        1500: {
-          slidesPerView: 8
-        }
-      }
-
-    });
-  },
-
   methods: {
-
-
-
+    scrollRail(dir) {
+      const rail = this.$refs.rail;
+      if (!rail) return;
+      rail.scrollBy({left: dir * rail.clientWidth * 0.8, behavior: 'smooth'});
+    },
+    updateArrows() {
+      const rail = this.$refs.rail;
+      if (!rail) return;
+      this.atStart = rail.scrollLeft <= 4;
+      this.atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4;
+    },
   },
-
-  async created() {
-
-    const DATA_FROM_API = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/web/getOptimedia`);
-    this.dataFromApi = DATA_FROM_API.data.data;
-
-
-
-  }
-}
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
-.film-swipe {
-  position: relative;
-}
+.media {
+  overflow: hidden;
+  background:
+      radial-gradient(50% 60% at 85% 0%, rgba(26, 163, 224, .18), rgba(26, 163, 224, 0) 70%),
+      radial-gradient(40% 50% at 0% 100%, rgba(215, 38, 44, .14), rgba(215, 38, 44, 0) 70%),
+      var(--c-dark);
 
-.swiper-wrapper {
-  padding: 20px 0;
-}
+  &__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--sp-10);
+    margin-bottom: var(--sp-12);
 
-.optimedia {
-  padding: 100px 0;
-  background: #111111;
+    @include down($bp-md) { grid-template-columns: 1fr; gap: var(--sp-8); }
+  }
 
   &__logo {
+    display: block;
+    width: 200px;
+    height: auto;
+    margin-top: var(--sp-6);
+  }
+
+  &__stat {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--sp-6);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--r-lg);
+    background: rgba(255, 255, 255, .04);
+  }
+
+  &__count {
+    margin: 0;
+    font-size: clamp(40px, 3vw + 20px, 64px);
+    font-weight: var(--fw-extrabold);
+    line-height: 1;
+    letter-spacing: -.03em;
+  }
+
+  &__count-label {
+    margin: var(--sp-2) 0 var(--sp-6);
+    color: var(--c-text-2);
+    line-height: var(--lh-normal);
+  }
+
+  &__rail-wrap { position: relative; }
+
+  &__rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 6 * var(--sp-4)) / 7);
+    gap: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+    > li { scroll-snap-align: start; min-width: 0; }
+
+    @include down($bp-lg) { grid-auto-columns: calc((100% - 4 * var(--sp-4)) / 5); }
+    @include down($bp-md) { grid-auto-columns: 30%; }
+    @include down($bp-sm) {
+      grid-auto-columns: 42%;
+      gap: var(--sp-3);
+      padding-inline: var(--gutter);
+      margin-inline: calc(var(--gutter) * -1);
+      scroll-padding-inline: var(--gutter);
+    }
+  }
+
+  &__arrow {
+    position: absolute;
+    top: 38%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    margin: 45px 0;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--c-ink);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-50%);
+    transition: opacity var(--dur) var(--ease);
 
-    img {
-      width: 100%;
-    }
-  }
+    &:disabled { opacity: 0; pointer-events: none; }
+    &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(26, 163, 224, .7); }
 
-  &__text {
-    h2 {
-      font-weight: 700;
-      font-size: 4.6rem;
-      line-height: 132.5%;
-      text-align: center;
-      color: $colorWhite;
-      display: flex;
-      flex-direction: column;
+    &--prev { left: -16px; }
+    &--next { right: -16px; }
 
-      small {
-        font-weight: 300;
-        font-size: 1.4rem;
-        line-height: 132.5%;
-        text-align: center;
-        color: $colorWhite;
-      }
-    }
-  }
-
-  &__btn {
-    display: flex;
-    justify-content: center;
-    margin: 50px 0;
-
-  }
-
-  &__film {
-    position: relative;
-
-
-  }
-
-  .section__title {
-    h2 {
-      color: $colorWhite !important;
-      justify-content: center;
-
-      a {
-        color: $colorWhite !important;
-      }
-    }
+    @media (hover: none) { display: none; }
   }
 }
-
-@keyframes lighten {
-  0% {
-    background: lighten($colorBlack, 10%);
-  }
-  50% {
-    background: lighten($colorBlack, 30%);
-  }
-  100% {
-    background: lighten($colorBlack, 10%);
-  }
-
-}
-
 </style>

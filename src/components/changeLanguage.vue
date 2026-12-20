@@ -1,118 +1,79 @@
 <template>
-  <Dropdown v-model="selectedCountry" :options="countries" optionLabel="name" placeholder="Select a Country"
-            @change="setLocaleSelect()">
-    <template #value="slotProps">
-      <div v-if="slotProps.value" class="p-dropdown-car-value">
-        <img :alt="slotProps.value.code" :src="'img/flags/' + slotProps.value.code + '.png'"/>
-        <span>{{ slotProps.value.name }}</span>
-      </div>
-      <span v-else>
-            {{ slotProps.placeholder }}
-        </span>
-    </template>
-    <template #option="slotProps">
-      <div class="p-dropdown-car-option">
-        <img :alt="slotProps.option.code" :src="'img/flags/' + slotProps.option.code + '.png'"/>
-        <span>{{ slotProps.option.name }}</span>
-      </div>
-    </template>
-  </Dropdown>
-
+  <div class="lang" role="group" :aria-label="$t('utils.ru') + ' / ' + $t('utils.uz')">
+    <button
+        v-for="item in languages"
+        :key="item.code"
+        type="button"
+        class="lang__btn"
+        :class="{ 'is-active': current === item.code }"
+        :aria-pressed="current === item.code ? 'true' : 'false'"
+        :title="item.name"
+        @click="setLocale(item.code)"
+    >
+      {{ item.short }}
+    </button>
+  </div>
 </template>
 
 <script>
-import Dropdown from 'primevue/dropdown';
-
+// Раньше здесь был выпадающий список PrimeVue с флагами. Языков всего два,
+// поэтому переключатель — две кнопки: выбор виден сразу и делается в один клик.
 export default {
   name: "changeLanguage",
-  components: {
-    Dropdown
-  },
-  data: function () {
-
+  data() {
     return {
-      activeLang: "ru",
-      selectedCountry: '',
-      countries: [
-        {name: this.$t('utils.uz'), code: 'uz'},
-        {name: this.$t('utils.ru'), code: 'ru'},
+      current: localStorage.getItem('lang') || 'ru',
+      languages: [
+        {code: 'ru', short: 'RU', name: this.$t('utils.ru')},
+        {code: 'uz', short: 'UZ', name: this.$t('utils.uz')},
       ]
     };
   },
+  created() {
+    this.$i18n.locale = this.current
+  },
   methods: {
-    setLocaleSelect() {
-      localStorage.setItem('lang', this.selectedCountry.code)
+    setLocale(code) {
+      if (code === this.current) return
+      localStorage.setItem('lang', code)
+      // Перезагрузка нужна: часть данных (баннеры, услуги) приходит с API
+      // уже на выбранном языке и запрашивается один раз при загрузке.
       window.location.reload();
     },
   },
-  created() {
-    const lang = localStorage.getItem('lang')
-    this.$i18n.locale = lang
-    if (lang === 'uz') {
-      this.selectedCountry = this.countries[0]
-    } else {
-      this.selectedCountry = this.countries[1]
-    }
-
-  },
-  mounted() {
-
-  }
 }
 </script>
 
-<style lang="scss">
-.p-dropdown {
-  margin-right: 1rem;
+<style lang="scss" scoped>
+.lang {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
 
-  * {
-    outline: none;
-  }
+  &__btn {
+    min-width: 40px;
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--c-muted);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    letter-spacing: .04em;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 
-  border-radius: 0.7rem;
-  padding-right: 8px;
-  border: transparent;
-  background: transparent;
-}
+    &:hover { color: var(--c-ink); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
 
-.p-dropdown-items {
-  display: flex;
-  flex-direction: column;
-
-  img {
-    width: 20px;
-    margin-right: 5px;
-  }
-}
-
-.p-dropdown-car-value, .p-dropdown-car-option {
-  img {
-    width: 20px;
-    margin-right: 5px;
-  }
-
-  span {
-    font-size: 0.8rem;
+    &.is-active {
+      background: var(--c-surface);
+      color: var(--c-ink);
+      box-shadow: var(--shadow-sm);
+    }
   }
 }
-
-.p-dropdown-panel {
-  border-radius: 0.5rem;
-}
-
-.p-dropdown-items-wrapper {
-  width: 100%;
-}
-
-.p-dropdown .p-dropdown-trigger {
-  width: auto;
-  height: auto;
-  padding: 0;
-}
-
-.p-dropdown-trigger {
-
-
-}
-
 </style>

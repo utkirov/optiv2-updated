@@ -2,6 +2,7 @@
 @import "~bootstrap/dist/css/bootstrap-reboot.css";
 @import "~swiper/swiper.min.css";
 @import "vars";
+@import "tokens";
 @import "~primevue/resources/themes/saga-blue/theme.css";
 @import "~primevue/resources/primevue.min.css";
 
@@ -174,8 +175,10 @@ html {
 }
 
 body {
-  font-family: 'Montserrat', sans-serif;
-  background-color: $bodyColor;
+  font-family: var(--font-sans);
+  background-color: var(--c-bg);
+  color: var(--c-ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 ul {
@@ -615,3 +618,5 @@ a {
     }
   }
 }
+
+@import "ui";

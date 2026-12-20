@@ -1,45 +1,33 @@
 <template>
-  <main>
+  <div class="page">
     <headerMain/>
-    <bigSlider
-        data-cursor-hover
-    />
-    <tariffs/>
-    <services/>
-    <resources/>
-    <support/>
+    <main>
+      <homeHero/>
+      <tariffs/>
+      <services/>
+      <resources/>
+      <support/>
+    </main>
     <footerMain/>
-
-
-  </main>
-
-
+  </div>
 </template>
 
 <script>
 import headerMain from "@/components/rp-blocks/headerMain"
-import bigSlider from "@/components/bigSlider";
-import services from "@/components/services";
+import homeHero from "@/components/home/homeHero";
 import tariffs from "@/components/newTarifBlock";
+import services from "@/components/services";
 import resources from "@/components/resources";
 import support from "@/components/support";
 import footerMain from "@/components/rp-blocks/footer";
 
-
-
 export default {
   name: 'Home',
   components: {
-    headerMain, bigSlider, services, tariffs, resources, support, footerMain,
-
+    headerMain, homeHero, tariffs, services, resources, support, footerMain,
   },
   metaInfo: {
-    // if no subcomponents specify a metaInfo.title, this title will be used
     title: 'OPTIKOM',
-
-  }
-
-
-
+  },
 }
 </script>
