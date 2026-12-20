@@ -344,5 +344,35 @@
       "showAll": "Barcha kanallarni ko'rsatish",
       "collapse": "Yig'ish"
     }
+  },
+  "coveragePage": {
+    "hero": {
+      "eyebrow": "Xizmat doirasi",
+      "title": "Manzilingiz bo'yicha ulanish mumkinligini tekshiring",
+      "lead": "Tuman va ko'chani tanlang. Agar ular ro'yxatda bo'lsa — biz yaqin atrofda ishlaymiz va arizani darhol qoldirish mumkin."
+    },
+    "check": {
+      "title": "Manzilni tekshirish",
+      "city": "Shahar",
+      "tashkent": "Toshkent",
+      "district": "Tuman",
+      "street": "Ko'cha",
+      "chooseDistrict": "Tumanni tanlang",
+      "chooseStreet": "Ko'chani tanlang",
+      "loading": "Yuklanmoqda…",
+      "loadError": "Ro'yxatni yuklab bo'lmadi. Sahifani yangilang.",
+      "ok": "Bu manzilda xizmat ko'rsatamiz",
+      "okText": "Kontaktlaringizni qoldiring — ulanish tafsilotlari va vaqtini aniqlaymiz.",
+      "house": "Uy",
+      "flat": "Xonadon",
+      "houseError": "Uy raqamini kiriting",
+      "noStreet": "Ko'changiz ro'yxatda yo'qmi?",
+      "noStreetLink": "Ariza qoldiring — qo'lda tekshiramiz"
+    },
+    "areas": {
+      "eyebrow": "Qayerda ishlaymiz",
+      "title": "Optikom mavjud bo'lgan Toshkent tumanlari",
+      "streets": "Ko'chalar: {n}"
+    }
   }
 }
