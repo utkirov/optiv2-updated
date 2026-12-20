@@ -407,5 +407,24 @@
     "order": "Buyurtma berish",
     "orderMessage": "Xizmatga buyurtma bermoqchiman: {name}",
     "empty": "Xizmatlar ro'yxatini yuklab bo'lmadi. Bizga qo'ng'iroq qiling — narxlar haqida aytib beramiz."
+  },
+  "aboutPage": {
+    "eyebrow": "Kompaniya haqida",
+    "title": "Optikom — innovatsion internet-provayder",
+    "ctaContacts": "Biz bilan bog'lanish",
+    "ctaCoverage": "Xizmat doirasi",
+    "featuresEyebrow": "Nega Optikom",
+    "featuresTitle": "Xizmatimiz nimaga asoslangan",
+    "teamEyebrow": "Jamoa"
+  },
+  "contactPage": {
+    "eyebrow": "Kontaktlar",
+    "lead": "Texnik yordam kecha-kunduz ishlaydi. Qo'ng'iroq qiling, Telegramga yozing yoki ofisimizga keling.",
+    "telegramTitle": "Telegram",
+    "route": "Yandex Xaritalarda ochish",
+    "mapTitle": "Optikom ofisi xaritada",
+    "formEyebrow": "Murojaat",
+    "formTitle": "Bizga yozing",
+    "formText": "Ulanish, to'lov yoki internet ishlashi bo'yicha savol — tez orada javob beramiz."
   }
 }

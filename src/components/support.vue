@@ -3,11 +3,11 @@
     <div class="ui-container">
       <div class="lead__box">
         <div class="lead__copy">
-          <span class="ui-eyebrow">{{ $t('home.lead.eyebrow') }}</span>
-          <h2 class="ui-h2">{{ $t('contactBlock.application') }}</h2>
-          <p class="ui-lead">{{ $t('contactBlock.weContact') }}</p>
+          <span class="ui-eyebrow">{{ eyebrow || $t('home.lead.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ title || $t('contactBlock.application') }}</h2>
+          <p class="ui-lead">{{ text || $t('contactBlock.weContact') }}</p>
 
-          <ul class="lead__contacts">
+          <ul v-if="!hideContacts" class="lead__contacts">
             <li>
               <a :href="phoneHref" class="contact">
                 <span class="contact__icon"><ui-icon name="headset" size="22"/></span>
@@ -83,6 +83,14 @@ export default {
   name: "support",
   components: {uiIcon},
   directives: {maska},
+  // Заголовки по умолчанию — про подключение; на «Контактах» форма — для любых обращений
+  props: {
+    eyebrow: {type: String, default: ''},
+    title: {type: String, default: ''},
+    text: {type: String, default: ''},
+    // На «Контактах» телефон и Telegram уже показаны выше — не дублируем
+    hideContacts: {type: Boolean, default: false},
+  },
   data() {
     return {
       phone: '+998 78 777 00 01',

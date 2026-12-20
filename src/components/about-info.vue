@@ -1,247 +1,93 @@
 <template>
-  <section class="about">
-    <div class="container-fluid">
-      <div class="about__block">
-        <div v-scroll-reveal="{ delay: 350 }" class="about__item">
-          <div class="about__item-logo">
-            <img src="../assets/optikom.svg" alt="Optikom" width="500">
-          </div>
-        </div>
-
-        <div v-scroll-reveal="{ delay: 400 }" class="about__item">
-          <p>
-            {{ $t('aboutUs.aboutOptikom') }}
-          </p>
+  <section class="ui-section features">
+    <div class="ui-container">
+      <div class="ui-head">
+        <div class="ui-head__text">
+          <span class="ui-eyebrow">{{ $t('aboutPage.featuresEyebrow') }}</span>
+          <h2 class="ui-h2">{{ $t('aboutPage.featuresTitle') }}</h2>
         </div>
       </div>
 
-      <div class="about__block best">
-        <div v-scroll-reveal="{ delay: 450 }" class="about__item">
-          <div class="about__item-icon">
-            <span>
-              <i class="icon-signal"></i>
-            </span>
-          </div>
-          <div class="about__item-title">
-            <h3>
-              {{ $t('aboutUs.features.first') }}
-            </h3>
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 500 }" class="about__item">
-          <div class="about__item-icon">
-            <span>
-              <i class="icon-signal"></i>
-            </span>
-          </div>
-          <div class="about__item-title">
-            <h3>
-              {{ $t('aboutUs.features.second') }}
-            </h3>
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 550 }" class="about__item">
-          <div class="about__item-icon">
-            <span>
-              <i class="icon-signal"></i>
-            </span>
-          </div>
-          <div class="about__item-title">
-            <h3>
-              {{ $t('aboutUs.features.third') }}
-            </h3>
-          </div>
-        </div>
-      </div>
+      <ul class="features__grid">
+        <li v-for="item in items" :key="item.key" class="feature">
+          <span class="feature__icon" :class="`feature__icon--${item.tone}`">
+            <ui-icon :name="item.icon" size="28"/>
+          </span>
+          <h3 class="feature__title">{{ $t(`aboutUs.features.${item.key}`) }}</h3>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
 
 <script>
+import uiIcon from "@/components/ui/uiIcon";
+
 export default {
   name: "about-info",
-  data: function () {
+  components: {uiIcon},
+  data() {
     return {
-      logoUrl: 'img/optikom.svg'
-    }
-  }
-}
+      items: [
+        {key: 'first', icon: 'globe', tone: 'accent'},
+        {key: 'second', icon: 'speed', tone: 'brand'},
+        {key: 'third', icon: 'headset', tone: 'accent'},
+      ],
+    };
+  },
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
-.about {
-  padding: 100px 0;
+.features {
+  background: var(--c-bg);
 
-  &__block {
-    display: flex;
-    gap: 30px 2%;
-    flex-wrap: wrap;
-    align-items: center;
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-    .about__item {
-      width: 49% !important;
-      display: flex;
-
-      p {
-        margin: 0;
-      }
-
-      &-logo {
-        width: 100%;
-
-        img {
-          width: 100%;
-          max-width: 500px;
-        }
-      }
-    }
-
-    &.best {
-      align-items: stretch;
-      flex-wrap: wrap;
-      margin-top: 40px;
-
-      .about__item {
-        width: 32% !important;
-        border-radius: 20px;
-        background: $colorWhite;
-        padding: 30px;
-        align-items: center;
-        justify-content: flex-start !important;
-
-        &-icon {
-          margin-right: 15px;
-
-          span {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: $colorLightBlue;
-            border-radius: 25px;
-
-
-            i {
-              font-size: 3rem;
-              color: $colorBlue;
-              margin-bottom: 0;
-            }
-          }
-        }
-
-        &-title {
-          h3 {
-            max-width: 310px;
-            font-weight: 600;
-            font-size: 1.2rem;
-            line-height: 132%;
-            letter-spacing: -0.025em;
-            margin-bottom: 0;
-          }
-        }
-      }
-    }
-
-
+    @include down($bp-md) { grid-template-columns: 1fr; }
   }
-
-
-  @media screen and (max-width: 1300px) {
-    .best {
-      .about__item {
-        padding: 15px;
-
-        &-icon {
-          margin-right: 15px;
-
-          span {
-            width: 80px !important;
-            height: 80px !important;
-            border-radius: 20px !important;
-
-            i {
-              font-size: 2.5rem !important;
-            }
-          }
-        }
-
-        &-title {
-          h3 {
-            font-size: 1.1rem !important;
-
-          }
-        }
-      }
-    }
-  }
-
-  @media screen and (max-width: 1000px) {
-    .about__item {
-      width: 100% !important;
-
-      &-logo {
-        display: flex;
-        justify-content: center;
-      }
-    }
-    .best {
-      .about__item {
-        padding: 15px;
-        width: 49% !important;
-
-      }
-    }
-  }
-
-  @media screen and (max-width: 700px) {
-    .about__item {
-      width: 100% !important;
-    }
-    .best {
-      .about__item {
-        padding: 15px;
-        width: 100% !important;
-        //justify-content: center !important;
-
-      }
-    }
-  }
-
-  @media screen and (max-width: 380px) {
-    .about__item {
-    }
-    .best {
-      .about__item {
-
-        &-icon {
-          margin-right: 15px;
-
-          span {
-            width: 70px !important;
-            height: 70px !important;
-            border-radius: 25px !important;
-            i {
-              font-size: 2rem !important;
-            }
-          }
-        }
-
-        &-title {
-          h3 {
-            font-size: 0.9rem !important;
-
-          }
-        }
-
-
-      }
-    }
-  }
-
 }
 
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+  padding: var(--sp-8) var(--sp-6);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+
+  @include down($bp-md) { flex-direction: row; align-items: center; gap: var(--sp-5); padding: var(--sp-5); }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--r-md);
+
+    &--brand { background: var(--c-brand-soft); color: var(--c-brand); }
+    &--accent { background: var(--c-accent-soft); color: var(--c-accent); }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink);
+
+    @include down($bp-md) { font-size: var(--fs-lg); }
+  }
+}
 </style>
