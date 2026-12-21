@@ -5,7 +5,7 @@ import Meta from 'vue-meta'
 import VueI18n from 'vue-i18n'
 import {languages, defaultLocale} from "@/i18n";
 
-// Vuesax, PrimeVue и vue-scroll-reveal больше не подключаются: после редизайна
+// Vuesax, PrimeVue и vue-scroll-reveal удалены из зависимостей: после редизайна
 // их компоненты и директивы нигде не используются (окна — ui/uiModal,
 // выбор языка — две кнопки, анимации появления не нужны).
 Vue.use(VueI18n);
