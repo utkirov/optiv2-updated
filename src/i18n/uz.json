@@ -444,5 +444,30 @@
     "fileChoose": "Faylni biriktirish",
     "fileChange": "Almashtirish",
     "submit": "Murojaatni yuborish"
+  },
+  "statusPage": {
+    "toHome": "Bosh sahifaga",
+    "notFoundTitle": "Sahifa topilmadi",
+    "notFoundText": "Ehtimol, u o'chirilgan yoki manzilda xato bor. Bosh sahifadan boshlang yoki tariflarni ko'ring.",
+    "toTariffs": "Tariflarni ko'rish",
+    "optimanTitle": "Resurs faqat Optikom tarmog'ida mavjud",
+    "optimanText": "Optimedia va boshqa ichki resurslar Optikom internetiga ulangan bo'lsangiz ochiladi. Tarmog'imizga ulaning — hammasi ishlaydi.",
+    "connect": "Optikom'ni ulash",
+    "cabinetTitle": "Shaxsiy kabinet — Optikom tarmog'ida yoki ilovada",
+    "cabinetText": "Saytda kabinet faqat Optikom tarmog'idan ochiladi. Boshqa tarmoqdan My Optikom ilovasidan foydalaning.",
+    "storeDownload": "Yuklab olish"
+  },
+  "corporatePage": {
+    "eyebrow": "Biznes uchun",
+    "title": "Biznesingiz uchun internet va aloqa",
+    "lead": "Ofislar va korxonalar uchun ishonchli internet, IP-telefoniya va videokuzatuv. Kompaniyalar uchun tariflar va shartlar — alohida saytda.",
+    "ctaSite": "Biznes uchun sayt",
+    "ctaLead": "Ariza qoldirish",
+    "servicesEyebrow": "Ofis uchun",
+    "servicesTitle": "Biznes uchun xizmatlar"
+  },
+  "offerPage": {
+    "eyebrow": "Hujjatlar",
+    "lead": "Optikom xizmatlarini ko'rsatish shartlari. Hujjatni sahifada ko'rish, yangi oynada ochish yoki yuklab olish mumkin."
   }
 }
