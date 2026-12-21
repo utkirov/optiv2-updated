@@ -55,9 +55,11 @@ const routes = [
         component: () => import('@/views/services.vue')
     },
     {
+        // «Для дома» — это и есть главная. Раньше здесь была отдельная
+        // страница со старым баннером; адрес оставляем ради старых ссылок.
         path: '/home',
         name: 'homePage',
-        component: () => import('@/views/home.vue')
+        redirect: {name: 'home'}
     },
     {
         path: '/documents',

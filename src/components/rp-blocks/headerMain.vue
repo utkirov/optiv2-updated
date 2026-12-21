@@ -1,249 +1,165 @@
 <template>
-  <header class="header">
-    <div class="header__add">
-      <nav class="header-min">
-        <ul>
-          <li :class="{ active: this.$route.name === 'homePage' }">
-            <router-link :to="{ name: 'homePage' }">
-              {{ $t('headerMin.forHome') }}
-            </router-link>
-          </li>
-          <li>
-            <!-- Ведёт на отдельный сайт для бизнеса, а не на внутренний маршрут -->
-            <a :href="businessUrl">
-              {{ $t('headerMin.forOffice') }}
-            </a>
-          </li>
-          <li :class="{ active: this.$route.name === 'coverages' }">
-            <router-link :to="{ name: 'coverages' }">
-              {{ $t('headerMin.coverage') }}
-            </router-link>
-          </li>
-          <li :class="{ active: this.$route.name === 'about' }">
-            <router-link :to="{ name: 'about' }">
-              {{ $t('headerMin.aboutUs') }}
-            </router-link>
-          </li>
-          <li :class="{ active: this.$route.name === 'contact' }">
-            <router-link :to="{ name: 'contact' }">
-              {{ $t('headerMin.contacts') }}
-            </router-link>
-          </li>
-          <li :class="{ active: this.$route.name === 'vacancy' }">
-            <router-link :to="{ name: 'vacancy' }">
-              {{ $t('headerMin.vacancy') }}
-            </router-link>
-          </li>
-          <li>
-            <a href="https://optikom.speedtestcustom.com" target="_blank">
-              Speedtest
-            </a>
-          </li>
-          <li>
-            <change-language/>
-          </li>
-        </ul>
-      </nav>
-
-      <nav class="contacts">
-
-      <span class="contact">
-              <h6>
-                <strong> +998 78 777 00 01 </strong>
-              </h6>
-              <small>
-                {{ $t('headerMin.support') }}
-              </small>
-              <a href="tel:+998787770001"></a>
-      </span>
-
-      </nav>
-    </div>
-    <div class="header__main">
-      <div class="header__main-logo">
-        <router-link :to="{ name: 'home' }">
-          <img src="../../assets/optikom.svg"/>
-        </router-link>
+  <header class="site-header" :class="{ 'is-scrolled': scrolled }">
+    <!-- Верхняя строка: разделы о компании. Сворачивается при прокрутке,
+         чтобы закреплённая шапка занимала меньше места. -->
+    <div class="topbar">
+      <div class="ui-container topbar__inner">
+        <nav class="topbar__nav" :aria-label="$t('headerMin.aboutUs')">
+          <router-link :to="{ name: 'homePage' }">{{ $t('headerMin.forHome') }}</router-link>
+          <!-- Ведёт на отдельный сайт для бизнеса, а не на внутренний маршрут -->
+          <a :href="businessUrl">{{ $t('headerMin.forOffice') }}</a>
+          <router-link :to="{ name: 'coverages' }">{{ $t('headerMin.coverage') }}</router-link>
+          <router-link :to="{ name: 'about' }">{{ $t('headerMin.aboutUs') }}</router-link>
+          <router-link :to="{ name: 'contact' }">{{ $t('headerMin.contacts') }}</router-link>
+          <router-link :to="{ name: 'vacancy' }">{{ $t('headerMin.vacancy') }}</router-link>
+          <a href="https://optikom.speedtestcustom.com" target="_blank" rel="noopener">Speedtest</a>
+        </nav>
+        <change-language/>
       </div>
-      <div class="header__main-links">
-        <ul>
-          <li :class="{ active: this.$route.name === 'internet' }">
-            <router-link :to="{ name: 'internet' }">
-              {{ $t('headerLinks.internet') }}
-            </router-link>
-          </li>
-          <li :class="{ active: this.$route.name === 'tv' }">
-            <router-link :to="{ name: 'tv' }">
-              {{ $t('headerLinks.tv') }}
-            </router-link>
-          </li>
-          <li>
-            <!-- Ресурсы доступны только из сети Optikom, поэтому сначала
-                 спрашиваем /api/v1/check, а не ведём сразу на optimedia.uz -->
-            <a href="#!" @click="checkOptiMan('https://optimedia.uz')">
-              {{ $t('headerLinks.resources') }}
-            </a>
-          </li>
-          <li
-              :class="{
-              active:
-                this.$route.name === 'news' ||
-                this.$route.name === 'newsDetail',
-            }"
+    </div>
+
+    <div class="mainbar">
+      <div class="ui-container mainbar__inner">
+        <router-link :to="{ name: 'home' }" class="logo" aria-label="OPTIKOM">
+          <img src="../../assets/optikom.svg" alt="OPTIKOM" width="160" height="40"/>
+        </router-link>
+
+        <nav class="mainnav" :aria-label="$t('home.nav.menu')">
+          <router-link :to="{ name: 'internet' }">{{ $t('headerLinks.internet') }}</router-link>
+          <router-link :to="{ name: 'tv' }">{{ $t('headerLinks.tv') }}</router-link>
+          <!-- Ресурсы доступны только из сети Optikom, поэтому сначала
+               спрашиваем /api/v1/check, а не ведём сразу на optimedia.uz -->
+          <button type="button" class="mainnav__btn" @click="checkOptiMan('https://optimedia.uz')">
+            {{ $t('headerLinks.resources') }}
+          </button>
+          <router-link :to="{ name: 'news' }" :class="{ 'router-link-active': $route.name === 'newsDetail' }">
+            {{ $t('headerLinks.saleAndNews') }}
+          </router-link>
+          <router-link :to="{ name: 'service' }">{{ $t('headerLinks.services') }}</router-link>
+        </nav>
+
+        <div class="mainbar__actions">
+          <a class="support" :href="phoneHref">
+            <span class="support__num">{{ phone }}</span>
+            <span class="support__label">{{ $t('headerMin.support') }}</span>
+          </a>
+
+          <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm cabinet" @click="checkCabinet('https://cabinet.optikom.uz/')">
+            <ui-icon name="user" size="18"/>
+            <span class="cabinet__text">{{ $t('headerLinks.personalCabinet') }}</span>
+          </button>
+
+          <a class="icon-btn mob-only" :href="phoneHref" :aria-label="$t('home.nav.callUs')">
+            <ui-icon name="phone" size="20"/>
+          </a>
+          <button
+              type="button"
+              class="icon-btn mob-only"
+              :aria-label="$t('home.nav.menu')"
+              aria-controls="mobile-menu"
+              :aria-expanded="burger ? 'true' : 'false'"
+              @click="openBurger"
           >
-            <router-link :to="{ name: 'news' }">
-              {{ $t('headerLinks.saleAndNews') }}
-            </router-link>
-          </li>
-          <li :class="{ active: this.$route.name === 'service' }">
-            <router-link :to="{ name: 'service' }">
-              {{ $t('headerLinks.services') }}
-            </router-link>
-          </li>
-        </ul>
-      </div>
-      <div class="header__main-rightBlock">
-        <a href="#!" @click="cheackCabinet('https://cabinet.optikom.uz/')">
-          <i class="icon-key"></i>
-          {{ $t('headerLinks.personalCabinet') }}
-        </a>
-      </div>
-    </div>
-
-    <div class="header__mob">
-      <div class="header__mob-leftBlock">
-        <button @click="openBurger()">
-          <i class="icon-burger"></i>
-        </button>
-      </div>
-
-      <div class="header__mob-logo">
-        <router-link :to="{ name: 'home' }">
-          <img src="../../assets/optikom.svg"/>
-        </router-link>
-      </div>
-
-      <div class="header__mob-rightBlock">
-        <button class="mob-menu" @click="openBurger()">
-          <i class="icon-burger"></i>
-        </button>
-        <button @click="cheackCabinet('https://cabinet.optikom.uz/')">
-          <i class="icon-key"></i>
-        </button>
-      </div>
-
-      <div :class="{ active: burger }" class="header__mob-menu">
-        <div class="menu__btn">
-          <button class="mob-menu" @click="closeBurger()">
-            <i class="icon-close-big"></i>
+            <ui-icon name="menu" size="22"/>
           </button>
         </div>
-        <nav class="main">
-          <ul>
-            <li :class="{ active: this.$route.name === 'internet' }">
-              <router-link :to="{ name: 'internet' }">
-                {{ $t('headerLinks.internet') }}
-              </router-link>
-            </li>
-            <li :class="{ active: this.$route.name === 'tv' }">
-              <router-link :to="{ name: 'tv' }">
-                {{ $t('headerLinks.tv') }}
-              </router-link>
-            </li>
-            <li>
-              <a href="#!" @click="checkOptiMan('https://optimedia.uz')">
-                {{ $t('headerLinks.resources') }}
-              </a>
-            </li>
-            <li
-                :class="{
-                active:
-                  this.$route.name === 'news' ||
-                  this.$route.name === 'newsDetail',
-              }"
-            >
-              <router-link :to="{ name: 'news' }">
-                {{ $t('headerLinks.saleAndNews') }}
-              </router-link>
-            </li>
-            <li :class="{ active: this.$route.name === 'service' }">
-              <router-link :to="{ name: 'service' }">
-                {{ $t('headerLinks.services') }}
-              </router-link>
-            </li>
-          </ul>
-        </nav>
-
-        <nav class="secondary-nav">
-          <ul>
-            <li :class="{ active: this.$route.name === 'homePage' }">
-              <router-link :to="{ name: 'homePage' }">
-                {{ $t('headerMin.forHome') }}
-              </router-link>
-            </li>
-            <li>
-              <a :href="businessUrl">
-                {{ $t('headerMin.forOffice') }}
-              </a>
-            </li>
-            <li :class="{ active: this.$route.name === 'coverages' }">
-              <router-link :to="{ name: 'coverages' }">
-                {{ $t('headerMin.coverage') }}
-              </router-link>
-            </li>
-            <li :class="{ active: this.$route.name === 'about' }">
-              <router-link :to="{ name: 'about' }">
-                {{ $t('headerMin.aboutUs') }}
-              </router-link>
-            </li>
-            <li :class="{ active: this.$route.name === 'contact' }">
-              <router-link :to="{ name: 'contact' }">
-                {{ $t('headerMin.contacts') }}
-              </router-link>
-            </li>
-            <li :class="{ active: this.$route.name === 'vacancy' }">
-              <router-link :to="{ name: 'vacancy' }">
-                {{ $t('headerMin.vacancy') }}
-              </router-link>
-            </li>
-            <li>
-              <a href="https://optikom.speedtestcustom.com" target="_blank">
-                Speedtest
-              </a>
-            </li>
-            <li>
-              <change-language/>
-            </li>
-          </ul>
-        </nav>
       </div>
     </div>
+
+    <!-- Мобильное меню -->
+    <transition name="drawer">
+      <div v-if="burger" id="mobile-menu" class="drawer" role="dialog" aria-modal="true" :aria-label="$t('home.nav.menu')">
+        <div class="drawer__head">
+          <router-link :to="{ name: 'home' }" class="logo" @click.native="closeBurger">
+            <img src="../../assets/optikom.svg" alt="OPTIKOM" width="140" height="35"/>
+          </router-link>
+          <button ref="closeBtn" type="button" class="icon-btn" :aria-label="$t('utils.close')" @click="closeBurger">
+            <ui-icon name="close" size="22"/>
+          </button>
+        </div>
+
+        <nav class="drawer__main">
+          <router-link :to="{ name: 'internet' }">{{ $t('headerLinks.internet') }}</router-link>
+          <router-link :to="{ name: 'tv' }">{{ $t('headerLinks.tv') }}</router-link>
+          <button type="button" @click="checkOptiMan('https://optimedia.uz')">{{ $t('headerLinks.resources') }}</button>
+          <router-link :to="{ name: 'news' }">{{ $t('headerLinks.saleAndNews') }}</router-link>
+          <router-link :to="{ name: 'service' }">{{ $t('headerLinks.services') }}</router-link>
+        </nav>
+
+        <nav class="drawer__secondary">
+          <router-link :to="{ name: 'homePage' }">{{ $t('headerMin.forHome') }}</router-link>
+          <a :href="businessUrl">{{ $t('headerMin.forOffice') }}</a>
+          <router-link :to="{ name: 'coverages' }">{{ $t('headerMin.coverage') }}</router-link>
+          <router-link :to="{ name: 'about' }">{{ $t('headerMin.aboutUs') }}</router-link>
+          <router-link :to="{ name: 'contact' }">{{ $t('headerMin.contacts') }}</router-link>
+          <router-link :to="{ name: 'vacancy' }">{{ $t('headerMin.vacancy') }}</router-link>
+          <a href="https://optikom.speedtestcustom.com" target="_blank" rel="noopener">Speedtest</a>
+        </nav>
+
+        <div class="drawer__foot">
+          <button type="button" class="ui-btn ui-btn--block" @click="checkCabinet('https://cabinet.optikom.uz/')">
+            <ui-icon name="user" size="20"/>
+            {{ $t('headerLinks.personalCabinet') }}
+          </button>
+          <a class="ui-btn ui-btn--secondary ui-btn--block" :href="phoneHref">
+            <ui-icon name="phone" size="20"/>
+            {{ phone }}
+          </a>
+          <change-language/>
+        </div>
+      </div>
+    </transition>
   </header>
 </template>
 
 <script>
 import axios from "axios";
 import ChangeLanguage from "@/components/changeLanguage";
+import uiIcon from "@/components/ui/uiIcon";
 
 export default {
   name: "headerMain",
-  components: {ChangeLanguage},
-  data: function () {
+  components: {ChangeLanguage, uiIcon},
+  data() {
     return {
-      logoUrl: "img/optikom.svg",
       burger: false,
+      scrolled: false,
       businessUrl: "https://business.optikom.uz",
+      phone: "+998 78 777 00 01",
+      phoneHref: "tel:+998787770001",
     };
   },
-
+  watch: {
+    // Переход по ссылке внутри меню закрывает его
+    $route() {
+      this.closeBurger();
+    },
+  },
+  mounted() {
+    this.onScroll();
+    window.addEventListener("scroll", this.onScroll, {passive: true});
+    document.addEventListener("keydown", this.onKeydown);
+  },
+  beforeDestroy() {
+    window.removeEventListener("scroll", this.onScroll);
+    document.removeEventListener("keydown", this.onKeydown);
+    document.body.classList.remove("is-locked");
+  },
   methods: {
+    onScroll() {
+      this.scrolled = window.scrollY > 24;
+    },
+    onKeydown(e) {
+      if (e.key === "Escape" && this.burger) this.closeBurger();
+    },
     openBurger() {
       this.burger = true;
-      document.querySelector("body").classList.add("overflow");
+      document.body.classList.add("is-locked");
+      this.$nextTick(() => this.$refs.closeBtn && this.$refs.closeBtn.focus());
     },
     closeBurger() {
       this.burger = false;
-      document.querySelector("body").classList.remove("overflow");
+      document.body.classList.remove("is-locked");
     },
     safeNavigate(url) {
       try {
@@ -255,483 +171,258 @@ export default {
         // невалидный URL — игнорируем
       }
     },
-    async checkOptiMan(url) {
+    // Ресурсы и кабинет открываются только из сети Optikom.
+    // Если проверить не удалось — показываем страницу с объяснением.
+    async isOptiMan() {
       try {
-        const DATA_FROM_API = await axios.get(
-            `${process.env.VUE_APP_API_BASE}/api/v1/check`
-        );
-        let optiman = DATA_FROM_API.data.data.optiMan;
-        if (optiman === true) {
-          this.safeNavigate(url);
-        } else {
-          window.location.href = "/optiman";
-        }
+        const res = await axios.get(`${process.env.VUE_APP_API_BASE}/api/v1/check`);
+        return res.data.data.optiMan === true;
       } catch (e) {
-        // Проверку выполнить не удалось. Вести на ресурс нельзя — снаружи сети
-        // он не откроется, и человек упрётся в пустую страницу без объяснений.
-        window.location.href = "/optiman";
+        return false;
       }
     },
-    async cheackCabinet(url) {
-      const DATA_FROM_API = await axios.get(
-          `${process.env.VUE_APP_API_BASE}/api/v1/check`
-      );
-      let optiman = DATA_FROM_API.data.data.optiMan;
-      if (optiman === true) {
-        this.safeNavigate(url);
-      } else {
-        window.location.href = "/optimanCabinet";
-      }
+    async checkOptiMan(url) {
+      if (await this.isOptiMan()) this.safeNavigate(url);
+      else window.location.href = "/optiman";
+    },
+    async checkCabinet(url) {
+      if (await this.isOptiMan()) this.safeNavigate(url);
+      else window.location.href = "/optimanCabinet";
     },
   },
 };
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
-.header {
-  &__add {
-    padding: 10px 100px;
+$nav-bp: 1100px;
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
+  transition: box-shadow var(--dur) var(--ease);
+
+  &.is-scrolled { box-shadow: var(--shadow-md); }
+}
+
+/* --- Верхняя строка ---------------------------------------------------- */
+.topbar {
+  max-height: 44px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-bg);
+  transition: max-height var(--dur) var(--ease), border-color var(--dur) var(--ease);
+
+  .is-scrolled & { max-height: 0; border-color: transparent; }
+
+  @include down($nav-bp) { display: none; }
+
+  &__inner {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-
-    nav.header-min {
-      ul {
-        display: flex;
-        align-items: center;
-
-        li {
-          &.active {
-            a {
-              color: $colorBlue;
-            }
-          }
-
-          a {
-            font-weight: 500;
-            font-size: 0.8rem;
-            line-height: 120%;
-            margin-right: 20px;
-            color: $colorBlack;
-          }
-        }
-      }
-    }
-
-    nav.contacts {
-      display: flex;
-
-      .contact {
-        position: relative;
-      }
-
-      h6 {
-        margin: 0;
-      }
-
-      a {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-      }
-
-      position: relative;
-      display: flex;
-      gap: 10px;
-    }
+    justify-content: space-between;
+    min-height: 44px;
   }
 
-  &__main {
-    background-color: $colorWhite;
+  &__nav {
     display: flex;
-    align-items: stretch;
-    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--sp-6);
 
-    &-logo {
-      padding: 18px 20px;
-      width: 20%;
-      display: flex;
-      justify-content: center;
-      border: 1px solid $borderColor;
-      align-items: center;
+    a {
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      color: var(--c-muted);
+      transition: color var(--dur) var(--ease);
 
-      a {
-        display: flex;
-        justify-content: center;
-      }
-
-      img {
-        width: 80%;
-      }
-    }
-
-    &-links {
-      padding: 18px 20px;
-      width: 60%;
-      display: flex;
-      justify-content: center;
-      border: 1px solid $borderColor;
-      align-items: center;
-      border-left: none;
-      border-right: none;
-
-      ul {
-        li {
-          margin-right: 20px;
-
-          &:last-child {
-            margin-right: 0;
-          }
-
-          &.active {
-            a {
-              &::after {
-                transform: scaleX(1);
-              }
-            }
-          }
-
-          a {
-            font-weight: 700;
-            font-size: 1rem;
-            line-height: 128.9%;
-            letter-spacing: -0.025em;
-            color: $colorBlack;
-            position: relative;
-            display: inline-flex;
-            @extend .transition;
-
-            &:hover {
-              &::after {
-                transform: scaleX(1);
-                transform-origin: left;
-              }
-            }
-
-            &::after {
-              content: "";
-              display: block;
-              height: 4px;
-              border-radius: 4px;
-              transform: scaleX(0);
-              transform-origin: 100% 0;
-              transition: transform 0.4s cubic-bezier(0.27, 0.17, 0.05, 0.87);
-              background: $colorBlue;
-              opacity: 1;
-              position: absolute;
-              bottom: -3px;
-              left: 0;
-              width: 100%;
-              z-index: 333;
-            }
-          }
-        }
-      }
-    }
-
-    &-rightBlock {
-      padding: 18px 20px;
-      width: 20%;
-      display: flex;
-      justify-content: center;
-      border: 1px solid $borderColor;
-      align-items: center;
-
-      a {
-        padding: 12px 15px;
-        border-radius: 15px;
-        border: 1px solid $borderColor;
-        color: #000;
-        font-weight: 600;
-        font-size: 1rem;
-        line-height: 120%;
-        @extend .transition;
-        display: inline-flex;
-        align-items: center;
-
-        i {
-          margin-right: 5px;
-        }
-
-        &:hover {
-          border-color: $colorBlue;
-        }
-
-        &:active {
-          @extend .scaleMin;
-        }
-      }
-    }
-  }
-
-  &__mob {
-    background-color: $colorWhite;
-    display: none;
-    padding: 15px 20px;
-
-    &-menu {
-      padding: 20px 0;
-      display: flex;
-      flex-direction: column;
-      background: $bodyColor;
-      position: fixed;
-      z-index: 99;
-      left: 0;
-      top: 0;
-      width: 250px;
-      height: 100vh;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
-      transform: translateX(-300px);
-      @extend .transition;
-
-      &.active {
-        transform: translateX(0);
-      }
-
-      .menu__btn {
-        padding: 0 20px 20px 20px;
-        border-bottom: 1px solid $borderColor;
-        margin-bottom: 10px;
-
-        button {
-          background: transparent;
-          width: 60px;
-          height: 60px;
-          border-radius: 15px;
-          border: 1px solid $borderColor;
-          color: #000;
-          font-weight: 600;
-          font-size: 1.5rem;
-          line-height: 120%;
-          @extend .transition;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-
-          i {
-            margin-right: 0px;
-          }
-
-          &:hover {
-            border-color: $colorBlue;
-          }
-
-          &:active {
-            @extend .scaleMin;
-          }
-        }
-      }
-
-      nav.main {
-        margin-bottom: 20px;
-
-        ul {
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          padding: 0 20px;
-
-          li {
-            &.active {
-              a {
-                &::after {
-                  transform: scaleX(1);
-                }
-              }
-            }
-
-            a {
-              font-weight: 700;
-              font-size: 1rem;
-              line-height: 128.9%;
-              letter-spacing: -0.025em;
-              position: relative;
-              display: flex;
-              padding: 15px 0;
-              color: $colorBlack;
-              border-bottom: 1px solid $borderColor;
-              @extend .transition;
-              margin-bottom: 5px;
-
-              &:hover {
-                &::after {
-                  transform: scaleX(1);
-                  transform-origin: left;
-                }
-              }
-
-              &::after {
-                content: "";
-                display: block;
-                height: 4px;
-                border-radius: 4px;
-                transform: scaleX(0);
-                transform-origin: 100% 0;
-                transition: transform 0.4s cubic-bezier(0.27, 0.17, 0.05, 0.87);
-                background: $colorBlue;
-                opacity: 1;
-                position: absolute;
-                bottom: -3px;
-                left: 0;
-                width: 100%;
-                z-index: 333;
-              }
-            }
-          }
-        }
-      }
-
-      .secondary-nav {
-        ul {
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          padding: 0 20px;
-
-          li {
-            &.active {
-              a {
-                color: $colorBlue;
-              }
-            }
-
-            a {
-              display: flex;
-              font-weight: normal;
-              font-size: 0.9rem;
-              border: none;
-              margin-bottom: 0;
-              color: $colorBlack;
-              padding: 5px 0;
-
-              &:hover {
-                transform: translate(0);
-              }
-            }
-          }
-        }
-      }
-    }
-
-    &-logo {
-      width: 40%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 30px;
-      border-left: none;
-      border-right: none;
-
-      a {
-        width: 100%;
-        display: flex;
-        justify-content: center;
-
-        img {
-          width: 100%;
-          max-width: 250px;
-        }
-      }
-    }
-
-    &-rightBlock,
-    &-leftBlock {
-      width: 30%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      .mob-menu {
-        display: none;
-      }
-
-      button {
-        background: transparent;
-        width: 60px;
-        height: 60px;
-        border-radius: 15px;
-        border: 1px solid $borderColor;
-        color: #000;
-        font-weight: 600;
-        font-size: 1.5rem;
-        line-height: 120%;
-        @extend .transition;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        i {
-          margin-right: 0px;
-        }
-
-        &:hover {
-          border-color: $colorBlue;
-        }
-
-        &:active {
-          @extend .scaleMin;
-        }
-      }
-    }
-  }
-
-  @media screen and (max-width: 1200px) {
-    .header__main {
-      &-logo {
-        width: 26% !important;
-        padding: 15px;
-      }
-
-      &-links {
-        width: 48% !important;
-        padding: 15px;
-      }
-
-      &-rightBlock {
-        width: 26% !important;
-        padding: 15px;
-      }
-    }
-  }
-
-  @media screen and (max-width: 1000px) {
-    .header__main,
-    .header__add {
-      display: none !important;
-    }
-    .header__mob {
-      display: flex !important;
-      align-items: stretch;
-      justify-content: center;
-    }
-  }
-
-  @media screen and (max-width: 700px) {
-    .header__main,
-    .header__add {
-      display: none !important;
-    }
-    .header__mob {
-      display: flex !important;
-      align-items: stretch;
-      justify-content: center;
-
-      &-leftBlock {
-        width: 20%;
-      }
-
-      &-logo {
-        width: 80%;
-      }
-
-      &-rightBlock {
-        width: 20%;
-      }
+      &:hover,
+      &.router-link-exact-active { color: var(--c-ink); }
     }
   }
 }
+
+/* --- Основная строка --------------------------------------------------- */
+.mainbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  min-height: var(--header-h);
+
+  @include down($nav-bp) { min-height: 64px; gap: var(--sp-4); }
+}
+
+.logo {
+  display: inline-flex;
+  flex: none;
+
+  img { display: block; width: 160px; height: auto; }
+
+  @include down($bp-sm) { img { width: 132px; } }
+}
+
+.mainnav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-right: auto;
+
+  @include down($nav-bp) { display: none; }
+
+  a,
+  &__btn {
+    position: relative;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--c-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+
+    &:hover { background: var(--c-bg); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+  }
+
+  a.router-link-active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -14px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--c-brand);
+  }
+}
+
+.mainbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+
+  @include down($nav-bp) { margin-left: auto; gap: var(--sp-2); }
+}
+
+.support {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+
+  &__num { font-size: 16px; font-weight: var(--fw-extrabold); color: var(--c-ink); white-space: nowrap; }
+  &__label { font-size: var(--fs-xs); color: var(--c-muted); }
+
+  &:hover .support__num { color: var(--c-brand); }
+
+  @include down(1280px) { display: none; }
+}
+
+.cabinet {
+  @include down($nav-bp) {
+    min-height: 44px;
+    width: 44px;
+    padding: 0;
+    .cabinet__text { display: none; }
+  }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+
+  &:hover { background: var(--c-bg); color: var(--c-ink); }
+  &:focus-visible { outline: none; box-shadow: var(--ring); }
+}
+
+.mob-only {
+  @include up($nav-bp) { display: none; }
+}
+
+/* --- Мобильное меню ---------------------------------------------------- */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter) var(--sp-6);
+  overflow-y: auto;
+  background: var(--c-surface);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    margin-bottom: var(--sp-4);
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--c-line);
+
+    a,
+    button {
+      display: flex;
+      padding: 16px 0;
+      border: 0;
+      border-bottom: 1px solid var(--c-line);
+      background: none;
+      color: var(--c-ink);
+      font: inherit;
+      font-size: 20px;
+      font-weight: var(--fw-bold);
+      text-align: left;
+
+      &.router-link-active { color: var(--c-brand); }
+    }
+  }
+
+  &__secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-3) var(--sp-4);
+    padding: var(--sp-6) 0;
+
+    a {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-medium);
+      color: var(--c-ink-2);
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin-top: auto;
+
+    .lang { align-self: flex-start; margin-top: var(--sp-2); }
+  }
+}
+
+.drawer-enter-active,
+.drawer-leave-active { transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.drawer-enter,
+.drawer-leave-to { opacity: 0; transform: translateY(-8px); }
+</style>
+
+<style lang="scss">
+/* Блокировка прокрутки страницы под открытым мобильным меню */
+body.is-locked { overflow: hidden; }
 </style>

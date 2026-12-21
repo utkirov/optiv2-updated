@@ -1,0 +1,15 @@
+/* SCSS-хелперы дизайн-системы. Без вывода CSS — можно импортировать
+   в scoped-стили любого компонента. */
+
+/* Брейкпоинты для SCSS — @media не умеет CSS-переменные. */
+$bp-sm: 600px;
+$bp-md: 900px;
+$bp-lg: 1200px;
+
+@mixin up($bp) {
+  @media (min-width: $bp) { @content; }
+}
+
+@mixin down($bp) {
+  @media (max-width: $bp - 1px) { @content; }
+}

@@ -1,181 +1,125 @@
 <template>
-  <section class="contact">
-    <div class="container-fluid">
-      <div class="section__title center">
-        <h2>
-          {{ $t('contact.title') }}
-        </h2>
+  <div class="contacts">
+    <ul class="contacts__list">
+      <li v-for="item in items" :key="item.key">
+        <component :is="item.href ? 'a' : 'div'" :href="item.href" :target="item.external ? '_blank' : null"
+                   :rel="item.external ? 'noopener' : null" class="ccard">
+          <span class="ccard__icon" :class="`ccard__icon--${item.tone}`">
+            <ui-icon :name="item.icon" size="22"/>
+          </span>
+          <span class="ccard__text">
+            <span class="ccard__label">{{ item.label }}</span>
+            <strong class="ccard__value">{{ item.value }}</strong>
+          </span>
+        </component>
+      </li>
+    </ul>
 
-      </div>
-      <div class="contact__block">
-        <div class="contact__item">
-          <div class="contact__item-icon">
-            <span>
-              <i class="icon-fi-br-marker"></i>
-            </span>
-          </div>
-          <div class="contact__item-title">
-            <h3>
-              {{ $t('contact.contacts.addressTitle') }}
-            </h3>
-            <p>
-              {{ $t('contact.contacts.addressBody') }}
-            </p>
-          </div>
-        </div>
-        <div class="contact__item">
-          <div class="contact__item-icon">
-            <span>
-              <i class="icon-fi-br-headset  "></i>
-            </span>
-          </div>
-          <div class="contact__item-title">
-            <h3>
-              {{ $t('contact.contacts.supportTitle') }}
-            </h3>
-            <p>
-              {{ $t('contact.contacts.supportBody') }}
-            </p>
-          </div>
-        </div>
-        <div class="contact__item">
-          <div class="contact__item-icon">
-            <span>
-              <i class="icon-fi-br-at"></i>
-            </span>
-          </div>
-          <div class="contact__item-title">
-            <h3>
-              {{ $t('contact.contacts.emailTitle') }}
-            </h3>
-            <p>
-              {{ $t('contact.contacts.emailBody') }}
-            </p>
-          </div>
-        </div>
-      </div>
+    <div class="contacts__social">
+      <a href="https://t.me/optikomuz" target="_blank" rel="noopener" aria-label="Telegram"><ui-icon name="telegram" size="20"/></a>
+      <a href="https://www.instagram.com/optikom.uz/" target="_blank" rel="noopener" aria-label="Instagram"><ui-icon name="instagram" size="20"/></a>
+      <a href="https://www.facebook.com/optikom.uz" target="_blank" rel="noopener" aria-label="Facebook"><ui-icon name="facebook" size="20"/></a>
     </div>
-
-    <contactForm/>
-    <contactMap/>
-
-  </section>
+  </div>
 </template>
 
 <script>
-import contactForm from "@/components/contact-form";
-import contactMap from "@/components/contact-map";
+import uiIcon from "@/components/ui/uiIcon";
 
-
+// Карточки контактов. Карта и форма обращения — отдельно, на странице contacts.vue.
 export default {
   name: "contact-body",
-  data: function () {
-    return {}
+  components: {uiIcon},
+  computed: {
+    items() {
+      const c = (k) => this.$t(`contact.contacts.${k}`).trim();
+      return [
+        {key: 'phone', icon: 'headset', tone: 'brand', label: c('supportTitle'), value: c('supportBody'), href: 'tel:+998787770001'},
+        {key: 'tg', icon: 'telegram', tone: 'accent', label: this.$t('contactPage.telegramTitle'), value: '@optikomuz', href: 'https://t.me/optikomuz', external: true},
+        {key: 'mail', icon: 'mail', tone: 'accent', label: c('emailTitle'), value: c('emailBody'), href: `mailto:${c('emailBody')}`},
+        {key: 'addr', icon: 'pin', tone: 'brand', label: c('addressTitle'), value: c('addressBody')},
+      ];
+    },
   },
-  components: {
-    contactForm, contactMap
-  }
-}
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
-
-.contact {
-  padding-top: 100px;
-
-  .section__title {
-    margin-bottom: 40px;
-  }
-
-  &__block {
+.contacts {
+  &__list {
     display: flex;
-    gap: 30px 2%;
-    flex-wrap: wrap;
-
-    .contact__item {
-      width: 32%;
-      background: $colorWhite;
-      padding: 20px 30px;
-      display: flex;
-      gap: 0 5%;
-      border-radius: 30px;
-
-      &-icon {
-        span {
-          display: inline-flex;
-          width: 80px;
-          height: 80px;
-          background: $colorLightBlue;
-          justify-content: center;
-          align-items: center;
-          border-radius: 20px;
-
-          i {
-            color: $colorBlue;
-            font-size: 2rem;
-          }
-        }
-
-      }
-
-      &-title {
-        h3 {
-          font-style: normal;
-          font-weight: 600;
-          font-size: 1.2rem;
-          line-height: 132%;
-          letter-spacing: -0.025em;
-          margin-bottom: 0;
-        }
-
-        p {
-
-          font-weight: 400;
-          font-size: 0.9rem;
-          line-height: 156.5%;
-          margin: 0;
-          letter-spacing: -0.025em;
-
-        }
-      }
-    }
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin: var(--sp-8) 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  @media screen and (max-width: 1300px) {
-    .contact__block {
+  &__social {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: var(--sp-5);
 
-      .contact__item {
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        padding: 20px;
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--c-line);
+      border-radius: var(--r-md);
+      background: var(--c-surface);
+      color: var(--c-ink);
 
-        &-icon {
-          margin-bottom: 15px;
-        }
-      }
+      &:hover { border-color: var(--c-line-strong); background: var(--c-bg); color: var(--c-ink); }
+      &:focus-visible { outline: none; box-shadow: var(--ring); }
     }
   }
+}
 
-  @media screen and (max-width: 800px) {
-    .contact__block {
+.ccard {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 
-      .contact__item {
-        width: 100%;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        padding: 20px;
+  &[href]:hover {
+    border-color: var(--c-line-strong);
+    box-shadow: var(--shadow-md);
+    color: var(--c-ink);
 
-        &-icon {
-          margin-bottom: 15px;
-        }
-      }
-    }
+    .ccard__value { color: var(--c-brand); }
   }
 
+  &:focus-visible { outline: none; box-shadow: var(--ring); }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-md);
+
+    &--brand { background: var(--c-brand-soft); color: var(--c-brand); }
+    &--accent { background: var(--c-accent-soft); color: var(--c-accent); }
+  }
+
+  &__text { display: flex; flex-direction: column; min-width: 0; }
+  &__label { font-size: var(--fs-sm); color: var(--c-muted); }
+
+  &__value {
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    overflow-wrap: anywhere;
+    transition: color var(--dur) var(--ease);
+  }
 }
 </style>

@@ -1,279 +1,150 @@
 <template>
-  <section class="services">
-    <div class="container-fluid">
-      <div class="section__title center d-none">
-        <h2>
-          {{$t('servicesBlock.title')}}
-        </h2>
+  <section class="ui-section services" :class="{ 'services--muted': muted }">
+    <div class="ui-container">
+      <div class="ui-head">
+        <div class="ui-head__text">
+          <span class="ui-eyebrow">{{ eyebrow || $t('home.services.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ title || $t('home.services.title') }}</h2>
+        </div>
+        <router-link :to="{ name: 'service' }" class="ui-btn ui-btn--secondary">
+          {{ $t('home.services.all') }}
+          <ui-icon name="arrowRight" size="20"/>
+        </router-link>
       </div>
 
-      <div class="service">
-        <div v-scroll-reveal="{ delay: 150 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.internet')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[0].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 250 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.smartHome')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[1].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 350 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.security')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[2].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 450 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.IPTV')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[3].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 550 }" class=" service__title section__title">
-          <h2>
-            {{$t('servicesBlock.title')}}
-          </h2>
-
-        </div>
-        <div v-scroll-reveal="{ delay: 650 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.IPPhone')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[4].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 750 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.mediaPortal')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[5].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 850 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.coLocation')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[6].imgUrl alt="Интернет">
-          </div>
-        </div>
-        <div v-scroll-reveal="{ delay: 950 }" class="service__item">
-
-          <div class="service__item-name">
-            <h3>
-              {{$t('servicesBlock.services.installationWork')}}
-            </h3>
-
-          </div>
-          <div class="service__item-poster">
-            <img :src=servicePosters[7].imgUrl alt="Интернет">
-          </div>
-        </div>
-
-
-      </div>
+      <ul class="services__grid" :class="{ 'services__grid--3': visible.length === 3 }">
+        <li v-for="item in visible" :key="item.key">
+          <router-link :to="{ name: item.route }" class="svc">
+            <span class="svc__icon" :class="`svc__icon--${item.tone}`">
+              <ui-icon :name="item.icon" size="28"/>
+            </span>
+            <span class="svc__title">{{ $t(`servicesBlock.services.${item.key}`) }}</span>
+            <ui-icon name="arrowUpRight" size="20" class="svc__arrow"/>
+          </router-link>
+        </li>
+      </ul>
     </div>
-
-
   </section>
 </template>
 
 <script>
+import uiIcon from "@/components/ui/uiIcon";
+
+// Карточки сервисов. Раньше иконки были растровыми иллюстрациями в стиле,
+// не совпадавшем с остальным сайтом; теперь — линейные SVG из набора uiIcon.
 export default {
   name: "services",
-  data: function () {
+  components: {uiIcon},
+  props: {
+    // Ключи карточек для показа; пусто — все восемь
+    only: {type: Array, default: () => []},
+    eyebrow: {type: String, default: ''},
+    title: {type: String, default: ''},
+    muted: {type: Boolean, default: false},
+  },
+  data() {
     return {
-      servicePosters: [
-        {
-          name: 'Интернет',
-          imgUrl: 'img/services/service-1.webp'
-        },
-        {
-          name: 'Умный дом',
-          imgUrl: 'img/services/service-2.webp'
-        },
-        {
-          name: 'Безопасность',
-          imgUrl: 'img/services/service-3.webp'
-        },
-        {
-          name: 'IP Телевидение',
-          imgUrl: 'img/services/service-4.webp'
-        },
-        {
-          name: 'IP Телефония',
-          imgUrl: 'img/services/service-5.webp'
-        },
-        {
-          name: 'Медиа портал',
-          imgUrl: 'img/services/service-6.webp'
-        },
-        {
-          name: 'Co-location',
-          imgUrl: 'img/services/service-7.png'
-        },
-        {
-          name: ' Монтажные работы',
-          imgUrl: 'img/services/service-8.webp'
-        },
-      ]
-    }
-  }
-}
+      items: [
+        {key: 'internet', icon: 'globe', route: 'internet', tone: 'brand'},
+        {key: 'IPTV', icon: 'tv', route: 'tv', tone: 'accent'},
+        {key: 'smartHome', icon: 'smartHome', route: 'service', tone: 'accent'},
+        {key: 'security', icon: 'shield', route: 'service', tone: 'brand'},
+        {key: 'IPPhone', icon: 'ipPhone', route: 'service', tone: 'brand'},
+        {key: 'mediaPortal', icon: 'media', route: 'service', tone: 'accent'},
+        {key: 'coLocation', icon: 'server', route: 'service', tone: 'accent'},
+        {key: 'installationWork', icon: 'wrench', route: 'service', tone: 'brand'},
+      ],
+    };
+  },
+  computed: {
+    visible() {
+      if (!this.only.length) return this.items;
+      return this.only.map(k => this.items.find(i => i.key === k)).filter(Boolean);
+    },
+  },
+};
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
 .services {
-  padding: 100px 0;
-  background: $colorGray;
+  background: var(--c-surface);
 
-  .section__title.center {
-    margin-bottom: 40px;
-    &.d-none {
-      display: none;
-    }
-  }
+  &--muted { background: var(--c-bg); .svc { background: var(--c-surface); } }
 
-  .service {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
 
-    display: flex;
-    flex-wrap: wrap;
-    gap: 30px 2%;
+    &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-
-    &__title {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32%;
-
-
-    }
-
-    &__item {
-      display: flex;
-      width: 32%;
-      position: relative;
-      padding: 30px 0 30px 30px;
-      background: $colorWhite;
-      border-radius: 50px;
-      align-items: center;
-      //height: 250px;
-      overflow: hidden;
-      @extend .transition;
-
-      &:hover {
-        transform: translateY(-20px) scale(1);
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-      }
-
-      &:active {
-        transform: translateY(0) scale(0.95);
-        box-shadow: none;
-
-      }
-
-      &-name {
-        width: 50%;
-
-        h3 {
-          font-weight: 500;
-          font-size: 1.4rem;
-        }
-      }
-
-      &-poster {
-        width: 50%;
-        height: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: flex-end;
-
-        img {
-          width: 80%;
-        }
-      }
-    }
-  }
-
-  @media screen and (max-width: 1300px) {
-    .service__item {
-      border-radius: 30px;
-    }
-  }
-
-  @media screen and (max-width: 1000px) {
-    .section__title.center.d-none {
-      display: flex !important;
-    }
-    .service__title {
-      display: none;
-    }
-    .service__item {
-      width: 49%;
-
-    }
-  }
-  @media screen and (max-width: 700px) {
-    .service__item {
-      width: 100%;
-
-    }
-  }
-  @media screen and (max-width: 450px) {
-    .service__item {
-      &-name {
-        h3 {
-          font-size: 1.2rem;
-
-        }
-      }
-    }
+    @include down($bp-lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down(480px) { gap: var(--sp-3); }
   }
 }
 
+.svc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-8);
+  height: 100%;
+  min-height: 168px;
+  padding: var(--sp-6);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 
+  @include down(480px) { min-height: 140px; padding: var(--sp-4); gap: var(--sp-5); }
+
+  &:hover {
+    background: var(--c-surface);
+    border-color: var(--c-line-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    color: var(--c-ink);
+
+    .svc__arrow { opacity: 1; transform: translate(0, 0); }
+  }
+
+  &:focus-visible { outline: none; box-shadow: var(--ring); }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--r-md);
+
+    &--brand { background: var(--c-brand-soft); color: var(--c-brand); }
+    &--accent { background: var(--c-accent-soft); color: var(--c-accent); }
+  }
+
+  &__title {
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+
+    @include down(480px) { font-size: var(--fs-md); }
+  }
+
+  &__arrow {
+    position: absolute;
+    top: var(--sp-6);
+    right: var(--sp-6);
+    color: var(--c-muted);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+
+    @media (hover: none) { display: none; }
+  }
+}
 </style>

@@ -1,0 +1,281 @@
+/* =====================================================================
+   OPTIKOM — базовые UI-классы дизайн-системы
+   ---------------------------------------------------------------------
+   Префикс ui- отделяет новую систему от старых классов (.btn,
+   .section__title, .container-fluid), которые ещё живут на страницах,
+   не прошедших редизайн. Старое не трогаем — оно уйдёт постранично.
+   ===================================================================== */
+@import "mixins";
+
+/* --- Каркас ---------------------------------------------------------- */
+.ui-container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.ui-section {
+  padding-block: var(--sp-section);
+  // переход по якорю не прячет заголовок секции под закреплённой шапкой
+  scroll-margin-top: var(--header-h);
+}
+
+.ui-section--dark {
+  --c-text: #FFFFFF;
+  --c-text-2: #D3D8E2;
+  --c-text-muted: #98A2B3;
+  background: var(--c-dark);
+  color: var(--c-text);
+}
+
+/* --- Заголовок секции ------------------------------------------------ */
+.ui-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-10);
+
+  &__text { max-width: 720px; }
+}
+
+.ui-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--c-brand);
+
+  .ui-section--dark & { color: #FF7A7E; }
+}
+
+.ui-display,
+.ui-h1,
+.ui-h2,
+.ui-h3 {
+  margin: 0;
+  color: var(--c-text);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -.02em;
+}
+
+.ui-display { font-size: var(--fs-display); line-height: var(--lh-tight); }
+.ui-h1 { font-size: var(--fs-h1); line-height: var(--lh-tight); }
+.ui-h2 { font-size: var(--fs-h2); line-height: 1.15; }
+.ui-h3 { font-size: var(--fs-h3); line-height: var(--lh-snug); font-weight: var(--fw-bold); }
+
+.ui-lead {
+  margin: var(--sp-4) 0 0;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-normal);
+  color: var(--c-text-2);
+}
+
+/* --- Кнопки ---------------------------------------------------------- */
+.ui-btn {
+  --btn-bg: var(--c-brand);
+  --btn-bg-hover: var(--c-brand-hover);
+  --btn-fg: #FFFFFF;
+  --btn-border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--r-md);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+
+  &:hover { background: var(--btn-bg-hover); color: var(--btn-fg); }
+  &:active { transform: translateY(1px); }
+  &:focus-visible { outline: none; box-shadow: var(--ring); }
+  &:disabled,
+  &[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
+
+  svg { width: 20px; height: 20px; flex: none; }
+
+  &--secondary {
+    --btn-bg: var(--c-surface);
+    --btn-bg-hover: var(--c-bg);
+    --btn-fg: var(--c-ink);
+    --btn-border: var(--c-line-strong);
+  }
+
+  &--ghost {
+    --btn-bg: transparent;
+    --btn-bg-hover: rgba(11, 18, 32, .05);
+    --btn-fg: var(--c-ink);
+  }
+
+  &--light {
+    --btn-bg: #FFFFFF;
+    --btn-bg-hover: #EEF0F4;
+    --btn-fg: var(--c-ink);
+  }
+
+  &--sm { min-height: 40px; padding: 8px 16px; font-size: var(--fs-sm); border-radius: var(--r-sm); }
+  &--lg { min-height: 56px; padding: 16px 28px; font-size: var(--fs-lg); }
+  &--block { width: 100%; }
+}
+
+/* --- Карточка -------------------------------------------------------- */
+.ui-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+}
+
+/* --- Поля ввода ------------------------------------------------------ */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--c-ink-2);
+  }
+
+  &__error {
+    font-size: var(--fs-sm);
+    color: var(--c-danger);
+  }
+}
+
+.ui-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+
+  &::placeholder { color: #8A93A5; }
+  &:hover { border-color: #AEB5C2; }
+  &:focus { outline: none; border-color: var(--c-accent); box-shadow: var(--ring); }
+  &[aria-invalid="true"] { border-color: var(--c-danger); }
+}
+
+textarea.ui-input { min-height: 112px; resize: vertical; }
+
+select.ui-input {
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6478' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 20px;
+  appearance: none;
+  cursor: pointer;
+
+  &:disabled { background-color: var(--c-bg); color: var(--c-muted); cursor: not-allowed; }
+}
+
+/* --- Мелочи ---------------------------------------------------------- */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-hover);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+}
+
+.ui-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Горизонтальная лента со snap-прокруткой: тарифы и постеры на узких
+   экранах. Заменяет Swiper там, где нужна только прокрутка. */
+.ui-rail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding-inline: var(--gutter);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-bottom: var(--sp-2);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+  > * { scroll-snap-align: start; }
+}
+
+/* --- Текст статей из админки (v-html) -------------------------------- */
+.ui-prose {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--c-ink-2);
+  overflow-wrap: anywhere;
+
+  > * + * { margin-top: 1em; }
+  p { margin: 0; }
+  // Админка ставит пустые абзацы ради отступов — они удваивают интервалы
+  p:empty { display: none; }
+
+  strong, b { font-weight: var(--fw-bold); color: var(--c-ink); }
+  a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--c-brand); }
+
+  h2, h3, h4 {
+    margin-top: 1.6em;
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-snug);
+    color: var(--c-ink);
+  }
+  h2 { font-size: var(--fs-h3); }
+  h3, h4 { font-size: var(--fs-lg); }
+
+  ul, ol { display: block; padding-left: 1.4em; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  li + li { margin-top: .4em; }
+
+  img { max-width: 100%; height: auto; border-radius: var(--r-md); }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { padding: 10px 12px; border: 1px solid var(--c-line); text-align: left; }
+  th { background: var(--c-bg); color: var(--c-ink); }
+
+  blockquote {
+    padding: var(--sp-4) var(--sp-5);
+    border-left: 3px solid var(--c-brand);
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    background: var(--c-bg);
+  }
+}

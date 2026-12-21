@@ -244,5 +244,230 @@
     "openInNewTab": "Yangi oynada ochish",
     "download": "PDF yuklab olish",
     "cantDisplay": "Brauzeringiz PDF faylni sahifada ko'rsata olmaydi."
+  },
+  "home": {
+    "nav": {
+      "menu": "Menyu",
+      "callUs": "Qo'ng'iroq qilish"
+    },
+    "hero": {
+      "eyebrow": "Optik tola xonadoningizgacha",
+      "title": "Uy uchun tez internet va TV bitta tarifda",
+      "text": "1 Gbit/s gacha tezlik, cheklanmagan trafik, TV kanallar va Optimedia videoklubi — har bir OptiPrime tarifida bepul.",
+      "ctaTariffs": "Tarifni tanlash",
+      "ctaCoverage": "Manzilni tekshirish",
+      "fact1Value": "1 Gbit/s",
+      "fact1Label": "maksimal tezlik",
+      "fact2Value": "160+",
+      "fact2Label": "bepul TV kanal",
+      "fact3Value": "24/7",
+      "fact3Label": "texnik yordam",
+      "promo": "Aksiyalar va yangiliklar"
+    },
+    "tariffs": {
+      "eyebrow": "Uy uchun tariflar",
+      "title": "Tezlikni tanlang",
+      "text": "Obunani bir necha oyga oldindan to'lang — 30% gacha chegirma oling.",
+      "period": "Obuna muddati",
+      "month1": "1 oy",
+      "month3": "3 oy",
+      "month6": "6 oy",
+      "month12": "12 oy",
+      "perMonth": "so'm/oy",
+      "total": "{n} oy uchun {sum} so'm",
+      "allDay": "Kun bo'yi",
+      "unlimited": "Cheksiz trafik, GPON/FTTx",
+      "tasix": "TAS-IX — {speed} Mbit/s",
+      "conditions": "Obuna shartlari",
+      "modalTitle": "Ulanish uchun ariza",
+      "selected": "Siz tanladingiz",
+      "nameLabel": "Ism",
+      "phoneLabel": "Telefon",
+      "successTitle": "Ariza yuborildi"
+    },
+    "services": {
+      "eyebrow": "Xizmatlar",
+      "title": "Uy va ofis uchun hammasi bitta provayderda",
+      "all": "Barcha xizmatlar"
+    },
+    "media": {
+      "eyebrow": "Faqat Optikom tarmog'ida",
+      "title": "Optimedia'da kino va seriallar",
+      "countLabel": "film va serial — katalog har kuni yangilanadi",
+      "watch": "Ko'rish"
+    },
+    "lead": {
+      "eyebrow": "Ulanish",
+      "messageLabel": "Xabar",
+      "optional": "ixtiyoriy",
+      "telegram": "Telegramga yozish"
+    },
+    "footer": {
+      "social": "Ijtimoiy tarmoqlarda"
+    }
+  },
+  "pageHero": {
+    "home": "Bosh sahifa"
+  },
+  "internetPage": {
+    "hero": {
+      "eyebrow": "Uy interneti",
+      "title": "Optik tolali internet — tez, barqaror va cheklovsiz",
+      "lead": "GPON/FTTx texnologiyasi bo'yicha ulaymiz: xonadongacha optik tola, cheksiz trafik va 1 Gbit/s gacha tezlik. TV kanallar va Optimedia videoklubi — har bir tarifda.",
+      "badge1": "GPON/FTTx",
+      "badge2": "1 Gbit/s gacha",
+      "badge3": "Cheksiz"
+    },
+    "why": {
+      "eyebrow": "Afzalliklar"
+    },
+    "connect": {
+      "eyebrow": "Uch qadam"
+    },
+    "more": {
+      "eyebrow": "Internetga qo'shimcha",
+      "title": "Yana nimalar mavjud"
+    }
+  },
+  "tvPage": {
+    "hero": {
+      "eyebrow": "IP-televideniye",
+      "title": "Televideniye tarifingizga allaqachon kiritilgan",
+      "lead": "TV kanallar va Optimedia videoklubi har bir OptiPrime tarifida ulangan — televideniye uchun alohida to'lash shart emas.",
+      "ctaChannels": "Kanallar ro'yxati"
+    },
+    "channels": {
+      "eyebrow": "Kanallar",
+      "count": "Ro'yxatdagi kanallar: {n}",
+      "search": "Kanalni topish",
+      "empty": "«{q}» kanali topilmadi",
+      "showAll": "Barcha kanallarni ko'rsatish",
+      "collapse": "Yig'ish"
+    }
+  },
+  "coveragePage": {
+    "hero": {
+      "eyebrow": "Xizmat doirasi",
+      "title": "Manzilingiz bo'yicha ulanish mumkinligini tekshiring",
+      "lead": "Tuman va ko'chani tanlang. Agar ular ro'yxatda bo'lsa — biz yaqin atrofda ishlaymiz va arizani darhol qoldirish mumkin."
+    },
+    "check": {
+      "title": "Manzilni tekshirish",
+      "city": "Shahar",
+      "tashkent": "Toshkent",
+      "district": "Tuman",
+      "street": "Ko'cha",
+      "chooseDistrict": "Tumanni tanlang",
+      "chooseStreet": "Ko'chani tanlang",
+      "loading": "Yuklanmoqda…",
+      "loadError": "Ro'yxatni yuklab bo'lmadi. Sahifani yangilang.",
+      "ok": "Bu manzilda xizmat ko'rsatamiz",
+      "okText": "Kontaktlaringizni qoldiring — ulanish tafsilotlari va vaqtini aniqlaymiz.",
+      "house": "Uy",
+      "flat": "Xonadon",
+      "houseError": "Uy raqamini kiriting",
+      "noStreet": "Ko'changiz ro'yxatda yo'qmi?",
+      "noStreetLink": "Ariza qoldiring — qo'lda tekshiramiz"
+    },
+    "areas": {
+      "eyebrow": "Qayerda ishlaymiz",
+      "title": "Optikom mavjud bo'lgan Toshkent tumanlari",
+      "streets": "Ko'chalar: {n}"
+    }
+  },
+  "newsPage": {
+    "eyebrow": "Optikom yangiliklari",
+    "lead": "Abonentlar uchun aksiyalar, yangi xizmatlar va tarmoq ishi haqidagi muhim e'lonlar.",
+    "tabs": "Bo'lim",
+    "empty": "Hozircha bu yerda hech narsa yo'q",
+    "loadError": "Yuklab bo'lmadi. Sahifani yangilab ko'ring.",
+    "back": "Barcha aksiyalar va yangiliklar",
+    "related": "Shuningdek o'qing",
+    "notFound": "Maqola topilmadi"
+  },
+  "servicesPage": {
+    "hero": {
+      "eyebrow": "Xizmatlar",
+      "title": "Qo'shimcha xizmatlar va narxlar",
+      "lead": "Uskunani sozlash va ko'chirish, kabel montaji va TopGEAR internet tezlatgichi — ulanishingizga buyurtma qilish mumkin bo'lgan hamma narsa.",
+      "cta": "Xizmatga buyurtma berish"
+    },
+    "price": {
+      "eyebrow": "Narxlar ro'yxati",
+      "note": "Narxlar usta ishi uchun ko'rsatilgan. Xizmatga buyurtma berish uchun qo'llab-quvvatlash xizmatiga qo'ng'iroq qiling yoki ariza qoldiring.",
+      "title": "O'rnatish va sozlash"
+    },
+    "topgear": {
+      "eyebrow": "Tungi tezlatish",
+      "title": "TopGEAR — kerak bo'lganda ko'proq tezlik",
+      "text": "Tezlik soat 00:00 dan ertasi kuni 12:00 gacha oshadi — o'yinlar, filmlar va yangilanishlarni yuklab olish uchun qulay.",
+      "window": "00:00 – 12:00",
+      "speedCaption": "tungi tezlik"
+    },
+    "order": "Buyurtma berish",
+    "orderMessage": "Xizmatga buyurtma bermoqchiman: {name}",
+    "empty": "Xizmatlar ro'yxatini yuklab bo'lmadi. Bizga qo'ng'iroq qiling — narxlar haqida aytib beramiz."
+  },
+  "aboutPage": {
+    "eyebrow": "Kompaniya haqida",
+    "title": "Optikom — innovatsion internet-provayder",
+    "ctaContacts": "Biz bilan bog'lanish",
+    "ctaCoverage": "Xizmat doirasi",
+    "featuresEyebrow": "Nega Optikom",
+    "featuresTitle": "Xizmatimiz nimaga asoslangan",
+    "teamEyebrow": "Jamoa"
+  },
+  "contactPage": {
+    "eyebrow": "Kontaktlar",
+    "lead": "Texnik yordam kecha-kunduz ishlaydi. Qo'ng'iroq qiling, Telegramga yozing yoki ofisimizga keling.",
+    "telegramTitle": "Telegram",
+    "route": "Yandex Xaritalarda ochish",
+    "mapTitle": "Optikom ofisi xaritada",
+    "formEyebrow": "Murojaat",
+    "formTitle": "Bizga yozing",
+    "formText": "Ulanish, to'lov yoki internet ishlashi bo'yicha savol — tez orada javob beramiz."
+  },
+  "vacancyPage": {
+    "eyebrow": "Karyera",
+    "title": "Optikom'da ish",
+    "lead": "Biz bilan birga tez va ishonchli tarmoq qurishni xohlaydigan odamlarni izlaymiz. Vakansiyani tanlang va onlayn murojaat qiling.",
+    "open": "Ochiq vakansiyalar",
+    "count": "Vakansiyalar: {n}",
+    "empty": "Hozircha ochiq vakansiyalar yo'q. Keyinroq qarang.",
+    "loadError": "Vakansiyalarni yuklab bo'lmadi. Sahifani yangilang.",
+    "back": "Barcha vakansiyalar",
+    "notFound": "Vakansiya topilmadi yoki yopilgan",
+    "applyTitle": "Murojaat qilish",
+    "applyText": "Kontaktlaringizni qoldiring va rezyumeni biriktiring — biz siz bilan bog'lanamiz.",
+    "file": "Rezyume",
+    "fileHint": "PDF, DOC, DOCX yoki rasm",
+    "fileChoose": "Faylni biriktirish",
+    "fileChange": "Almashtirish",
+    "submit": "Murojaatni yuborish"
+  },
+  "statusPage": {
+    "toHome": "Bosh sahifaga",
+    "notFoundTitle": "Sahifa topilmadi",
+    "notFoundText": "Ehtimol, u o'chirilgan yoki manzilda xato bor. Bosh sahifadan boshlang yoki tariflarni ko'ring.",
+    "toTariffs": "Tariflarni ko'rish",
+    "optimanTitle": "Resurs faqat Optikom tarmog'ida mavjud",
+    "optimanText": "Optimedia va boshqa ichki resurslar Optikom internetiga ulangan bo'lsangiz ochiladi. Tarmog'imizga ulaning — hammasi ishlaydi.",
+    "connect": "Optikom'ni ulash",
+    "cabinetTitle": "Shaxsiy kabinet — Optikom tarmog'ida yoki ilovada",
+    "cabinetText": "Saytda kabinet faqat Optikom tarmog'idan ochiladi. Boshqa tarmoqdan My Optikom ilovasidan foydalaning.",
+    "storeDownload": "Yuklab olish"
+  },
+  "corporatePage": {
+    "eyebrow": "Biznes uchun",
+    "title": "Biznesingiz uchun internet va aloqa",
+    "lead": "Ofislar va korxonalar uchun ishonchli internet, IP-telefoniya va videokuzatuv. Kompaniyalar uchun tariflar va shartlar — alohida saytda.",
+    "ctaSite": "Biznes uchun sayt",
+    "ctaLead": "Ariza qoldirish",
+    "servicesEyebrow": "Ofis uchun",
+    "servicesTitle": "Biznes uchun xizmatlar"
+  },
+  "offerPage": {
+    "eyebrow": "Hujjatlar",
+    "lead": "Optikom xizmatlarini ko'rsatish shartlari. Hujjatni sahifada ko'rish, yangi oynada ochish yoki yuklab olish mumkin."
   }
 }

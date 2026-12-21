@@ -1,324 +1,221 @@
 <template>
-  <section class="support">
-    <vs-dialog v-model="active" not-center width="550px">
-      <template #header>
-        <h4 style="margin-top: 20px">
-          {{ mes }}
-        </h4>
-      </template>
+  <section id="lead" class="ui-section lead">
+    <div class="ui-container">
+      <div class="lead__box">
+        <div class="lead__copy">
+          <span class="ui-eyebrow">{{ eyebrow || $t('home.lead.eyebrow') }}</span>
+          <h2 class="ui-h2">{{ title || $t('contactBlock.application') }}</h2>
+          <p class="ui-lead">{{ text || $t('contactBlock.weContact') }}</p>
 
-
-      <div class="con-content">
-        <p>
-          {{ $t('utils.remember') }}
-        </p>
-      </div>
-      <template #footer>
-        <div class="con-footer" style="display: flex;justify-content: center">
-          <vs-button class="btn body-c" transparent @click="active2=false, active=false">
-            {{ $t('utils.close') }}
-          </vs-button>
+          <ul v-if="!hideContacts" class="lead__contacts">
+            <li>
+              <a :href="phoneHref" class="contact">
+                <span class="contact__icon"><ui-icon name="headset" size="22"/></span>
+                <span>
+                  <strong class="contact__value">{{ phone }}</strong>
+                  <span class="contact__label">{{ $t('headerMin.support') }}</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="https://t.me/optikomuz" target="_blank" rel="noopener" class="contact">
+                <span class="contact__icon"><ui-icon name="telegram" size="22"/></span>
+                <span>
+                  <strong class="contact__value">@optikomuz</strong>
+                  <span class="contact__label">{{ $t('home.lead.telegram') }}</span>
+                </span>
+              </a>
+            </li>
+          </ul>
         </div>
-      </template>
-    </vs-dialog>
-    <div class="container-fluid">
-      <div class="support__block">
-        <div class="support__form">
-          <div v-scroll-reveal="{ delay: 200 }" class="form">
-            <form @submit="form" action="#!">
-              <input v-model="name" :placeholder="$t('contactBlock.input.name')" type="text">
-              <span v-if="errors.name" class="field-error">{{ errors.name }}</span>
-              <input v-model="phone" v-maska="'+998(##)-###-##-##'" :placeholder="$t('contactBlock.input.phone')"
-                     type="text">
-              <span v-if="errors.phone" class="field-error">{{ errors.phone }}</span>
-              <textarea v-model="message" :placeholder="$t('contactBlock.input.message')" required>
 
-        </textarea>
-              <span v-if="errors.submit" class="field-error">{{ errors.submit }}</span>
-              <button class="btn" data-cursor-hover :disabled="loading">
-                {{ loading ? $t('utils.sending') : $t('contactBlock.input.send') }}
-              </button>
-            </form>
+        <div class="lead__form">
+          <div v-if="sent" class="lead__done" role="status">
+            <span class="lead__done-icon"><ui-icon name="check" size="28"/></span>
+            <p class="lead__done-msg">{{ mes }}</p>
+            <p class="lead__done-hint">{{ $t('utils.remember') }}</p>
+            <button type="button" class="ui-btn ui-btn--secondary" @click="sent = false">
+              {{ $t('utils.close') }}
+            </button>
           </div>
-        </div>
-        <div class="support__text">
-          <div class="support__text-block">
-            <h2 v-scroll-reveal="{ delay: 250 }">
-              {{$t('contactBlock.application')}}
-            </h2>
-            <p v-scroll-reveal="{ delay: 300 }">
-              {{$t('contactBlock.weContact')}}
-            </p>
-          </div>
-          <div class="support__text-img">
-            <img v-scroll-reveal="{ delay: 350 }" :src=illustUrl alt="">
-          </div>
+
+          <form v-else novalidate @submit.prevent="form">
+            <label class="ui-field">
+              <span class="ui-field__label">{{ $t('home.tariffs.nameLabel') }}</span>
+              <input v-model="name" class="ui-input" type="text" autocomplete="name"
+                     :placeholder="$t('contactBlock.input.name')" :aria-invalid="errors.name ? 'true' : null">
+              <span v-if="errors.name" class="ui-field__error">{{ errors.name }}</span>
+            </label>
+
+            <label class="ui-field">
+              <span class="ui-field__label">{{ $t('home.tariffs.phoneLabel') }}</span>
+              <input v-model="phone_" v-maska="'+998(##)-###-##-##'" class="ui-input" type="tel" autocomplete="tel"
+                     inputmode="tel" placeholder="+998(__)-___-__-__" :aria-invalid="errors.phone ? 'true' : null">
+              <span v-if="errors.phone" class="ui-field__error">{{ errors.phone }}</span>
+            </label>
+
+            <label class="ui-field">
+              <span class="ui-field__label">
+                {{ $t('home.lead.messageLabel') }}
+                <span class="lead__optional">— {{ $t('home.lead.optional') }}</span>
+              </span>
+              <textarea v-model="message" class="ui-input" rows="3" :placeholder="$t('contactBlock.input.message')"></textarea>
+            </label>
+
+            <p v-if="errors.submit" class="ui-field__error">{{ errors.submit }}</p>
+
+            <button type="submit" class="ui-btn ui-btn--lg ui-btn--block" :disabled="loading">
+              {{ loading ? $t('utils.sending') : $t('contactBlock.input.send') }}
+            </button>
+          </form>
         </div>
       </div>
     </div>
-
-
   </section>
 </template>
 
 <script>
 import {maska} from 'maska'
 import axios from "axios";
+import uiIcon from "@/components/ui/uiIcon";
 
 export default {
   name: "support",
-
-  data: function () {
+  components: {uiIcon},
+  directives: {maska},
+  // Заголовки по умолчанию — про подключение; на «Контактах» форма — для любых обращений
+  props: {
+    eyebrow: {type: String, default: ''},
+    title: {type: String, default: ''},
+    text: {type: String, default: ''},
+    // На «Контактах» телефон и Telegram уже показаны выше — не дублируем
+    hideContacts: {type: Boolean, default: false},
+  },
+  data() {
     return {
-      illustUrl: 'img/support.webp',
+      phone: '+998 78 777 00 01',
+      phoneHref: 'tel:+998787770001',
       name: '',
-      phone: '',
+      phone_: '',
       message: '',
-      active: false,
       mes: '',
+      sent: false,
       loading: false,
-      errors: {}
+      errors: {},
     }
   },
-  directives: {maska},
   methods: {
-    form(e) {
-      e.preventDefault();
-      this.errors = {};
-      if (!this.name.trim() || this.name.trim().length < 2) {
-        this.errors.name = this.$t('contactBlock.input.nameError') || 'Введите имя (минимум 2 символа)';
-      }
-      if (!this.phone || this.phone.replace(/\D/g, '').length < 9) {
-        this.errors.phone = this.$t('contactBlock.input.phoneError') || 'Введите корректный номер телефона';
-      }
-      if (Object.keys(this.errors).length) return;
+    form() {
+      const errors = {};
+      if (this.name.trim().length < 2) errors.name = this.$t('contactBlock.input.nameError');
+      if (this.phone_.replace(/\D/g, '').length < 12) errors.phone = this.$t('contactBlock.input.phoneError');
+      this.errors = errors;
+      if (Object.keys(errors).length) return;
+
       this.loading = true
       axios.post(`${process.env.VUE_APP_API_BASE}/api/v1/web/postTicket`, {
         name: this.name.trim(),
-        phone: this.phone,
+        phone: this.phone_,
         message: this.message.trim(),
         tariff_id: null,
       }, {
-        headers: {
-          lang: localStorage.getItem('lang') || 'ru'
-        }
+        headers: {lang: localStorage.getItem('lang') || 'ru'}
       })
-        .then(response => {
-          this.mes = response.data.message
-          this.active = true
-        })
-        // Пересоздаём объект целиком: во Vue 2 новый ключ у существующего объекта не реактивен
-        .catch(() => { this.errors = { ...this.errors, submit: this.$t('utils.sendError') } })
-        .finally(() => { this.loading = false })
+          .then(response => {
+            this.mes = response.data.message
+            this.sent = true
+            this.name = ''
+            this.phone_ = ''
+            this.message = ''
+          })
+          .catch(() => {
+            this.errors = {submit: this.$t('utils.sendError')}
+          })
+          .finally(() => {
+            this.loading = false
+          })
     },
-
-  }
-
+  },
 }
 </script>
 
 <style lang="scss" scoped>
-@import "src/scss/vars";
+@import "src/scss/mixins";
 
-.support {
-  padding: 100px 0;
+.lead {
+  background: var(--c-bg);
 
-  &__block {
-    display: flex;
+  &__box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
     align-items: center;
+    padding: clamp(24px, 4vw, 56px);
+    border-radius: var(--r-xl);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+
+    @include down($bp-md) { grid-template-columns: 1fr; }
   }
 
-  &__form {
-    display: flex;
-    width: 50%;
-
-
-    .form {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      background: $colorWhite;
-      padding: 50px;
-      border-radius: 50px;
-      max-width: 600px;
-
-      form {
-        width: 100%;
-
-      }
-
-      input, textarea {
-        width: 100%;
-        padding: 14px 20px;
-        background: #f4f5fc;
-        border: 1.5px solid transparent;
-        border-radius: 14px;
-        font-size: 0.95rem;
-        color: #1a1a2e;
-        outline: none;
-        transition: all 0.2s ease;
-        margin-bottom: 14px;
-        font-family: inherit;
-        resize: none;
-
-        &::placeholder { color: #9fa3b8; }
-        &:focus {
-          background: #fff;
-          border-color: #5c67ff;
-          box-shadow: 0 0 0 4px rgba(92, 103, 255, 0.10);
-        }
-      }
-
-      .field-error {
-        color: #e53935;
-        font-size: 0.8rem;
-        margin-top: -10px;
-        margin-bottom: 10px;
-        padding-left: 8px;
-        display: block;
-      }
-
-      button {
-        width: 100%;
-        padding: 15px 24px;
-        text-align: center;
-        justify-content: center;
-        border-radius: 14px;
-        font-size: 1rem;
-        font-weight: 600;
-        margin-top: 6px;
-      }
-    }
-
-
-  }
-
-  &__text {
-    width: 50%;
+  &__contacts {
     display: flex;
     flex-direction: column;
-    padding-left: 50px;
-
-    &-block {
-      max-width: 400px;
-
-      h2 {
-        font-weight: 700;
-        font-size: 2rem;
-        line-height: 100%;
-        letter-spacing: -0.025em;
-        color: $colorBlack;
-      }
-
-      p {
-        font-weight: 500;
-        font-size: 1.2rem;
-        line-height: 130%;
-        letter-spacing: -0.025em;
-        color: $colorBlack;
-      }
-    }
-
-    &-img {
-      margin-top: 25px;
-
-      img {
-        width: 100%;
-      }
-    }
-
+    gap: var(--sp-3);
+    margin-top: var(--sp-8);
   }
 
-  @media screen and (max-width: 1000px) {
-    .support__block {
-      flex-direction: column;
-      justify-content: center;
-
-
-      .support__form {
-        order: 5;
-        width: 100% !important;
-        display: flex;
-        justify-content: center;
-      }
-
-      .support__text {
-        margin-bottom: 60px;
-        justify-content: center;
-        padding: 0 !important;
-        width: 100%;
-        display: flex;
-        flex-direction: row !important;
-        align-items: center;
-
-        &-block {
-          width: 50% !important;
-        }
-
-        &-img {
-          width: 50% !important;
-        }
-      }
-    }
-
+  &__form form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
   }
-  @media screen and (max-width: 800px) {
-    .support__block {
 
-      .support__form {
+  &__optional { font-weight: var(--fw-regular); color: var(--c-muted); }
 
-        .form {
-          padding: 30px;
-        }
-      }
+  &__done {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding: var(--sp-8);
+    border-radius: var(--r-lg);
+    background: var(--c-bg);
 
-      .support__text {
-        margin-bottom: 20px;
-
-        &-block {
-          width: 100% !important;
-
-        }
-
-        &-img {
-          display: none;
-          order: -1;
-          width: 80% !important;
-          margin-bottom: 60px;
-        }
-      }
+    &-icon {
+      display: inline-flex;
+      padding: 10px;
+      border-radius: 50%;
+      background: #E3F4EC;
+      color: var(--c-success);
     }
 
-  }
-  @media screen and (max-width: 400px) {
-    .support__block {
-
-      .support__form {
-
-        .form {
-          padding: 20px;
-          border-radius: 20px;
-        }
-      }
-
-      .support__text {
-        flex-direction: column !important;
-
-        &-block {
-          width: 100% !important;
-
-        }
-
-        &-img {
-          order: -1;
-          width: 80% !important;
-          margin-bottom: 60px;
-        }
-      }
-    }
-
+    &-msg { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--c-ink); }
+    &-hint { margin: 0 0 var(--sp-2); color: var(--c-muted); }
   }
 }
 
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--c-ink);
 
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-md);
+    background: var(--c-accent-soft);
+    color: var(--c-accent);
+  }
+
+  &__value { display: block; font-size: var(--fs-lg); font-weight: var(--fw-extrabold); }
+  &__label { display: block; font-size: var(--fs-sm); color: var(--c-muted); }
+
+  &:hover { color: var(--c-ink); .contact__value { color: var(--c-brand); } }
+}
 </style>
