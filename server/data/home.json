@@ -1,0 +1,357 @@
+{
+ "districts": [
+  {
+   "id": 1,
+   "name": "Сергелинский р-н",
+   "uz": "Sergeli tumani"
+  },
+  {
+   "id": 2,
+   "name": "Янгихаётский р-н",
+   "uz": "Yangihayot tumani"
+  },
+  {
+   "id": 3,
+   "name": "Чиланзарский р-н",
+   "uz": "Chilonzor tumani"
+  },
+  {
+   "id": 4,
+   "name": "Яккасарайский р-н",
+   "uz": "Yakkasaroy tumani"
+  },
+  {
+   "id": 5,
+   "name": "Шайхонтохурский р-н",
+   "uz": "Shayxontohur tumani"
+  },
+  {
+   "id": 6,
+   "name": "Мирабадский р-н",
+   "uz": "Mirobod tumani"
+  },
+  {
+   "id": 7,
+   "name": "Бектемирский р-н",
+   "uz": "Bektemir tumani"
+  },
+  {
+   "id": 8,
+   "name": "Учтепинский р-н",
+   "uz": "Uchtepa tumani"
+  }
+ ],
+ "streets": {
+  "1": [
+   "Беларик",
+   "Г64",
+   "Жунарик",
+   "Массив Строитель",
+   "Массив Ханабад",
+   "Навруз",
+   "Сергели 2",
+   "Сергели 5",
+   "Сергели 6",
+   "Сергели 6А",
+   "Сергели 7",
+   "Сергели 8",
+   "Сергели 8А",
+   "Софдил",
+   "Сугдиёна",
+   "ТКАД",
+   "Чараган",
+   "Шокирарик",
+   "Янги Сергели"
+  ],
+  "2": [
+   "Green House",
+   "Бирлик",
+   "Бог",
+   "Г64",
+   "Дарьё Буйи",
+   "Кургонтепа",
+   "Массив Дустлик-2",
+   "массив Узгариш",
+   "Навруз 3-тупик",
+   "Нурхаёт",
+   "Райхон",
+   "Спутник 16А",
+   "Спутник 18",
+   "Спутник-1",
+   "Спутник-16",
+   "Спутник-17",
+   "Спутник-5",
+   "ТКАД",
+   "Турсунзода",
+   "улица Кипчак",
+   "улица Навруз",
+   "Хушнуд",
+   "Чоштепа",
+   "Шокирарик",
+   "Юксалиш улица",
+   "Янгихаёт 10",
+   "Янгихаёт 3А",
+   "Янгихаёт 5А",
+   "Янгихаёт 7А",
+   "Янгихаёт 8А",
+   "Янгихаёт 9А"
+  ],
+  "3": [
+   "1 Квартал",
+   "2 Квартал",
+   "3 квартал",
+   "Арнасай",
+   "Малая Кольцевая (Кичик Халка)"
+  ],
+  "4": [
+   "Массив Башлык",
+   "Массив Кушбеги",
+   "МКАД",
+   "Тадбиркорлар",
+   "Шота Руставели",
+   "Шота Руставели"
+  ],
+  "5": [
+   "Nest One",
+   "Ислама Каримова",
+   "Ислама Каримова 1А"
+  ],
+  "6": [
+   "Gross Plaza",
+   "Афросиаб"
+  ],
+  "7": [
+   "улица Рохат (Водник)"
+  ],
+  "8": [
+   "ул. Юсуфа Саккокий"
+  ]
+ },
+ "films": [
+  {
+   "name": "Падение Луны",
+   "year": 2022,
+   "age": "12+",
+   "poster": "media/poster0.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/8464"
+  },
+  {
+   "name": "Соник 2 в кино",
+   "year": 2022,
+   "age": "6+",
+   "poster": "media/poster1.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9681"
+  },
+  {
+   "name": "Затерянный город",
+   "year": 2022,
+   "age": "16+",
+   "poster": "media/poster2.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9787"
+  },
+  {
+   "name": "Фантастические твари 3: Тайны Дамблдора",
+   "year": 2022,
+   "age": "12+",
+   "poster": "media/poster3.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9790"
+  },
+  {
+   "name": "Морбиус",
+   "year": 2022,
+   "age": "16+",
+   "poster": "media/poster4.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9954"
+  },
+  {
+   "name": "Скорая",
+   "year": 2022,
+   "age": "16+",
+   "poster": "media/poster5.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9260"
+  },
+  {
+   "name": "Анчартед: На картах не значится",
+   "year": 2022,
+   "age": "12+",
+   "poster": "media/poster6.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9253"
+  },
+  {
+   "name": "Бэтмен",
+   "year": 2022,
+   "age": "16+",
+   "poster": "media/poster7.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/9254"
+  },
+  {
+   "name": "Наёмник",
+   "year": 2022,
+   "age": "18+",
+   "poster": "media/poster8.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/8465"
+  },
+  {
+   "name": "Проект «Адам»",
+   "year": 2022,
+   "age": "16+",
+   "poster": "media/poster9.webp",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/8236"
+  },
+  {
+   "name": "Жизнь за год",
+   "year": 2020,
+   "age": "16+",
+   "poster": "media/poster10.jfif",
+   "quality": "FHD",
+   "url": "https://optimedia.uz/films/3514"
+  }
+ ],
+ "ads": [
+  {
+   "id": 156,
+   "name": "Камеры TP-Link Tapo",
+   "poster": "media/promo0.webp",
+   "text": "Проверяйте со смартфона, что происходит дома, даже в темноте.",
+   "button_name": "Подробнее/Batafsil",
+   "url": "https://optikom.uz/article/show/51-tapo",
+   "uzName": "TP-Link Tapo kameralari",
+   "uzText": "Hatto qorong‘ida ham uyingizni smartfon orqali kuzating."
+  },
+  {
+   "id": 152,
+   "name": "Питание для роутера",
+   "poster": "media/promo1.webp",
+   "text": "Резервный аккумулятор поддержит работу роутера, если отключат свет.",
+   "button_name": "Подробнее/Batafsil",
+   "url": "https://optikom.uz/article/show/49-dcups",
+   "uzName": "Router uchun quvvat",
+   "uzText": "Elektr o‘chganda ham zaxira batareyasi routerni quvvat bilan taʼminlaydi."
+  },
+  {
+   "id": 144,
+   "name": "Работа в Optikom",
+   "poster": "media/promo2.webp",
+   "text": "Посмотрите открытые вакансии и выберите, чем хотите заниматься в команде.",
+   "button_name": "Подробнее/Batafsil",
+   "url": "https://optikom.uz/vacancy",
+   "uzName": "Optikom jamoasi",
+   "uzText": "Bo‘sh ish o‘rinlari bilan tanishing va o‘zingizga mos yo‘nalishni tanlang."
+  },
+  {
+   "id": 142,
+   "name": "O‘rikzor Residence",
+   "poster": "media/promo3.webp",
+   "text": "Уточните у оператора, можно ли подключить вашу квартиру к сети Optikom.",
+   "button_name": "Проверить адрес/Manzilni tekshirish",
+   "url": "#coverage",
+   "uzName": "O‘rikzor Residence",
+   "uzText": "Xonadoningizni Optikom tarmog‘iga ulash imkoniyatini operatordan so‘rang."
+  },
+  {
+   "id": 136,
+   "name": "Бектемирский район",
+   "poster": "media/promo3.webp",
+   "text": "Узнайте, доступен ли домашний интернет по вашему адресу.",
+   "button_name": "Проверить адрес/Manzilni tekshirish",
+   "url": "#coverage",
+   "uzName": "Bektemir tumani",
+   "uzText": "Manzilingizda uy interneti mavjudligini aniqlang."
+  },
+  {
+   "id": 134,
+   "name": "Optikom на Кушбеги",
+   "poster": "media/promo3.webp",
+   "text": "Выберите район и уточните возможность подключения вашего дома.",
+   "button_name": "Проверить адрес/Manzilni tekshirish",
+   "url": "#coverage",
+   "uzName": "Qushbegida Optikom",
+   "uzText": "Tumanni tanlang va uyingizga internet ulash imkoniyatini aniqlang."
+  },
+  {
+   "id": 124,
+   "name": "My Optikom",
+   "poster": "media/promo6.webp",
+   "text": "Управляйте интернетом со смартфона. Приложение доступно для iOS и Android.",
+   "button_name": "Подробнее/Batafsil",
+   "url": "https://optikom.uz/article/show/30-my-Optikom",
+   "uzName": "My Optikom",
+   "uzText": "Internetni smartfon orqali boshqaring. Ilova iOS va Android uchun mavjud."
+  },
+  {
+   "id": 3,
+   "name": "Видеоклуб Optimedia",
+   "poster": "media/promo7.webp",
+   "text": "Выберите фильм на вечер из каталога, который входит в OptiPrime.",
+   "button_name": "Подробнее/Batafsil",
+   "url": "https://optimedia.uz",
+   "uzName": "Optimedia videoklubi",
+   "uzText": "OptiPrime tarifiga kiruvchi katalogdan oqshom uchun film tanlang."
+  },
+  {
+   "id": 2,
+   "name": "Чиланзар, кварталы 1 и 2",
+   "poster": "media/promo3.webp",
+   "text": "Уточните доступность оптоволоконного интернета в вашем доме.",
+   "button_name": "Проверить адрес/Manzilni tekshirish",
+   "url": "#coverage",
+   "uzName": "Chilonzor, 1 va 2-mavzelar",
+   "uzText": "Uyingizda optik internetga ulanish imkoniyatini tekshiring."
+  }
+ ],
+ "plans": [
+  {
+   "name": "1",
+   "speed": 100,
+   "tasix_speed": 100,
+   "fulltime": true,
+   "tv": "Бесплатно 130 каналов + Видеоклуб",
+   "price": 175000
+  },
+  {
+   "name": "2",
+   "daytime": "18:00 - 00:00",
+   "daytime_speed": 100,
+   "nighttime": "00:00 - 18:00",
+   "night_speed": 200,
+   "tasix_speed": 200,
+   "fulltime": false,
+   "tv": "Бесплатно 160+ каналов + Видеоклуб",
+   "price": 185000
+  },
+  {
+   "name": "3",
+   "speed": 200,
+   "tasix_speed": 200,
+   "fulltime": true,
+   "tv": "Бесплатно 160+ каналов + Видеоклуб",
+   "price": 210000
+  },
+  {
+   "name": "4",
+   "speed": 500,
+   "tasix_speed": 500,
+   "fulltime": true,
+   "tv": "Бесплатно 160+ каналов + Видеоклуб",
+   "price": 550000
+  },
+  {
+   "name": "5",
+   "speed": 1000,
+   "tasix_speed": 1000,
+   "fulltime": true,
+   "tv": "Бесплатно 160+ каналов + Видеоклуб",
+   "price": 1200000
+  }
+ ]
+}

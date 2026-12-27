@@ -1,0 +1,287 @@
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { readFileSync } from 'node:fs'
+import { setTimeout as delay } from 'node:timers/promises'
+const db = JSON.parse(readFileSync('server/data/catalog.json', 'utf8'))
+const posts = []
+const plans = JSON.parse(readFileSync('server/data/home.json', 'utf8')).plans
+const stub = createServer(async (req, res) => {
+  let text = ''
+  for await (const chunk of req) text += chunk.toString()
+  if (req.method === 'POST') posts.push({ path: req.url, text })
+  res.setHeader('content-type', 'application/json')
+  if (req.url === '/web/new/tariffs')
+    return res.end(
+      JSON.stringify({ code: 200, data: { list: [{ name: 'OptiPrime', tariffs: plans }] } }),
+    )
+  if (req.method === 'POST' && text.includes('simulate-failure'))
+    return res.end(JSON.stringify({code:422,success:false}))
+  res.end(JSON.stringify({ code: 200, data: null }))
+})
+stub.listen(0, '127.0.0.1')
+await once(stub, 'listening')
+const port = process.env.TEST_PORT || 44219,
+  base = 'http://127.0.0.1:' + port
+const child = spawn(process.execPath, ['.output/server/index.mjs'], {
+  windowsHide: true,
+  env: {
+    ...process.env,
+    HOST: '127.0.0.1',
+    PORT: String(port),
+    NUXT_API_BASE: 'http://127.0.0.1:' + stub.address().port,
+    NUXT_PUBLIC_SUBMIT_FORMS: 'true',
+    NUXT_LIVE_CATALOG: 'true',
+  },
+  stdio: 'inherit',
+})
+let b
+try {
+  for (let i = 0; i < 50; i++) {
+    try {
+      await fetch(base)
+      break
+    } catch {
+      await delay(150)
+    }
+  }
+  const invalid = await fetch(base + '/api/request?kind=plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Mock',
+      phone: '+998901234567',
+      tariff_name: 'OptiPrime 1',
+      period: 1,
+      price: 1,
+      daytime_speed: 100,
+    }),
+  })
+  assert.equal(invalid.status, 409)
+  assert.equal(posts.length, 0)
+  const urls = [
+    '/',
+    '/tv',
+    '/coverage',
+    '/internet',
+    '/about',
+    '/article',
+    '/services',
+    '/home',
+    '/documents',
+    '/contact',
+    '/vacancy',
+    '/corporate',
+    '/optiman',
+    '/optimanCabinet',
+    '/article/show/51-tapo',
+    '/vacancyDetail/9',
+  ]
+  for (const lang of ['ru', 'uz']) {
+    const entries = Object.entries(db)
+      .filter(([k]) => /^(news|promo)\d*-/.test(k) && k.endsWith(lang))
+      .flatMap(([, v]) => v.list)
+    const paths = [
+      ...urls,
+      ...entries.map((i) => '/article/show/' + i.id + '-' + (i.slug || 'optikom')),
+      ...db['vacancy-' + lang].list.map((j) => '/vacancyDetail/' + j.id),
+    ]
+    for (const path of paths) {
+      const res = await fetch(base + path, { headers: { cookie: 'optikom-lang=' + lang } })
+      assert.equal(res.status, 200, path)
+      const text = await res.text()
+      assert(text.includes('lang="' + lang + '"'), lang + ' ' + path)
+      assert(text.includes('<main>') && text.includes('<footer>'), path)
+    }
+    console.log(lang, paths.length, 'SSR requests passed')
+  }
+  assert.equal((await fetch(base + '/bad-url')).status, 404)
+  assert.equal((await fetch(base + '/ref=mf', { redirect: 'manual' })).status, 302)
+  assert.equal((await fetch(base + '/docs/publichnaya-oferta.pdf')).status, 200)
+  b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
+  const issues = []
+  for (const width of [390, 1440]) {
+    const p = await b.newPage({ viewport: { width, height: 920 }, reducedMotion: 'reduce' })
+    p.setDefaultTimeout(6000)
+    p.on('pageerror', (e) => issues.push(e.message))
+    p.on('console', (m) => {
+      if (m.text().includes('Hydration')) issues.push(p.url() + ' ' + m.text())
+    })
+    await p.route('https://**/*', (r) =>
+      r.request().url().endsWith('/check')
+        ? r.fulfill({
+            json: { data: { optiMan: false } },
+            headers: { 'access-control-allow-origin': '*' },
+          })
+        : r.abort(),
+    )
+    const go = async (path) => {
+      await p.goto(base + path, { waitUntil: 'domcontentloaded' })
+      await p.waitForTimeout(180)
+    }
+    const click = async (s) => p.locator(s).first().click()
+    const fill = async (s, v) => p.locator(s).first().fill(v)
+    const personal = async (s) => {
+      await fill(s + ' input[name=name], ' + s + ' input[name=person]', 'Test Person')
+      await fill(s + ' input[type=tel]', '901234567')
+    }
+    for (const path of urls) {
+      await go(path)
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path)
+    }
+    await go('/')
+    await p.locator('.deck .dot').nth(1).click()
+    await p.waitForSelector('.ad h2')
+    await click('.deck .dot')
+    await click('.quiz .btn')
+    for(let i=0;i<3;i++) await click('dialog .option')
+    await click('dialog .step .btn')
+    await click('.faq summary')
+    assert.equal(await p.locator('.faq details[open]').count(),1)
+    await click('.help .btn')
+    await personal('dialog')
+    await fill('dialog textarea','simulate-failure')
+    await click('dialog form .btn')
+    await p.waitForSelector('dialog [role=alert]')
+    assert.equal(await p.locator('dialog textarea').inputValue(),'simulate-failure')
+    await fill('dialog textarea','Help')
+    await click('dialog form .btn')
+    await p.waitForSelector('dialog [role=status]')
+    assert.equal(JSON.parse(posts.at(-1).text).message,'Help')
+    await p.keyboard.press('Escape')
+    await click('.districts button')
+    await p.locator('dialog select').last().selectOption({index:1})
+    await fill('.fields input','1')
+    await p.locator('.fields input').last().fill('23')
+    await personal('dialog')
+    await click('dialog form .btn')
+    await p.waitForSelector('dialog [role=status]')
+    assert.equal(JSON.parse(posts.at(-1).text).flat,'23')
+    await p.keyboard.press('Escape')
+    await click('.theme')
+    await click('.lang')
+    await p.waitForFunction(() => document.documentElement.lang === 'uz')
+    await p.reload()
+    await p.waitForFunction(
+      () => document.documentElement.lang === 'uz' && document.documentElement.dataset.theme === 'dark',
+    )
+    await click('.lang')
+    await p.waitForFunction(() => document.documentElement.lang === 'ru')
+    await p.locator('.choices button').last().click()
+    await click('.order .btn')
+    await p.locator('.periods button').last().click()
+    await personal('dialog')
+    await click('dialog form .btn')
+    await p.waitForSelector('dialog [role=status]')
+    assert.equal(JSON.parse(posts.at(-1).text).period, 12)
+    assert.equal(JSON.parse(posts.at(-1).text).tariff_name, 'OptiPrime 5')
+    await go('/coverage')
+    await p.locator('.address-picker select').nth(1).selectOption({index:1})
+    const street = p.locator('.address-picker select').last()
+    await street.selectOption({index:1})
+    const chosen = await street.inputValue()
+    assert(chosen)
+    assert.equal(await p.locator('dialog select').last().inputValue(),chosen)
+    assert.equal(await p.locator('.fields input').last().getAttribute('required'),'')
+    await p.locator('.fields input').last().fill('23')
+    await fill('.fields input', '1')
+    await personal('dialog')
+    await click('dialog form .btn')
+    await p.waitForSelector('dialog [role=status]')
+    assert.equal(JSON.parse(posts.at(-1).text).street, chosen)
+    assert.equal(JSON.parse(posts.at(-1).text).flat, '23')
+    assert.equal(JSON.parse(posts.at(-1).text).phone, '+998(90)-123-45-67')
+    await go('/contact')
+    await personal('.inquiry')
+    await fill('textarea', 'Test message')
+    await click('.inquiry button')
+    await p.waitForSelector('.inquiry [role=status]')
+    assert.equal(JSON.parse(posts.at(-1).text).message, 'Test message')
+    await go('/vacancyDetail/9')
+    await personal('.inquiry')
+    await p.setInputFiles('input[type=file]', [
+      { name: 'test.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test') },
+    ])
+    await click('.inquiry button')
+    await p.waitForSelector('.inquiry [role=status]')
+    assert(posts.at(-1).text.includes('test.pdf') && posts.at(-1).text.includes('name="files"') && posts.at(-1).text.includes('name="file"'))
+    for(const url of ['/internet','/corporate']) {
+      await go(url)
+      await personal('.inquiry')
+      await fill('.inquiry textarea', 'Support')
+      await click('.inquiry button')
+      await p.waitForSelector('.inquiry [role=status]')
+      assert.equal(JSON.parse(posts.at(-1).text).message,'Support')
+      await click('.inquiry [role=status] button')
+      assert.equal(await p.locator('.inquiry input[type=tel]').inputValue(),'')
+    }
+    await go('/internet')
+    await p.locator('.choices button').nth(1).click()
+    await p.locator('.duration-picker button').nth(2).click()
+    await click('.order .btn')
+    assert.equal(await p.locator('dialog .periods button').nth(2).getAttribute('aria-pressed'),'true')
+    await personal('dialog')
+    await click('dialog form .btn')
+    await p.waitForSelector('dialog [role=status]')
+    const quote=JSON.parse(posts.at(-1).text)
+    assert.equal(quote.period,6)
+    assert.equal(quote.price,157250)
+    assert.equal(quote.daytime_speed,'200 / 100')
+    await go('/tv')
+    assert.equal(await p.locator('.channels a').first().getAttribute('href'),'https://optimedia.uz/')
+    if(width===390) await click('.burger')
+    await click('.resources button')
+    await p.waitForURL('**/optiman')
+    await go('/tv')
+    for (let i = 0; i < 4; i++) {
+      await click('.switch button')
+      await p.waitForFunction(
+        (n) => document.querySelectorAll('.channels article').length === n,
+        Math.min((i + 2) * 18, 78),
+      )
+    }
+    await go('/article')
+    await p.locator('.switch button').last().click()
+    await p.waitForSelector('.inside>.action')
+    for (let i = 0; i < 5; i++) {
+      await click('.inside>.action')
+      await p.waitForFunction(
+        (n) => document.querySelectorAll('.story').length === n,
+        Math.min((i + 2) * 6, 35),
+      )
+    }
+    await click('.story')
+    await p.waitForURL('**/article/show/**')
+    await click('.cab')
+    await p.waitForURL('**/optimanCabinet')
+    console.log('Browser passed', width)
+    await p.close()
+  }
+  // Simulate a new catalog response after one polling interval.
+  const tab = await b.newPage({ reducedMotion: 'reduce' })
+  await tab.clock.install()
+  await tab.route('https://**/*', (r) => r.abort())
+  await tab.route('**/api/catalog?*', async (r) => {
+    const response = await r.fetch()
+    const json = await response.json()
+    if (json.plans) json.plans[0].price = 187654
+    await r.fulfill({ json })
+  })
+  await tab.goto(base)
+  await tab.waitForTimeout(500)
+  await tab.clock.fastForward(61000)
+  await tab
+    .locator('.read-price')
+    .filter({ hasText: /187.654/ })
+    .waitFor({ state: 'attached', timeout: 5000 })
+  console.log('Background price refresh passed')
+  await tab.close()
+  assert.deepEqual(issues, [])
+  console.log('Verified', posts.length, 'requests to local mock')
+} finally {
+  if (b) await b.close()
+  child.kill()
+  stub.close()
+}

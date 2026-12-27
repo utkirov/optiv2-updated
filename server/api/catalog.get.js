@@ -1,0 +1,153 @@
+import store from '../data/catalog.json'
+import home from '../data/home.json'
+import sanitize from 'sanitize-html'
+
+const html = (s) =>
+  sanitize(String(s || ''), {
+    allowedTags: [
+      'p',
+      'b',
+      'strong',
+      'em',
+      'i',
+      'u',
+      'br',
+      'ul',
+      'ol',
+      'li',
+      'h2',
+      'h3',
+      'h4',
+      'span',
+      'a',
+      'blockquote',
+      'table',
+      'thead',
+      'tbody',
+      'tr',
+      'td',
+      'th',
+    ],
+    allowedAttributes: { a: ['href', 'title'] },
+    allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+  })
+const secure = (s) =>
+  String(s || '').replace(/^http:\/\/admin\.optikom\.uz\/+/, 'https://admin.optikom.uz/')
+function normalize(row) {
+  if (!row) return row
+  const result = { ...row }
+  for (const field of ['poster', 'icon', 'image']) if (row[field]) result[field] = secure(row[field])
+  if (row.text) result.text = html(row.text)
+  if (row.name === null && row.text)
+    result.name = sanitize(row.text.split('</p>')[0], { allowedTags: [] }).slice(0, 145)
+  return result
+}
+// Only public GET responses are shared, never forms or network access checks.
+const cache = new Map()
+const pending = new Map()
+async function readPublic(base, path, query, headers) {
+  const id = JSON.stringify([base, path, query, headers])
+  const old = cache.get(id)
+  if (old && Date.now() - old.time < 45000) return { data: old.data, source: 'cache' }
+  if (!pending.has(id)) {
+    const request = $fetch(base + '/web/' + path, { query, headers, timeout: 6000, retry: 0 })
+      .then((res) => {
+        if (Number(res?.code) === 404) throw createError({ statusCode: 404 })
+        if (res?.data == null || Number(res.code) >= 400) throw Error()
+        cache.delete(id)
+        if (cache.size >= 256) cache.delete(cache.keys().next().value)
+        cache.set(id, { data: res.data, time: Date.now() })
+        return { data: res.data, source: 'live' }
+      })
+      .catch((err) => {
+        if (err.statusCode === 404 || err.response?.status === 404) {
+          cache.delete(id)
+          return { data: null, source: 'missing' }
+        }
+        if (old && Date.now() - old.time < 3600000) return { data: old.data, source: 'stale' }
+        return { data: null, source: 'fallback' }
+      })
+      .finally(() => pending.delete(id))
+    pending.set(id, request)
+  }
+  return pending.get(id)
+}
+export default defineEventHandler(async (event) => {
+  const q = getQuery(event),
+    lang = q.lang === 'uz' ? 'uz' : 'ru',
+    key = String(q.kind || '')
+  const config = useRuntimeConfig(event)
+  const match = key.match(/^(story|job|tv|promo|news|street)([1-9]\d{0,7})?$/)
+  const kind = match?.[1] || key,
+    n = Number(match?.[2] || 1)
+  const routes = {
+    team: 'getEmployeeList',
+    services: 'getAdditionalService',
+    tv: 'tv/getList',
+    news: 'getArticleList',
+    promo: 'getArticleList',
+    vacancy: 'getVacancyList',
+    job: 'getVacancyDetail',
+    story: 'getArticleDetail/id=' + n,
+    street: 'addresses/getStreets',
+    home: 'new/tariffs',
+    bannernewsDetail: 'getBanners',
+    bannernews: 'getBanners',
+    bannerinternet: 'getBanners',
+    bannerabout: 'getBanners',
+    bannercorporates: 'getBanners',
+    bannerservice: 'getBanners',
+    bannertv: 'getBanners',
+  }
+  if (!Object.hasOwn(routes, kind)) throw createError({ statusCode: 404 })
+  const live = String(config.liveCatalog) === 'true'
+  const sources = new Set()
+  setResponseHeader(event, 'Cache-Control', 'no-store')
+  async function read(path, query = {}, headers = {}) {
+    const { data, source } = live
+      ? await readPublic(config.apiBase, path, query, { lang, ...headers })
+      : { data: null, source: 'fallback' }
+    sources.add(source)
+    setResponseHeader(event, 'X-Optikom-Source', [...sources].sort().join(', '))
+    if (source === 'missing' && ['job', 'story'].includes(kind)) throw createError({ statusCode: 404 })
+    return data
+  }
+  if (kind === 'home') {
+    const [prices, films, ads, areas] = await Promise.all([
+      read(routes.home),
+      read('getOptimedia'),
+      read('getBanners', { lang }, { page: 'home' }),
+      read('addresses/getDistricts', { city_id: 1 }),
+    ])
+    const plans = prices?.list?.find((p) => p.name === 'OptiPrime')?.tariffs
+    return {
+      plans: Array.isArray(plans) ? plans : home.plans,
+      backup: sources.has('fallback') || sources.has('stale'),
+      films: (Array.isArray(films) ? films : home.films).map(normalize),
+      ads: (Array.isArray(ads) ? ads : home.ads).map((a) => ({
+        ...normalize(a),
+        url: (a.url || '#coverage').replace(/^https?:\/\/optikom\.uz\//, '/'),
+      })),
+      districts: Array.isArray(areas?.[0])
+        ? areas[0].map((d) => ({ ...d, uz: home.districts.find((v) => v.id === d.id)?.uz || d.name }))
+        : home.districts,
+    }
+  }
+  if (kind === 'street') {
+    const streets = await read(routes.street, { district_id: n })
+    return streets?.[0]?.map((x) => x.name) || home.streets[n] || []
+  }
+  const headers = {},
+    query = { lang }
+  if (kind === 'news' || kind === 'promo') headers.type = kind
+  if (['tv', 'news', 'promo'].includes(kind)) query.page = n
+  if (kind === 'job') headers['vacancy-id'] = String(n)
+  if (kind.startsWith('banner')) headers.page = kind.slice(6)
+  const result =
+    (await read(routes[kind], query, headers)) || store[key + '-' + lang] || store[key + '-ru']
+  if (kind.startsWith('banner') && !result) return []
+  if (!result) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  if (Array.isArray(result)) return result.map(normalize)
+  if (result.list) return { ...result, list: result.list.map(normalize) }
+  return normalize(result)
+})
