@@ -400,7 +400,7 @@
                   )
                 }}
               </p>
-              <button class="btn" @click="access()">
+              <SiteLink class="btn" to="/optimedia">
                 {{ t('Открыть Optimedia', 'Optimedia’ni ochish') }}
                 <svg
                   aria-hidden="true"
@@ -419,8 +419,8 @@
                   <path
                     d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
                   />
-                </svg></button
-              ><a class="link" :href="localPath('/tv')"
+                </svg></SiteLink
+              ><SiteLink class="link" to="/tv"
                 >{{ t('Список каналов', 'Kanallar ro‘yxati') }}
                 <svg
                   aria-hidden="true"
@@ -439,7 +439,7 @@
                   <path d="M7 7h10v10" />
                   <path d="M7 17 17 7" />
                 </svg>
-              </a>
+              </SiteLink>
             </div>
             <div class="wall" ref="posters">
               <button v-for="(film, i) in films" :key="i" :aria-label="film.name" @click="access(film)">
@@ -473,8 +473,7 @@
           <div class="services">
             <div class="service-route" v-for="(s,i) in services" :key="s">
               <ServiceIcon :name="s"/>
-              <a v-if="i===0" href="#plans"><strong>{{ names[i] }}</strong></a>
-              <SiteLink v-else :to="serviceLinks[i]"><strong>{{names[i]}}</strong></SiteLink>
+              <SiteLink :to="serviceLinks[i]"><strong>{{names[i]}}</strong></SiteLink>
               <button type="button" aria-haspopup="dialog" :aria-label="t('Об услуге','Xizmat haqida')+' · '+names[i]" @click="service=i;open('service')">
                 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor">
                   <circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6.5v2"/>
@@ -628,7 +627,7 @@
         <div v-if="modal === 'service'" class="serviceInfo">
           <ServiceIcon :name="services[service]" />
           <p>{{ serviceText }}</p>
-          <a class="btn" :href="localPath(serviceLinks[service])" @click="$refs.dialog.close()"
+          <SiteLink class="btn" :to="service===0?'/internet#plans':serviceLinks[service]" @click="$refs.dialog.close()"
             >{{
               service === 0
                 ? t('Выбрать тариф', 'Tarif tanlash')
@@ -636,7 +635,7 @@
                   ? t('Открыть Optimedia', 'Optimedia’ni ochish')
                   : t('Подробнее на сайте', 'Saytda batafsil')
             }}
-            ↗</a
+            →</SiteLink
           >
           <button
             class="link"
@@ -1014,12 +1013,12 @@ export default defineComponent({
       districtError: false,
       services: ['internet', 'home', 'camera', 'television', 'phone', 'media', 'rack', 'tools'],
       serviceLinks: [
-        '#plans',
+        '/internet',
         '/home',
         '/article/show/51-tapo',
         '/tv',
         '/contact?service='+encodeURIComponent(this.locale==='uz'?'IP telefoniya':'IP-телефония')+'#inquiry',
-        'https://optimedia.uz',
+        '/optimedia',
         '/corporate',
         '/services?group=install#service-list',
       ],

@@ -19,7 +19,24 @@ function resizeMenu(){
 onMounted(()=>window.addEventListener('resize',resizeMenu))
 onBeforeUnmount(()=>window.removeEventListener('resize',resizeMenu))
 const activeRoute=useRoute()
-watch(()=>activeRoute.path,()=>dismiss())
+const content = ref(null)
+watch(() => activeRoute.path, (_, previous, onCleanup) => {
+  dismiss()
+  if (!import.meta.client || !previous || activeRoute.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const animations = []
+  const frame = requestAnimationFrame(() => {
+    const main = content.value
+    if (!main?.animate) return
+    const easing = 'cubic-bezier(.2,.72,.24,1)'
+    animations.push(main.animate([{ opacity: .74 }, { opacity: 1 }], { id: 'page-enter', duration: 210, easing }))
+    const title = main.querySelector('h1')
+    if (title) animations.push(title.animate([{ translate: '0 12px' }, { translate: '0 0' }], { id: 'page-heading', duration: 310, easing }))
+  })
+  onCleanup(() => {
+    cancelAnimationFrame(frame)
+    animations.forEach(a => a.cancel())
+  })
+}, { flush: 'post' })
 function closeMenu(){
   if(menu.value){dismiss();burger.value?.focus()}
 }
@@ -53,6 +70,7 @@ const cols = [
     ['Интернет', 'Internet', '/internet'],
     top[2],
     ['Телевидение', 'Televideniye', O + 'tv'],
+    ['Optimedia', 'Optimedia', '/optimedia'],
     ['Телефония', 'Telefoniya', O + 'services'],
     ['Видеонаблюдение', 'Videokuzatuv', O + 'article/show/51-tapo'],
     ['Умный дом', 'Aqlli uy', O + 'home'],
@@ -89,9 +107,7 @@ const cols = [
         <nav ref="menuPanel" :aria-label="t('Навигация','Navigatsiya')" :class="{ shown: menu }" id="menu">
           <SiteLink to="/internet">{{ t('Интернет', 'Internet') }}</SiteLink>
           <SiteLink to="/tv">{{ t('Телевидение', 'Televideniye') }}</SiteLink>
-          <div class="resources">
-            <button @click="access(false)">{{ t('Ресурсы', 'Ichki resurslar') }}</button>
-          </div>
+          <SiteLink to="/optimedia">Optimedia</SiteLink>
           <SiteLink to="/article">{{ t('Акции и новости', 'Aksiyalar va yangiliklar') }}</SiteLink>
           <SiteLink to="/services">{{ t('Услуги', 'Xizmatlar') }}</SiteLink>
           <SiteLink class="smallNav" v-for="item in top" :key="item[0]" :to="item[2]">{{
@@ -145,7 +161,7 @@ const cols = [
         </div>
       </div>
     </header>
-    <main id="content" tabindex="-1"><slot /></main>
+    <main ref="content" id="content" tabindex="-1"><slot /></main>
     <footer>
       <div class="home-wrap">
         <div class="columns">

@@ -4,6 +4,7 @@ export default defineCachedEventHandler(
     const paths = new Set([
       '/',
       '/internet',
+      '/optimedia',
       '/tv',
       '/coverage',
       '/about',

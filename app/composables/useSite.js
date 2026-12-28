@@ -30,6 +30,7 @@ export function warmCatalog(path, lang) {
     '/vacancy': 'vacancy',
     '/coverage': 'home',
     '/internet': 'home',
+    '/optimedia': 'home',
     '/': 'home',
   }[clean]
   if (clean === '/article' && params.get('type') === 'news') kind = 'news'
@@ -107,10 +108,14 @@ export function useCatalog(kind) {
 export function useAccess() {
   const url = useRuntimeConfig().public.checkUrl
   const { localPath } = useSite()
+  const route = useRoute()
+  const denied = ref(false)
   const failed = useState('networkFailure', () => false)
   const busy = ref(false)
   const access = async (cabinet = false, film) => {
     if (busy.value) return
+    const origin = route.path
+    denied.value = false
     busy.value = true
     failed.value = false
     let granted = false
@@ -122,9 +127,17 @@ export function useAccess() {
     } finally {
       busy.value = false
     }
-    if (!granted) return navigateTo(localPath(cabinet ? '/optimanCabinet' : '/optiman'))
+    if (route.path !== origin) return
+    if (!granted) {
+      if (cabinet) return navigateTo(localPath('/optimanCabinet'))
+      if (origin === localPath('/optimedia')) {
+        denied.value = !failed.value
+        return
+      }
+      return navigateTo(localPath('/optimedia') + (failed.value ? '?access=error' : '?access=network'))
+    }
     const video = /^https:\/\/optimedia\.uz\//.test(film?.url) ? film.url : 'https://optimedia.uz/'
     return navigateTo(cabinet ? 'https://cabinet.optikom.uz/' : video, { external: true })
   }
-  return { access, busy, failed }
+  return { access, busy, failed, denied }
 }

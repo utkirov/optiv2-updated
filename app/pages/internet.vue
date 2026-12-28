@@ -2,67 +2,103 @@
 const { t } = useSite()
 useTitle('Домашний интернет в Ташкенте — тарифы и цены', 'Toshkentda uy interneti — tariflar va narxlar')
 const { data } = await useCatalog('home')
+const entry = computed(
+  () =>
+    (data.value?.plans || [])
+      .filter((p) => Number(p.price) > 0 && Number(p.speed) > 0)
+      .sort((a, b) => Number(a.price) - Number(b.price))[0],
+)
+const topSpeed = computed(() => Math.max(...(data.value?.plans || []).map((p) => Number(p.speed) || 0)))
+// Fixed positions keep the server and browser geometry identical.
+const strands = Array.from({ length: 76 }, (_, i) => {
+  const v = i / 75
+  const x = Math.round(64 + 218 * v + ((i * 79) % 157) + 62 * Math.sin(i * 1.6))
+  const y = Math.round(54 + v * 423 + Math.sin(i * 13) * 31)
+  return {
+    x,
+    y,
+    line: 'M940 ' + (60 + v * 186) + ' C565 ' + (650 + v * 96) + ' 557 ' + (y - 96) + ' ' + x + ' ' + y,
+    hot: i % 13 === 1,
+    radius: 1.4 + (i % 5) * 0.65,
+  }
+})
 </script>
 <template>
   <div>
-    <div class="inside home-wrap broadband">
-      <BannerStrip page="internet" />
-      <div class="broadband-title">
-        <div>
-          <h1>{{ t('Домашний интернет', 'Uy interneti') }}</h1>
-          <p>
+    <section class="lightline">
+      <div class="home-wrap">
+        <svg class="strand-art" viewBox="0 0 900 560" aria-hidden="true" fill="none">
+          <defs>
+            <linearGradient id="glass">
+              <stop stop-color="#eeffff" />
+              <stop offset=".27" stop-color="#67cdff" />
+              <stop offset=".7" stop-color="#5357f5" />
+              <stop offset="1" stop-color="#a2cdff" />
+            </linearGradient>
+            <radialGradient id="flare">
+              <stop stop-color="white" />
+              <stop offset=".22" stop-color="#80eaff" stop-opacity=".8" />
+              <stop offset="1" stop-color="#1353ff" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="spark">
+              <stop stop-color="white" />
+              <stop offset=".17" stop-color="#ff807a" />
+              <stop offset="1" stop-color="#eb2850" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <g v-for="(f, i) in strands" :key="i">
+            <path
+              :d="f.line"
+              :stroke="f.hot ? '#ff786d' : 'url(#glass)'"
+              :stroke-width="f.radius * 0.55"
+              :opacity="0.32 + (i % 7) * 0.1"
+            />
+            <path
+              v-if="i % 7 === 0"
+              class="pulse"
+              :d="f.line"
+              stroke="white"
+              stroke-width="2"
+              pathLength="100"
+              stroke-dasharray="4 105"
+              :style="{ animationDelay: i * 14 + 'ms' }"
+            />
+            <circle :cx="f.x" :cy="f.y" :r="f.radius * 8" :fill="f.hot ? 'url(#spark)' : 'url(#flare)'" />
+            <circle :cx="f.x" :cy="f.y" :r="f.radius * 0.84" fill="#fff" />
+          </g>
+        </svg>
+        <div class="offer">
+          <p class="place">
+            {{ t('Ташкент', 'Toshkent') }} <span>/</span> GPON / FTTx
+            <template v-if="topSpeed > 0"
+              ><span>/</span>{{ t('до ' + topSpeed + ' Мбит/с', topSpeed + ' Mbit/s gacha') }}</template
+            >
+          </p>
+          <h1>{{ t('Домашний', 'Uy') }} <br />{{ t('интернет', 'interneti') }}<span>.</span></h1>
+          <p class="rate" v-if="entry">
+            {{ t('До ' + entry.speed + ' Мбит/с', entry.speed + ' Mbit/s gacha') }} ·
             {{
               t(
-                'До 1 Гбит/с по оптоволокну, ТВ и видеоклуб в одном тарифе.',
-                '1 Gbit/s gacha optik internet, TV va videoklub bitta tarifda.',
+                Number(entry.price).toLocaleString('ru-RU') + ' сум/мес.',
+                'oyiga ' + Number(entry.price).toLocaleString('ru-RU') + ' so‘m',
               )
             }}
           </p>
-          <a href="#plans" class="action">{{ t('Выбрать тариф', 'Tarif tanlash') }}</a>
+          <p>
+            {{
+              t(
+                'Телевидение и видеоклуб входят в OptiPrime.',
+                'Televideniye va videoklub OptiPrime tarkibida.',
+              )
+            }}
+          </p>
+          <div class="go">
+            <a href="#plans">{{ t('Выбрать тариф', 'Tarif tanlash') }} ↓</a>
+            <SiteLink to="/coverage">{{ t('Проверить адрес', 'Manzilni tekshirish') }} →</SiteLink>
+          </div>
         </div>
-        <svg
-          class="fibre"
-          aria-hidden="true"
-          viewBox="0 0 460 240"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <g stroke="var(--blue)" stroke-width="1.6">
-            <path
-              v-for="i in 15"
-              :key="i"
-              :d="
-                'M0 ' +
-                (104 + i * 2) +
-                ' C150 ' +
-                (102 + i * 2) +
-                ' 147 ' +
-                i * 15 +
-                ' 275 ' +
-                i * 15 +
-                ' S395 ' +
-                (104 + i * 2) +
-                ' 460 ' +
-                (104 + i * 2)
-              "
-              :opacity="0.18 + i * 0.04"
-            />
-          </g>
-          <path d="M0 120H460" stroke="var(--accent)" stroke-width="3" />
-          <g fill="var(--bg)" stroke="var(--ink)" stroke-width="3">
-            <path d="M40 103h65v34H40z M105 109h26v22h-26zM15 112h25v16H15z M72 103V93h28v10" />
-            <path d="M420 103h-65v34h65z M355 109h-26v22h26zM445 112h-25v16h25z" />
-          </g>
-          <path
-            d="M48 110v20m8-20v20m8-20v20m332-20v20m8-20v20m8-20v20"
-            stroke="var(--blue)"
-            stroke-width="3"
-          />
-          <circle cx="230" cy="120" r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="2" />
-        </svg>
       </div>
-    </div>
+    </section>
     <HomeLanding v-if="data" :catalog="data" plans-only />
     <div class="inside home-wrap broadband">
       <section>
@@ -110,6 +146,7 @@ const { data } = await useCatalog('home')
           </p>
         </div>
       </section>
+      <BannerStrip page="internet" />
       <ServiceLinks brief />
       <section>
         <h2>{{ $t('internet.connect.title') }}</h2>
@@ -133,3 +170,158 @@ const { data } = await useCatalog('home')
     </div>
   </div>
 </template>
+
+<style scoped>
+.lightline {
+  background:
+    radial-gradient(ellipse 48% 80% at 89% 69%, #2746d4, transparent 75%),
+    linear-gradient(110deg, #080f24 20%, #101b49 80%, #141d57);
+  color: #fff;
+  overflow: hidden;
+}
+.lightline .home-wrap {
+  position: relative;
+}
+.offer {
+  position: relative;
+  padding: clamp(48px, 5vw, 82px) 0;
+}
+.offer p {
+  font-size: clamp(15px, 1.22vw, 19px);
+  line-height: 1.5;
+  color: #d4defd;
+  margin: 6px 0;
+}
+.offer .place {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  font-weight: 550;
+  margin: 0;
+}
+.place span {
+  padding: 0 10px;
+  color: #91bfff;
+}
+.offer h1 {
+  font-size: clamp(56px, 7.65vw, 116px);
+  line-height: 0.94;
+  letter-spacing: -0.069em;
+  font-weight: 640;
+  margin: 24px 0 30px;
+  color: white;
+}
+.offer h1 span {
+  color: #ff575b;
+}
+.offer .rate {
+  font-size: clamp(18px, 1.8vw, 27px);
+  letter-spacing: -0.035em;
+  color: white;
+  font-weight: 540;
+}
+.strand-art {
+  position: absolute;
+  top: 0;
+  left: 45%;
+  width: 76%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.go {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 32px;
+}
+.go a {
+  font-weight: 580;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 16px;
+  color: white;
+}
+.go a:first-child {
+  background: white;
+  color: #111936;
+  padding: 0 26px;
+  border-radius: 40px;
+  min-height: 56px;
+}
+.go a:first-child:hover {
+  background: #d9f4ff;
+}
+.go a + a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.pulse {
+  stroke-dashoffset: 6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: signal-ray 1.2s ease-out backwards;
+  }
+}
+@keyframes signal-ray {
+  from {
+    stroke-dashoffset: -100;
+  }
+  to {
+    stroke-dashoffset: 6;
+  }
+}
+@media (max-width: 820px) {
+  .strand-art {
+    left: 53%;
+    width: 93%;
+  }
+  .go {
+    gap: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .lightline {
+    background: radial-gradient(ellipse 65% 35% at 80% 93%, #2746d4, transparent), #0c1536;
+  }
+  .offer {
+    padding: 32px 0 clamp(140px, 41vw, 215px);
+  }
+  .offer h1 {
+    font-size: clamp(48px, 15vw, 80px);
+    margin: 20px 0;
+  }
+  .offer .rate {
+    font-size: clamp(16px, 4.9vw, 23px);
+  }
+  .offer .place {
+    font-size: clamp(11px, 3.2vw, 14px);
+    letter-spacing: 0;
+  }
+  .place span {
+    padding: 0 4px;
+  }
+  .go {
+    margin-top: 16px;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .go a,
+  .go a:first-child {
+    font-size: clamp(13px, 3.6vw, 16px);
+    min-height: 46px;
+  }
+  .go a:first-child {
+    padding: 0 14px;
+  }
+  .strand-art {
+    left: 6%;
+    width: 108%;
+    top: auto;
+    bottom: -16vw;
+    height: auto;
+    transform: rotate(-13deg);
+  }
+}
+</style>

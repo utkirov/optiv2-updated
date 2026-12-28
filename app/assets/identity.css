@@ -840,26 +840,6 @@
 .inside.broadband {
   padding-block: clamp(22px, 3vw, 46px);
 }
-.broadband-title {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 28px;
-}
-.broadband-title h1 {
-  margin: 0 0 12px;
-  line-height: 1.02;
-}
-.broadband-title p {
-  font-size: clamp(16px, 1.5vw, 22px);
-  margin: 0 0 20px;
-}
-.broadband-title .fibre {
-  height: clamp(164px, 18vw, 275px);
-  object-fit: contain;
-  width: 100%;
-}
 .reasons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -947,21 +927,6 @@
   }
 }
 @media (max-width: 760px) {
-  .broadband-title {
-    grid-template-columns: 1fr;
-    position: relative;
-    padding-bottom: 24px;
-  }
-  .broadband-title .fibre {
-    position: absolute;
-    width: 35%;
-    height: 78px;
-    bottom: 12px;
-    right: 0;
-  }
-  .broadband-title h1 {
-    font-size: clamp(35px, 7vw, 52px);
-  }
   .inside.cinema-page .cinema-hero {
     min-height: 0;
     padding: 24px 20px 174px;
@@ -1174,10 +1139,5 @@
   }
   .openings sup {
     font-size: 18px;
-  }
-}
-@media (max-width: 360px) {
-  .broadband-title .fibre {
-    display: none;
   }
 }

@@ -125,9 +125,6 @@ header button {
 .fly a:hover {
   background: var(--wash);
 }
-.resources {
-  position: relative;
-}
 .fly {
   position: absolute;
   display: grid;

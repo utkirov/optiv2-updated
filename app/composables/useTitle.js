@@ -47,9 +47,9 @@ const summaries = {
     'Просмотр и скачивание публичной оферты Optikom в формате PDF.',
     'Optikom ommaviy ofertasini PDF formatida ko‘rish va yuklab olish.',
   ],
-  '/optiman': [
-    'Проверка доступа к Optimedia из сети Optikom.',
-    'Optikom tarmog‘idan Optimedia xizmatiga kirishni tekshirish.',
+  '/optimedia': [
+    'Выберите фильм на вечер, откройте видеоклуб Optimedia из сети Optikom или сравните тарифы с телевидением в Ташкенте.',
+    'Kechki tomosha uchun film tanlang, Optikom tarmog‘idan Optimedia videoklubini oching yoki TV bilan tariflarni solishtiring.',
   ],
   '/optimanCabinet': [
     'Проверка доступа в личный кабинет и ссылки на приложение My Optikom.',
@@ -120,8 +120,11 @@ export function useTitle(ru, uz, detail = null) {
         : excerpt
     const description =
       detailText.length > 160 ? detailText.slice(0, 157).replace(/\s+\S*$/, '') + '…' : detailText
-    const image = new URL(row?.poster || '/media/home-devices.webp', root).href
-    const noindex = path.startsWith('/optiman')
+    const image = new URL(
+      row?.poster || (path === '/optimedia' ? '/media/promo7.webp' : '/media/home-devices.webp'),
+      root,
+    ).href
+    const noindex = path === '/optimanCabinet'
     const org = {
       '@type': 'Organization',
       '@id': root + '/#organization',
@@ -131,7 +134,10 @@ export function useTitle(ru, uz, detail = null) {
       telephone: '+998787770001',
     }
     const graph = [org]
-    if (isService || ['/internet', '/tv', '/services', '/home', '/coverage', '/corporate'].includes(path))
+    if (
+      isService ||
+      ['/internet', '/optimedia', '/tv', '/services', '/home', '/coverage', '/corporate'].includes(path)
+    )
       graph.push({
         '@type': 'Service',
         name: label,

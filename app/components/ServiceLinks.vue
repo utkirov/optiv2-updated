@@ -7,7 +7,7 @@ const items = computed(() => [
   [t('Безопасность', 'Xavfsizlik'), '/article/show/51-tapo'],
   [t('IP-телевидение', 'IP televideniye'), '/tv'],
   [t('IP-телефония', 'IP telefoniya'), '/contact?service=IP-'+t('телефония','telefoniya')+'#inquiry'],
-  [t('Медиапортал', 'Mediaportal'), 'https://optimedia.uz/'],
+  [t('Медиапортал', 'Mediaportal'), '/optimedia'],
   ['Co-location', '/contact?service=Co-location#inquiry'],
   [t('Монтаж', 'Montaj'), '/service/6'],
 ])

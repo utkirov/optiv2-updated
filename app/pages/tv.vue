@@ -105,8 +105,8 @@ function clearFilters() {
             )
           }}
         </p>
-        <a class="action" href="https://optimedia.uz/"
-          >{{ t('Открыть Optimedia', 'Optimedia’ni ochish') }} ↗</a
+        <SiteLink class="action" to="/optimedia"
+          >{{ t('Открыть Optimedia', 'Optimedia’ni ochish') }} →</SiteLink
         >
       </div>
     </section>
@@ -164,8 +164,8 @@ function clearFilters() {
     <p role="alert" v-if="error">{{ error }}</p>
     <div class="switch">
       <button v-if="more && !filtered" :disabled="busy" @click="load">
-        {{ busy ? '…' : t('Показать ещё', 'Yana ko‘rsatish') }}</button><a href="https://optimedia.uz/"
-        >{{ t('Открыть Optimedia', 'Optimedia’ni ochish') }} ↗</a
+        {{ busy ? '…' : t('Показать ещё', 'Yana ko‘rsatish') }}</button><SiteLink to="/optimedia"
+        >{{ t('Открыть Optimedia', 'Optimedia’ni ochish') }} →</SiteLink
       >
     </div>
     <PageNumbers v-if="!filtered" :page="page" :total="data?.lastPage" :type="type" />

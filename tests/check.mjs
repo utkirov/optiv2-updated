@@ -86,7 +86,7 @@ try {
     '/contact',
     '/vacancy',
     '/corporate',
-    '/optiman',
+    '/optimedia',
     '/optimanCabinet',
     '/article/show/51-tapo',
     '/vacancyDetail/9',
@@ -108,6 +108,11 @@ try {
       assert(text.includes('<main ') && text.includes('<footer>'), path)
     }
     console.log(lang, paths.length, 'SSR requests passed')
+  }
+  for (const prefix of ['', '/uz']) {
+    const old = await fetch(base + prefix + '/optiman', { redirect: 'manual' })
+    assert.equal(old.status, 301)
+    assert.equal(old.headers.get('location'), prefix + '/optimedia')
   }
   assert.equal((await fetch(base + '/bad-url')).status, 404)
   assert.equal((await fetch(base + '/ref=mf', { redirect: 'manual' })).status, 302)
@@ -302,8 +307,13 @@ try {
       assert(await p.evaluate(() => document.activeElement.classList.contains('burger')))
     }
     if (width === 390) await click('.burger')
-    await click('.resources button')
-    await p.waitForURL('**/optiman')
+    await click('header nav a[href="/optimedia"]')
+    await p.waitForURL('**/optimedia')
+    const title = await p.locator('.now-playing').innerText()
+    await click('.next-film')
+    assert.notEqual(await p.locator('.now-playing').innerText(), title)
+    await click('.media-access')
+    await p.waitForSelector('.media-feedback')
     await go('/tv')
     for (let i = 0; i < 4; i++) {
       await click('.switch button')
