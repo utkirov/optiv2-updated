@@ -1,11 +1,12 @@
 <script setup>
+import { businessQuote } from '#shared/business.js'
 const speed = ref(100)
 const pcs = ref(10)
 const backup = ref(false)
 const format = (n) => n.toLocaleString('ru-RU')
-const line = computed(() => speed.value * 10000)
-const support = computed(() => pcs.value * 50000)
-const total = computed(() => line.value + support.value + (backup.value ? 800000 : 0))
+const price = computed(() =>
+  businessQuote({ speed: speed.value, computers: pcs.value, backup: backup.value }),
+)
 const quote = computed(
   () =>
     t('Расчёт для офиса', 'Ofis uchun hisob') +
@@ -21,6 +22,41 @@ const quote = computed(
 )
 useTitle('Для офиса', 'Ofis uchun')
 const { t } = useSite()
+const draft = ref('')
+function requestQuote() {
+  draft.value = quote.value + ' · ≈ ' + format(price.value.total) + ' ' + t('сум/мес.', 'so‘m/oy') + '. '
+  document.getElementById('inquiry')?.scrollIntoView()
+  document.querySelector('#inquiry input[name=name]')?.focus({ preventScroll: true })
+}
+const extras = computed(() => [
+  [
+    'telephony',
+    'phone',
+    t('IP-телефония', 'IP telefoniya'),
+    t(
+      'Сообщите, сколько линий нужно и какие аппараты вы используете.',
+      'Nechta liniya kerakligini va qanday telefonlardan foydalanishingizni ayting.',
+    ),
+  ],
+  [
+    'video',
+    'camera',
+    t('Видеонаблюдение', 'Videokuzatuv'),
+    t(
+      'Укажите площадь офиса и число точек, за которыми нужно наблюдать.',
+      'Ofis maydoni va kuzatiladigan nuqtalar sonini ko‘rsating.',
+    ),
+  ],
+  [
+    'colocation',
+    'rack',
+    'Co-location',
+    t(
+      'Для размещения сервера подготовьте размеры, мощность и требования к каналу.',
+      'Server joylashtirish uchun o‘lcham, quvvat va kanal talablarini tayyorlang.',
+    ),
+  ],
+])
 </script>
 <template>
   <div class="inside home-wrap business">
@@ -58,22 +94,24 @@ const { t } = useSite()
             v-model.number="pcs"
         /></label>
         <label><input type="checkbox" v-model="backup" /> {{ t('Резервный канал', 'Zaxira kanal') }}</label>
-        <output class="quick-total">{{ format(total) }} {{ t('сум в месяц', 'so‘m oyiga') }}</output>
-        <SiteLink class="action" :to="'/contact?service=' + encodeURIComponent(quote) + '#inquiry'"
-          >{{ t('Запросить расчёт', 'Hisob so‘rash') }} →</SiteLink
-        >
+        <output class="quick-total">{{ format(price.total) }} {{ t('сум в месяц', 'so‘m oyiga') }}</output>
+        <button type="button" class="action" @click="requestQuote">
+          {{ t('Запросить расчёт', 'Hisob so‘rash') }} ↓
+        </button>
       </div>
       <div class="estimate" aria-live="polite">
         <h3>{{ t('Ежемесячная смета', 'Oylik hisob') }}</h3>
         <p>
-          {{ speed }} {{ t('Мбит/с', 'Mbit/s') }} <b>{{ format(line) }}</b>
+          {{ speed }} {{ t('Мбит/с', 'Mbit/s') }} <b>{{ format(price.line) }}</b>
         </p>
         <p>
           {{ t('Обслуживание', 'Xizmat') }} · {{ pcs }} {{ t('ПК', 'kompyuter') }}
-          <b>{{ format(support) }}</b>
+          <b>{{ format(price.support) }}</b>
         </p>
-        <p v-if="backup">{{ t('Резервный канал', 'Zaxira kanal') }} <b>800 000</b></p>
-        <strong>{{ format(total) }}</strong> {{ t('сум в месяц с НДС', 'so‘m oyiga, QQS bilan') }}
+        <p v-if="backup">
+          {{ t('Резервный канал', 'Zaxira kanal') }} <b>{{ format(price.reserve) }}</b>
+        </p>
+        <strong>{{ format(price.total) }}</strong> {{ t('сум в месяц с НДС', 'so‘m oyiga, QQS bilan') }}
         <p>
           {{
             t(
@@ -98,6 +136,13 @@ const { t } = useSite()
         }}
       </p>
     </section>
-    <InquiryForm />
+    <section class="office-services">
+      <article v-for="[id, icon, name, note] in extras" :id="id" :key="id" class="surface tile">
+        <ServiceIcon :name="icon" />
+        <h3>{{ name }}</h3>
+        <p>{{ note }}</p>
+      </article>
+    </section>
+    <InquiryForm :draft="draft" :title="t('Получить расчёт для офиса', 'Ofis uchun hisob olish')" />
   </div>
 </template>

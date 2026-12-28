@@ -82,9 +82,7 @@ export function summary(row) {
     .filter(
       (s) =>
         s.length < 100 &&
-        /график|сменн|офис находится|доход|jadval|daromad|smena|kunduzgi|ish vaqti|офис расположен/i.test(
-          s,
-        ),
+        /график|сменн|офис находится|доход|jadval|daromad|smena|kunduzgi|ish vaqti|офис расположен/i.test(s),
     )
     .slice(0, 2)
     .join(' · ')

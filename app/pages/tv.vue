@@ -5,7 +5,7 @@ const route = useRoute()
 const page = Number(route.query.page ?? 1)
 if (!Number.isInteger(page) || page < 1 || page > 9999) throw createError({ statusCode: 404 })
 const type = ref('tv')
-const { data, status } = await useCatalog(type.value + (page === 1 ? '' : page))
+const { data } = await useCatalog(type.value + (page === 1 ? '' : page))
 if (!data.value || page > Math.max(1, data.value.lastPage)) throw createError({ statusCode: 404 })
 const { rows, more, busy, load, error } = useMore(data, type, page)
 const query = ref('')
@@ -95,7 +95,7 @@ function clearFilters() {
         />
       </div>
       <div class="cinema-copy">
-        <img src="/media/optimedia.svg" alt="Optimedia" />
+        <img src="/media/optimedia.svg" alt="Optimedia" width="350" height="64" />
         <h1>{{ $t('tv.title') }}</h1>
         <p class="section-note">
           {{
@@ -113,7 +113,11 @@ function clearFilters() {
     <div class="channel-tools" id="channels">
       <h2>
         {{ t('Телеканалы', 'Telekanallar') }}
-        <small aria-live="polite">{{ filtered ? shown.length : data.total }}</small>
+        <small aria-live="polite">{{
+          filtered
+            ? t('найдено ', 'topildi: ') + shown.length
+            : data.total + t(' в открытом каталоге', ' ta ochiq katalogda')
+        }}</small>
       </h2>
       <label class="station-search"
         ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -157,7 +161,17 @@ function clearFilters() {
           style="display: block"
           :aria-label="channel.name + ' · ' + t('Перейти в Optimedia', 'Optimedia portaliga o‘tish')"
         >
-          <img decoding="async" :src="channel.image" alt="" loading="lazy" /><b>{{ channel.name }}</b>
+          <NuxtImg
+            :src="channel.image"
+            alt=""
+            width="176"
+            height="80"
+            fit="inside"
+            format="webp"
+            densities="x1 x2"
+            decoding="async"
+            loading="lazy"
+          /><b>{{ channel.name }}</b>
         </a>
       </article>
     </div>
@@ -173,12 +187,7 @@ function clearFilters() {
       <div>
         <h2>{{ t('ТВ в вашем тарифе', 'Tarifingizdagi TV') }}</h2>
         <div class="chooser">
-          <button
-            v-for="(p, i) in tariffs.plans"
-            :key="p.name"
-            :aria-pressed="plan === i"
-            @click="plan = i"
-          >
+          <button v-for="(p, i) in tariffs.plans" :key="p.name" :aria-pressed="plan === i" @click="plan = i">
             OptiPrime {{ p.name }}
           </button>
         </div>

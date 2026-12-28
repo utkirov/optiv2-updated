@@ -85,12 +85,7 @@ const purpose = computed(
       </section>
       <section class="device-notes">
         <div class="switch">
-          <button
-            v-for="(device, i) in devices"
-            :key="i"
-            :aria-pressed="current === i"
-            @click="current = i"
-          >
+          <button v-for="(device, i) in devices" :key="i" :aria-pressed="current === i" @click="current = i">
             {{ device[0] }}
           </button>
         </div>

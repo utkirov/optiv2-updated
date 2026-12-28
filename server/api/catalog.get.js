@@ -92,41 +92,6 @@ function archiveTitle(row, lang) {
     return uz ? 'Optikom tarmog‘ida texnik ishlar' : 'Технические работы в сети Optikom'
   return row.name
 }
-const cache = new Map()
-const pending = new Map()
-async function readPublic(base, path, query, headers) {
-  const id = JSON.stringify([base, path, query, headers])
-  const old = cache.get(id)
-  if (old && Date.now() - old.time < 45000) return { data: old.data, source: 'cache' }
-  if (!pending.has(id)) {
-    const request = $fetch(base + '/web/' + path, { query, headers, timeout: 6000, retry: 0 })
-      .then((res) => {
-        if (Number(res?.code) === 404) throw createError({ statusCode: 404 })
-        if (res?.data == null || Number(res.code) >= 400) throw Error()
-        cache.delete(id)
-        if (cache.size >= 256) cache.delete(cache.keys().next().value)
-        cache.set(id, { data: res.data, time: Date.now() })
-        return { data: res.data, source: 'live' }
-      })
-      .catch((err) => {
-        if (err.statusCode === 404 || err.response?.status === 404) {
-          cache.delete(id)
-          return { data: null, source: 'missing' }
-        }
-        if (old && Date.now() - old.time < 3600000) return { data: old.data, source: 'stale' }
-        return { data: null, source: 'fallback' }
-      })
-      .finally(() => pending.delete(id))
-    pending.set(id, request)
-  }
-  if (
-    old &&
-    Date.now() - old.time < 120000 &&
-    ['getEmployeeList', 'getBanners', 'tv/getList', 'getArticleList'].includes(path)
-  )
-    return { data: old.data, source: 'cache' }
-  return pending.get(id)
-}
 export default defineEventHandler(async (event) => {
   const q = getQuery(event),
     lang = q.lang === 'uz' ? 'uz' : 'ru',
@@ -159,9 +124,9 @@ export default defineEventHandler(async (event) => {
   const live = String(config.liveCatalog) === 'true'
   const sources = new Set()
   setResponseHeader(event, 'Cache-Control', 'no-store')
-  async function read(path, query = {}, headers = {}) {
+  async function read(path, query = {}, headers = {}, required = false) {
     const { data, source } = live
-      ? await readPublic(config.apiBase, path, query, { lang, ...headers })
+      ? await readPublic(event, config.apiBase, path, query, { lang, ...headers }, required)
       : { data: null, source: 'fallback' }
     sources.add(source)
     setResponseHeader(event, 'X-Optikom-Source', [...sources].sort().join(', '))
@@ -204,10 +169,18 @@ export default defineEventHandler(async (event) => {
   if (['tv', 'news', 'promo'].includes(kind)) query.page = n
   if (kind === 'job') headers['vacancy-id'] = String(n)
   if (kind.startsWith('banner')) headers.page = kind.slice(6)
-  const fetched = await read(routes[kind], query, headers)
-  const result = fetched || store[key + '-' + lang] || store[key + '-ru']
+  // Для новой публикации или вакансии встроенной копии может не быть, поэтому ждём дольше.
+  const known = store[key + '-' + lang] || store[key + '-ru']
+  const required = !known && !kind.startsWith('banner')
+  const fetched = await read(routes[kind], query, headers, required)
+  const result = fetched || known
   if (kind.startsWith('banner') && !result) return []
-  if (!result) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  if (!result)
+    throw createError(
+      sources.has('fallback')
+        ? { statusCode: 503, statusMessage: 'Catalog unavailable' }
+        : { statusCode: 404, statusMessage: 'Not found' },
+    )
   if (kind === 'services') return { ...result, list: result.list.map((x) => service(normalize(x), lang)) }
   if (['job', 'vacancy'].includes(kind)) {
     const localize = (job) => {
@@ -291,7 +264,11 @@ export default defineEventHandler(async (event) => {
             .map((s) => s.trim())
             .filter(Boolean)
           const headline = x.name || parts.shift()
-          const summary = parts.filter((s) => s !== headline).join(' ')
+          // API обрывает анонс посреди слова: убираем обрывок.
+          const summary = parts
+            .filter((s) => s !== headline)
+            .join(' ')
+            .replace(/[\s,;:–—-]+[^\s,;:]*(?:\.{3}|…)$/, '…')
           return {
             ...normalize(x),
             ...range,

@@ -5,6 +5,18 @@ export function formatPhone(value) {
   return '+998 ' + groups.filter(Boolean).join(' ')
 }
 
+// API недоступен — это временная ошибка 503, а не удалённая страница.
+export function catalogError(error) {
+  return createError({ statusCode: error?.statusCode === 503 ? 503 : 404 })
+}
+
+export function tooManyRequests(t) {
+  return t(
+    'Слишком много заявок подряд. Подождите несколько минут или позвоните +998 78 777 00 01.',
+    'Ketma-ket juda ko‘p ariza yuborildi. Bir necha daqiqa kuting yoki +998 78 777 00 01 raqamiga qo‘ng‘iroq qiling.',
+  )
+}
+
 export function sendInquiry(kind, lang, body) {
   return $fetch('/api/request', { method: 'POST', query: { kind, lang }, body, retry: 0 })
 }

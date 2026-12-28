@@ -2,7 +2,10 @@
 useTitle('Интернет и телевидение в Ташкенте', 'Toshkentda internet va televideniye')
 const { data } = await useCatalog('home')
 useHead({
-  link: [{ rel: 'preload', as: 'image', href: '/media/home-devices.webp', fetchpriority: 'high' }],
+  link: [
+    ['/media/home-devices.webp', '(min-width: 741px)'],
+    ['/media/home-devices-small.webp', '(max-width: 740px)'],
+  ].map(([href, media]) => ({ rel: 'preload', as: 'image', href, media, fetchpriority: 'high' })),
 })
 onMounted(() => {
   if (navigator.connection?.saveData) return

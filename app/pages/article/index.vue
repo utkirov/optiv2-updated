@@ -9,6 +9,7 @@ const { data, status } = await useCatalog(type.value + (page === 1 ? '' : page))
 if (!data.value || page > Math.max(1, data.value.lastPage)) throw createError({ statusCode: 404 })
 const { rows, more, busy, load, error } = useMore(data, type, page)
 const sections = computed(() => [rows.value.filter((x) => !x.expired), rows.value.filter((x) => x.expired)])
+const cover = (item) => 'url("' + encodeURI(item.thumb || item.poster || '') + '")'
 const origin = useState('journal-origin', () => null)
 function remember(id) {
   origin.value = { id, anchor: id, news: type.value === 'news', page }
@@ -41,7 +42,11 @@ function remember(id) {
           @click="remember(item.id)"
           :key="item.id"
           :to="'/article/show/' + item.id + '-' + encodeURIComponent(item.slug || 'optikom')"
-          ><div v-if="!archive && (type !== 'news' || index === 0)" class="news-image">
+          ><div
+            v-if="!archive && (type !== 'news' || index === 0)"
+            class="news-image"
+            :style="{ '--cover': cover(item) }"
+          >
             <img
               :src="item.thumb || item.poster"
               alt=""
@@ -55,12 +60,12 @@ function remember(id) {
           <small
             >{{
               type === 'news' && index > 0
-                ? item.date?.slice(11)
+                ? ''
                 : item.expired
                   ? t('Завершена ' + item.ends, item.ends + ' da tugagan')
                   : item.ends
                     ? t('До ', 'Oxirgi kun · ') + item.ends
-                    : item.date
+                    : item.date?.slice(0, 10)
             }}
             <span aria-hidden="true">↗</span></small
           >

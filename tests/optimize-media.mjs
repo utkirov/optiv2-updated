@@ -1,7 +1,8 @@
 import sharp from 'sharp'
 import fs from 'node:fs'
 const store = JSON.parse(fs.readFileSync('server/data/catalog.json'))
-const variants = {},
+// Старые ключи нужны для адресов, чьи копии удалил dedupe-media.mjs.
+const variants = JSON.parse(fs.readFileSync('server/data/variants.json')),
   dir = 'public/media/compact'
 fs.mkdirSync(dir, { recursive: true })
 const list = new Set(

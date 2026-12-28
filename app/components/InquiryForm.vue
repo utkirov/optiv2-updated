@@ -1,18 +1,27 @@
 <script setup>
-const props = defineProps({ job: Number })
+const props = defineProps({ job: Number, title: String, draft: String })
 const { t, locale, live } = useSite()
 const service = useRoute().query.service
-const draft = useState('inquiry-draft', () => '')
+const carried = useState('inquiry-draft', () => '')
 const name = ref(''),
   phone = ref(''),
   message = ref(!props.job && typeof service === 'string' ? service.slice(0, 350) + '. ' : ''),
   files = ref([]),
   error = ref(''),
   busy = ref(false),
-  result = ref('')
+  result = ref(''),
+  trap = ref('')
+watch(
+  () => props.draft,
+  (text) => {
+    if (!text) return
+    result.value = ''
+    message.value = text
+  },
+)
 onMounted(() => {
-  if (!props.job && draft.value && !service) message.value = draft.value + '. '
-  if (!props.job) draft.value = ''
+  if (!props.job && carried.value && !service) message.value = carried.value + '. '
+  if (!props.job) carried.value = ''
 })
 function mask(e) {
   phone.value = formatPhone(e.target.value)
@@ -45,12 +54,13 @@ async function submit() {
     ].join('\n')
     return
   }
-  let body = { name: name.value, phone: phone.value, message: message.value }
+  let body = { name: name.value, phone: phone.value, message: message.value, contact_topic: trap.value }
   if (props.job) {
     body = new FormData()
     body.append('name', name.value)
     body.append('phone', phone.value)
     body.append('vacancy_id', props.job)
+    body.append('contact_topic', trap.value)
     files.value.forEach((f) => body.append('files', f))
   }
   busy.value = true
@@ -61,12 +71,14 @@ async function submit() {
     files.value = []
   } catch (err) {
     error.value =
-      err.response?.status === 422
-        ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.')
-        : t(
-            'Подтверждение не получено. Уточните статус по телефону +998 78 777 00 01 перед повторной отправкой.',
-            'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.',
-          )
+      err.response?.status === 429
+        ? tooManyRequests(t)
+        : err.response?.status === 422
+          ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.')
+          : t(
+              'Подтверждение не получено. Уточните статус по телефону +998 78 777 00 01 перед повторной отправкой.',
+              'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.',
+            )
   } finally {
     busy.value = false
   }
@@ -75,7 +87,10 @@ async function submit() {
 <template>
   <section class="inquiry surface" id="inquiry">
     <h2>
-      {{ job ? t('Откликнуться', 'Javob berish') : t('Написать в поддержку', 'Yordam xizmatiga yozish') }}
+      {{
+        title ||
+        (job ? t('Откликнуться', 'Javob berish') : t('Написать в поддержку', 'Yordam xizmatiga yozish'))
+      }}
     </h2>
     <form v-if="!result" @submit.prevent="submit">
       <label
@@ -116,6 +131,7 @@ async function submit() {
           'Mahalliy ko‘rish. Matn va fayllar yuborilmaydi.',
         )
       }}</small>
+      <FormGuard v-model="trap" />
       <p role="alert" v-if="error" class="wide">{{ error }}</p>
       <button class="action" :disabled="busy">
         {{ busy ? '…' : live ? t('Отправить', 'Yuborish') : t('Подготовить обращение', 'Matn tayyorlash') }}

@@ -9,9 +9,9 @@ const back = computed(() => {
   const group = ['install', 'setup', 'tv'].includes(state.group) ? '?group=' + state.group : ''
   return '/services' + group + '#item-' + id
 })
-const { data } = await useCatalog('services')
+const { data, error } = await useCatalog('services')
 const item = computed(() => data.value?.list?.find((x) => x.id === id))
-if (!item.value) throw createError({ statusCode: 404 })
+if (!item.value) throw catalogError(error.value)
 useTitle('Услуги', 'Xizmatlar', item)
 const group =
   [
@@ -105,9 +105,7 @@ const details = computed(() =>
     canCount.value ? sizeLabel + ' ' + units.value : '',
     option.value,
     id === 6 ? t('Комнат', 'Xonalar') + ' ' + rooms.value : '',
-    id === 10 && address.value.trim()
-      ? t('Новый адрес', 'Yangi manzil') + ' · ' + address.value.trim()
-      : '',
+    id === 10 && address.value.trim() ? t('Новый адрес', 'Yangi manzil') + ' · ' + address.value.trim() : '',
   ]
     .filter(Boolean)
     .join(' · '),
@@ -162,10 +160,7 @@ function consult() {
         <b>{{ id === 3 ? units + t(' м', ' m') : t('Комнат', 'Xonalar') + ' · ' + rooms }}</b>
       </div>
       <div v-else-if="id <= 2" class="screens" aria-hidden="true">
-        <div
-          class="tv-bank"
-          :style="{ '--columns': units === 1 ? 1 : units <= 4 ? 2 : units <= 9 ? 3 : 4 }"
-        >
+        <div class="tv-bank" :style="{ '--columns': units === 1 ? 1 : units <= 4 ? 2 : units <= 9 ? 3 : 4 }">
           <div v-for="n in units" :key="n" class="tv-set">
             <img
               v-for="film in 3"

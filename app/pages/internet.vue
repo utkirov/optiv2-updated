@@ -245,7 +245,7 @@ const strands = Array.from({ length: 76 }, (_, i) => {
   background: white;
   color: #111936;
   padding: 0 26px;
-  border-radius: 40px;
+  border-radius: var(--r-pill);
   min-height: 56px;
 }
 .go a:first-child:hover {

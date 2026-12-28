@@ -74,10 +74,7 @@ const stage = computed(() => Number(props.name) - 7)
         class="tint"
         d="M11 45 30 26A14 14 0 0 1 47 9L37 19 45 27 55 17A14 14 0 0 1 38 34L19 53A5.7 5.7 0 0 1 11 45Z"
       />
-      <path
-        class="link-line"
-        d="M21 16 12 10 8 14 14 23 18 23 22 27M38 44 45 37 55 47Q58 50 54 54T47 54Z"
-      />
+      <path class="link-line" d="M21 16 12 10 8 14 14 23 18 23 22 27M38 44 45 37 55 47Q58 50 54 54T47 54Z" />
       <circle class="signal" cx="15.5" cy="48.5" r="2.2" />
     </g>
     <g v-else-if="name === 3">
