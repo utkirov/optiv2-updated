@@ -44,7 +44,10 @@ export default defineNuxtConfig({
   },
   app: { head: { title: 'Optikom', link: [{ rel: 'icon', href: '/favicon.ico' }] } },
 
-  nitro: { preset: 'node-server', compressPublicAssets: { gzip: true, brotli: true } },
+  nitro: {
+    preset: process.env.VERCEL === '1' ? 'vercel' : 'node-server',
+    compressPublicAssets: { gzip: true, brotli: true },
+  },
   routeRules: {
     '/_ipx/**': { headers: { 'cache-control': 'public,max-age=600' } },
     '/media/**': { headers: { 'cache-control': 'public,max-age=86400' } },
