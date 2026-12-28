@@ -5,9 +5,9 @@ const { data } = await useCatalog('home')
 </script>
 <template>
   <div>
-    <div class="inside home-wrap">
+    <div class="inside home-wrap broadband">
       <BannerStrip page="internet" />
-      <div class="feature">
+      <div class="feature product-stage"><div class="frequency" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{'--n':n}"></i></div>
         <div>
           <h1>{{ t('Домашний интернет', 'Uy interneti') }}</h1>
           <p>
@@ -42,7 +42,7 @@ const { data } = await useCatalog('home')
       </section>
     </div>
     <HomeLanding v-if="data" :catalog="data" plans-only />
-    <div class="inside home-wrap">
+    <div class="inside home-wrap broadband">
       <ServiceLinks brief />
       <section>
         <h2>{{ $t('internet.connect.title') }}</h2>

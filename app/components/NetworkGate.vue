@@ -4,10 +4,10 @@ const { access, busy, failed } = useAccess()
 const { t } = useSite()
 </script>
 <template>
-  <div class="inside home-wrap">
-    <div class="feature">
+  <div class="inside home-wrap gate">
+    <div class="feature gate-art">
       <div>
-        <h1>{{ cabinet ? t('Личный кабинет', 'Shaxsiy kabinet') : 'Optimedia' }}</h1>
+        <span class="section-sign">OPTIKOM / {{t('Доступ','Kirish')}}</span><h1>{{ cabinet ? t('Личный кабинет', 'Shaxsiy kabinet') : 'Optimedia' }}</h1>
         <p v-if="failed" role="alert">{{t('Не удалось проверить сеть. Проверьте соединение и повторите попытку.','Tarmoqni tekshirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.')}}</p><p v-else>
           {{
             t(
@@ -23,7 +23,7 @@ const { t } = useSite()
           <a href="https://apps.apple.com/us/app/my-optikom/id1630306585">App Store ↗</a
           ><a href="https://play.google.com/store/apps/details?id=uz.optikom.app">Google Play ↗</a>
         </div>
-        <SiteLink to="/">{{ t('На главную', 'Bosh sahifa') }}</SiteLink>
+        <div class="gate-links"><SiteLink to="/contact">{{t('Поддержка','Yordam')}} ↗</SiteLink><SiteLink to="/">{{ t('На главную', 'Bosh sahifa') }}</SiteLink></div>
       </div>
       <img :src="cabinet ? '/media/promo6.webp' : '/media/promo7.webp'" alt="" />
     </div>

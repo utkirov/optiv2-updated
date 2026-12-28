@@ -8,9 +8,10 @@ function price(s) {
 }
 </script>
 <template>
-  <div class="inside home-wrap">
+  <div class="inside home-wrap offerings">
     <BannerStrip page="service" />
-    <h1>{{ $t('service.additional') }}</h1>
+    <section class="editorial services-art"><LightForm/><div class="studio-copy"><span class="section-sign">OPTIKOM / {{t('Сервис','Xizmatlar')}}</span><h1>{{ $t('service.additional') }}</h1><a href="#service-list" class="white-link">{{t('Услуги и цены','Xizmatlar va narxlar')}} ↓</a></div></section>
+    <div class="list-heading" id="service-list"><h2>{{t('Каталог услуг','Xizmatlar katalogi')}}</h2><b>{{data?.list?.length}}</b></div>
     <div class="tiles three">
       <article class="surface extra" v-for="item in data?.list" :key="item.id">
         <img v-if="item.icon" :src="item.icon" width="52" height="52" alt="" />

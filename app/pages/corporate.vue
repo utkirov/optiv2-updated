@@ -3,9 +3,9 @@ useTitle('Для офиса', 'Ofis uchun')
 const { t } = useSite()
 </script>
 <template>
-  <div class="inside home-wrap">
+  <div class="inside home-wrap business">
     <BannerStrip page="corporates" />
-    <div class="feature">
+    <div class="feature product-stage"><div class="frequency" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{'--n':n}"></i></div>
       <div>
         <h1>{{ t('Optikom для бизнеса', 'Biznes uchun Optikom') }}</h1>
         <p>
@@ -20,7 +20,7 @@ const { t } = useSite()
           >{{ t('Тарифы для бизнеса', 'Biznes tariflari') }} ↗</a
         >
       </div>
-      <img src="/media/support.webp" alt="" />
+      <OfficeScene/>
     </div>
     <ServiceLinks /><InquiryForm />
   </div>

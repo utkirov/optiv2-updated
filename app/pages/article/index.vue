@@ -10,21 +10,21 @@ if(!data.value || page>Math.max(1,data.value.lastPage))throw createError({status
 const {rows,more,busy,load,error}=useMore(data,type,page)
 </script>
 <template>
-  <div class="inside home-wrap">
+  <div class="inside home-wrap journal">
     <BannerStrip page="news" />
-    <h1>{{ $t('news.title') }}</h1>
+    <div class="journal-heading"><h1>{{ $t('news.title') }}</h1>
     <div class="switch article-filter">
       <SiteLink to="/article" :aria-current="type==='promo'?'page':undefined">{{ $t('news.sale') }}</SiteLink>
       <SiteLink to="/article?type=news" :aria-current="type==='news'?'page':undefined">{{ $t('news.newsTitle') }}</SiteLink>
     </div>
-    <p v-if="status === 'pending' && !data">{{ $t('news.loading') }}</p>
+    </div><p v-if="status === 'pending' && !data">{{ $t('news.loading') }}</p>
     <div v-else class="tiles three">
       <SiteLink
         class="surface story"
         v-for="item in rows"
         :key="item.id"
         :to="'/article/show/' + item.id + '-' + encodeURIComponent(item.slug || 'optikom')"
-        ><img :src="item.poster" alt="" loading="lazy" /><small>{{ item.date }}</small>
+        ><div class="news-image"><img :src="item.poster" alt="" loading="lazy" /></div><small>{{ item.date }} <span aria-hidden="true">↗</span></small>
         <div class="description" v-html="item.text"
       /></SiteLink>
     </div>

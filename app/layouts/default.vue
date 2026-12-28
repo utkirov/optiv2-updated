@@ -3,6 +3,23 @@ const { locale, uz, t } = useSite()
 const { access } = useAccess()
 const menu = ref(false)
 const burger=ref(null)
+const menuPanel=ref(null)
+function cycleMenu(event){
+  if(!menu.value)return
+  const links=[...menuPanel.value.querySelectorAll('a,button')].filter(el=>el.getClientRects().length)
+  const controls=[burger.value,...links]
+  const i=controls.indexOf(document.activeElement)
+  if(i<0)return
+  event.preventDefault()
+  controls[(i+(event.shiftKey?-1:1)+controls.length)%controls.length].focus()
+}
+function resizeMenu(){
+ if(menu.value && !burger.value?.offsetWidth)dismiss()
+}
+onMounted(()=>window.addEventListener('resize',resizeMenu))
+onBeforeUnmount(()=>window.removeEventListener('resize',resizeMenu))
+const activeRoute=useRoute()
+watch(()=>activeRoute.path,()=>dismiss())
 function closeMenu(){
   if(menu.value){dismiss();burger.value?.focus()}
 }
@@ -66,10 +83,10 @@ const cols = [
         ><span>{{ t('Поддержка', 'Yordam') }} 24/7</span>
       </div>
     </div>
-    <header>
+    <header @keydown.tab="cycleMenu">
       <div class="home-wrap line">
         <SiteLink class="brand" to="/"><img src="/media/optikom.svg" alt="Optikom" /></SiteLink>
-        <nav :class="{ shown: menu }" id="menu">
+        <nav ref="menuPanel" :aria-label="t('Навигация','Navigatsiya')" :class="{ shown: menu }" id="menu">
           <SiteLink to="/internet">{{ t('Интернет', 'Internet') }}</SiteLink>
           <SiteLink to="/tv">{{ t('Телевидение', 'Televideniye') }}</SiteLink>
           <div class="resources">
@@ -119,7 +136,7 @@ const cols = [
             @click.stop="menu = !menu"
             aria-controls="menu"
             :aria-expanded="String(menu)"
-            :aria-label="t('Меню', 'Menyu')"
+            :aria-label="menu ? t('Закрыть меню','Menyuni yopish') : t('Меню', 'Menyu')"
           >
             <svg viewBox="0 0 24 24">
               <path :d="menu ? 'M4 4l16 16M4 20L20 4' : 'M2 5h20M2 12h20M2 19h20'" />

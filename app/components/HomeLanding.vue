@@ -326,6 +326,8 @@
           </button>
         </article>
         <article class="panel geo rise" id="coverage" :class="{ 'coverage-only': coverageOnly }">
+          <DistrictAtlas v-if="coverageOnly" :districts="districts" :selected="district" @pick="pickDistrict"/>
+          <div class="geo-fields">
           <component :is="coverageOnly?'h1':'h2'">{{ t('Зона покрытия', 'Qamrov hududi') }}</component>
           <div v-if="coverageOnly" class="address-picker">
             <p class="place-note">{{t('Ташкент · Оператор проверит возможность подключения и свяжется с вами.','Toshkent · Operator ulanish imkoniyatini tekshiradi va siz bilan bog‘lanadi.')}}</p>
@@ -378,6 +380,7 @@
               <path d="m12 5 7 7-7 7" />
             </svg>
           </button>
+          </div>
         </article>
       </section>
       <template v-if="!coverageOnly"
@@ -1460,6 +1463,14 @@ export default defineComponent({
     },
     loadDistricts() {
       this.districts = this.catalog.districts
+    },
+    async pickDistrict(id){
+      if(this.district!==id){
+        this.district=id
+        await this.loadStreets()
+      }
+      await this.$nextTick()
+      if(this.district===id)this.$el.querySelector('.address-picker label:last-child select')?.focus()
     },
     openAddress(id) {
       if(this.district===id && this.street && this.streets.includes(this.street)) return this.open('address')

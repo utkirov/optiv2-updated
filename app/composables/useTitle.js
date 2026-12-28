@@ -77,12 +77,18 @@ export function useTitle(ru, uz, detail = null) {
       root + (lang === 'uz' ? '/uz' : '') + (lang === 'uz' && path === '/' ? '' : path) + suffix
     const canonical = url(locale.value)
     const label = row?.name || (news ? t('Новости', 'Yangiliklar') : t(ru, uz))
-    const title = label + (page > 1 ? t(' · Страница ', ' · Sahifa ') + page : '') + ' · Optikom'
+    const stamp=isStory ? row?.date?.split(' ')[0] : ''
+    const pageLabel=page>1?t('Страница ','Sahifa ')+page:''
+    const subject=isStory && /^TP-Link XC220-G3v$/i.test(label) ? t('Роутер ','Router ')+label : isJob?t('Вакансия — ','Vakansiya — ')+label:label
+    const title=[subject,stamp,pageLabel,'Optikom'].filter(Boolean).join(' · ')
     const plain = String(row?.text || '')
       .replace(/<[^>]*>|&nbsp;/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-    const description = plain.slice(0, 158) || summaries[path]?.[+(locale.value === 'uz')] || title
+    const summary=plain.replace(/^(Уважаемые абоненты|Hurmatli abonentlar)[!.]?\s*/iu,'') || summaries[path]?.[+(locale.value==='uz')] || title
+    const context=[stamp,news?t('Новости','Yangiliklar'):'',pageLabel].filter(Boolean).join(' · ')
+    const excerpt=context ? context+' — '+summary:summary
+    const description=excerpt.length>160 ? excerpt.slice(0,157).replace(/\s+\S*$/,'')+'…' : excerpt
     const image = new URL(row?.poster || '/media/home-devices.webp', root).href
     const noindex = path.startsWith('/optiman')
     const org = {

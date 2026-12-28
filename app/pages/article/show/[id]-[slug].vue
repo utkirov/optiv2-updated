@@ -11,9 +11,9 @@ if(requested!==target && (import.meta.server || (requested!==decodeURI(target) &
 useTitle('Публикация','Maqola',data)
 </script>
 <template>
-  <article class="inside home-wrap reading">
+  <article class="inside home-wrap reading story-detail">
     <BannerStrip page="newsDetail" /><SiteLink to="/article">← {{ $t('news.title') }}</SiteLink>
-    <h1>{{ data.name }}</h1><p v-if="data.date">{{data.date}}</p>
+    <p class="news-date" v-if="data.date">{{data.date}}</p><h1>{{ data.name }}</h1>
     <img v-if="data.poster" :src="data.poster" :alt="data.name" />
     <div class="prose" v-if="data.text" v-html="data.text" />
 

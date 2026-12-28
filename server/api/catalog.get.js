@@ -2,6 +2,15 @@ import store from '../data/catalog.json'
 import home from '../data/home.json'
 import sanitize from 'sanitize-html'
 
+// Editorial fallbacks are scoped to known archive records. Never replace a supplied Uzbek translation.
+const archiveUz = {
+  24:'<p>Hurmatli abonentlar!</p><p>Sergeli 8 hududida magistral kabel uzilgani sababli Sergeli 8, Sergeli 8a va Yangi Sergeli mavzelarida internet va IPTV xizmatlari ishlamayapti. Avariya brigadasi kabelni tiklamoqda. Barcha xizmatlar kun davomida tiklanadi.</p><p>Noqulaylik uchun uzr so‘raymiz va tushunganingiz uchun rahmat. Optikom ma’muriyati.</p>',
+  25:'<p>Hurmatli Optikom abonentlari!</p><p>Tarmoqni modernizatsiya qilish ishlari tufayli 2024-yil 12-yanvar kuni soat 01:00 dan 06:00 gacha internet va IPTV xizmatlari qisqa muddatga yoki to‘liq uzilishi mumkin.</p><p>Tushunganingiz uchun rahmat!</p>'
+}
+const rolesUz={
+  5:['Aloqa liniyasi ustasi','<p><strong>Vazifalar</strong></p><p>Abonentlarni internetga ulash, ularga xizmat ko‘rsatish va nosozliklarni bartaraf etish.</p><p><strong>Talablar</strong></p><p>Router va boshqa qurilmalarni sozlash, elektr asboblari bilan ishlash, rus va o‘zbek tillarini bilish. Sohada tajriba ma’qul.</p><p>Kunduzgi ish jadvali 6/1. Ofis Sergeli tumanida.</p>'],
+  6:['Texnik yordam operatori','<p>Texnik yordam markazida tungi smena.</p><p><strong>Vazifalar</strong></p><p>Kiruvchi qo‘ng‘iroqlarga javob berish va abonentlarga texnik maslahat berish.</p><p><strong>Majburiy talablar</strong></p><p>Rus va o‘zbek tillarida ravon va savodli so‘zlashish, tarmoq texnologiyalari va internet aloqasi asoslarini bilish, kamida bir yillik tajriba va kompyuterda ishlash ko‘nikmalari.</p><p>Smenali ish vaqti 19:00 dan 09:00 gacha.</p>']
+}
 const html = (s) =>
   sanitize(String(s || ''), {
     allowedTags: [
@@ -151,6 +160,15 @@ export default defineEventHandler(async (event) => {
     (await read(routes[kind], query, headers)) || store[key + '-' + lang] || store[key + '-ru']
   if (kind.startsWith('banner') && !result) return []
   if (!result) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  if(lang==='uz' && ['job','vacancy'].includes(kind)){
+    const localize=job=>{
+      const role=rolesUz[job.id]
+      const ref=store['job'+job.id+'-uz']
+      if(!role || job.name!==ref?.name)return normalize(job)
+      return normalize({...job,name:role[0],text:job.text && job.text===ref.text ? role[1] : job.text})
+    }
+    return kind==='job'?localize(result):{...result,list:result.list.map(localize)}
+  }
   if (kind === 'story') {
     if (!result.id) throw createError({ statusCode: 404 })
     if (!slugs.has(n) && !result.slug) {
@@ -160,7 +178,9 @@ export default defineEventHandler(async (event) => {
       for (const group of groups)
         for (const item of group?.list || []) slugs.set(item.id, item.slug || 'optikom')
     }
-    return { ...normalize(result), slug: result.slug || slugs.get(n) || 'optikom' }
+    const detail=normalize(result)
+    if(lang==='uz' && archiveUz[n] && !detail.text?.replace(/<[^>]+>|&nbsp;/g,'').trim())detail.text=archiveUz[n]
+    return { ...detail, slug: result.slug || slugs.get(n) || 'optikom' }
   }
   if (kind === 'news' || kind === 'promo')
     for (const item of result?.list || []) slugs.set(item.id, item.slug || 'optikom')

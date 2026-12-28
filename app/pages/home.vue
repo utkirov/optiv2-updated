@@ -8,9 +8,9 @@ const devices=computed(()=>[
 ])
 </script>
 <template>
-  <div class="inside home-wrap">
-    <h1>{{ t('Умный дом', 'Aqlli uy') }}</h1>
-    <section class="home">
+  <div class="inside home-wrap smartliving">
+    <div class="smart-heading"><h1>{{ t('Умный дом', 'Aqlli uy') }}</h1>
+    <p>{{t('Выберите устройство на схеме','Chizmadan qurilmani tanlang')}}</p></div><section class="home">
       <img alt="" class="img-fluid" src="/media/smarthome.webp" />
 
       <button class="first__element" :aria-label="devices[0][0]" :aria-pressed="current===0" @click="current=0">

@@ -5,11 +5,11 @@ if (!data.value?.id) throw createError({ statusCode: 404 })
 useTitle('Вакансия','Vakansiya',data)
 </script>
 <template>
-  <article class="inside home-wrap reading">
+  <article class="inside home-wrap reading role-detail">
     <SiteLink to="/vacancy">← {{ $t('vacancy.title') }}</SiteLink>
-    <h1>{{ data.name }}</h1>
+    <section class="role-head"><h1>{{ data.name }}</h1>
     <a href="#inquiry" class="action">{{ $t('utils.respond') }}</a>
-    <div class="prose" v-html="data.text" />
+    </section><div class="prose" v-html="data.text" />
     <InquiryForm :job="Number(data.id)" />
   </article>
 </template>

@@ -9,6 +9,7 @@ export default defineNuxtConfig({
     '~/assets/polish.css',
     '~/assets/inside.css',
     '~/assets/refine.css',
+    '~/assets/studio.css',
   ],
   runtimeConfig: {
     apiBase: 'https://admin.optikom.uz/api/v1',
