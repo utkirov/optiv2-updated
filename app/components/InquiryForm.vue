@@ -1,9 +1,10 @@
 <script setup>
 const props = defineProps({ job: Number })
 const { t, locale, live } = useSite()
+const service=useRoute().query.service
 const name = ref(''),
   phone = ref(''),
-  message = ref(''),
+  message = ref(!props.job && typeof service==='string' ? service.slice(0,100)+'. ' : ''),
   files = ref([]),
   error = ref(''),
   busy = ref(false),
@@ -60,8 +61,8 @@ async function submit() {
     result.value = response.message || t('Спасибо! Обращение отправлено.', 'Rahmat! Murojaat yuborildi.')
     name.value = phone.value = message.value = ''
     files.value = []
-  } catch {
-    error.value = t('Отправить не удалось. Повторите попытку.', 'Yuborilmadi. Qayta urinib ko‘ring.')
+  } catch (err) {
+    error.value = err.response?.status===422 ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.') : t('Подтверждение не получено. Уточните статус по телефону +998 78 777 00 01 перед повторной отправкой.', 'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.')
   } finally {
     busy.value = false
   }
@@ -83,7 +84,7 @@ async function submit() {
         >{{ t('Телефон', 'Telefon')
         }}<input
           required
-          type="tel"
+          type="tel" autocomplete="tel"
           name="phone"
           placeholder="+998 90 123 45 67"
           :value="phone"

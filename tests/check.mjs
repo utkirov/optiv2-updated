@@ -18,7 +18,7 @@ const stub = createServer(async (req, res) => {
       JSON.stringify({ code: 200, data: { list: [{ name: 'OptiPrime', tariffs: plans }] } }),
     )
   if (req.method === 'POST' && text.includes('simulate-failure'))
-    return res.end(JSON.stringify({code:422,success:false}))
+    return res.end(JSON.stringify({ code: 422, success: false }))
   res.end(JSON.stringify({ code: 200, data: null }))
 })
 stub.listen(0, '127.0.0.1')
@@ -85,21 +85,49 @@ try {
       .flatMap(([, v]) => v.list)
     const paths = [
       ...urls,
-      ...entries.map((i) => '/article/show/' + i.id + '-' + (i.slug || 'optikom')),
+      ...entries.map((i) => '/article/show/' + i.id + '-' + encodeURIComponent(i.slug || 'optikom')),
       ...db['vacancy-' + lang].list.map((j) => '/vacancyDetail/' + j.id),
     ]
     for (const path of paths) {
-      const res = await fetch(base + path, { headers: { cookie: 'optikom-lang=' + lang } })
+      const res = await fetch(base + (lang === 'uz' ? '/uz' : '') + path)
       assert.equal(res.status, 200, path)
       const text = await res.text()
       assert(text.includes('lang="' + lang + '"'), lang + ' ' + path)
-      assert(text.includes('<main>') && text.includes('<footer>'), path)
+      assert(text.includes('<main ') && text.includes('<footer>'), path)
     }
     console.log(lang, paths.length, 'SSR requests passed')
   }
   assert.equal((await fetch(base + '/bad-url')).status, 404)
   assert.equal((await fetch(base + '/ref=mf', { redirect: 'manual' })).status, 302)
   assert.equal((await fetch(base + '/docs/publichnaya-oferta.pdf')).status, 200)
+  const map = await (await fetch(base + '/sitemap.xml')).text()
+  const urlsInMap = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'))
+  assert(urlsInMap.length >= 120)
+  assert.equal(new Set(urlsInMap).size, urlsInMap.length)
+  for (const link of urlsInMap) {
+    const url = new URL(link)
+    const res = await fetch(base + url.pathname + url.search, { redirect: 'manual' })
+    assert.equal(res.status, 200, link)
+    const html = await res.text()
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, link)
+    assert(
+      html.includes('rel="canonical" href="' + link.replaceAll('&', '&amp;') + '"') ||
+        html.includes('rel="canonical" href="' + link + '"'),
+      link,
+    )
+    for (const key of [
+      'name="description"',
+      'application/ld+json',
+      'hreflang="uz-UZ"',
+      'hreflang="ru-UZ"',
+      'property="og:image"',
+    ])
+      assert(html.includes(key), link + key)
+  }
+  const wrong = await fetch(base + '/article/show/51-example', { redirect: 'manual' })
+  assert.equal(wrong.status, 301)
+  assert.equal(wrong.headers.get('location'), '/article/show/51-tapo')
+  console.log('Sitemap and SEO verified', urlsInMap.length)
   b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
   const issues = []
   for (const width of [390, 1440]) {
@@ -136,30 +164,35 @@ try {
     await p.waitForSelector('.ad h2')
     await click('.deck .dot')
     await click('.quiz .btn')
-    for(let i=0;i<3;i++) await click('dialog .option')
+    for (let i = 0; i < 3; i++) await click('dialog .option')
     await click('dialog .step .btn')
     await click('.faq summary')
-    assert.equal(await p.locator('.faq details[open]').count(),1)
+    assert.equal(await p.locator('.faq details[open]').count(), 1)
     await click('.help .btn')
     await personal('dialog')
-    await fill('dialog textarea','simulate-failure')
+    await fill('dialog textarea', 'simulate-failure')
     await click('dialog form .btn')
     await p.waitForSelector('dialog [role=alert]')
-    assert.equal(await p.locator('dialog textarea').inputValue(),'simulate-failure')
-    await fill('dialog textarea','Help')
+    assert.equal(await p.locator('dialog textarea').inputValue(), 'simulate-failure')
+    await fill('dialog textarea', 'Help')
     await click('dialog form .btn')
     await p.waitForSelector('dialog [role=status]')
-    assert.equal(JSON.parse(posts.at(-1).text).message,'Help')
+    assert.equal(JSON.parse(posts.at(-1).text).message, 'Help')
     await p.keyboard.press('Escape')
     await click('.districts button')
-    await p.locator('dialog select').last().selectOption({index:1})
-    await fill('.fields input','1')
+    await p.locator('dialog select').last().selectOption({ index: 1 })
+    await fill('.fields input', '1')
     await p.locator('.fields input').last().fill('23')
     await personal('dialog')
     await click('dialog form .btn')
     await p.waitForSelector('dialog [role=status]')
-    assert.equal(JSON.parse(posts.at(-1).text).flat,'23')
+    assert.equal(JSON.parse(posts.at(-1).text).flat, '23')
     await p.keyboard.press('Escape')
+    await p.locator('.duration-picker button').last().click()
+    await click('.districts button')
+    await p.keyboard.press('Escape')
+    await p.waitForTimeout(170)
+    assert.equal(await p.locator('.duration-picker button').last().getAttribute('aria-pressed'), 'true')
     await click('.theme')
     await click('.lang')
     await p.waitForFunction(() => document.documentElement.lang === 'uz')
@@ -167,9 +200,12 @@ try {
     await p.waitForFunction(
       () => document.documentElement.lang === 'uz' && document.documentElement.dataset.theme === 'dark',
     )
+    await p.waitForSelector('.duration-picker button:last-child[aria-pressed="true"]:enabled')
     await click('.lang')
     await p.waitForFunction(() => document.documentElement.lang === 'ru')
+    await p.waitForSelector('.duration-picker button:last-child[aria-pressed="true"]:enabled')
     await p.locator('.choices button').last().click()
+    assert.equal(await p.locator('.choices button').last().getAttribute('aria-pressed'),'true')
     await click('.order .btn')
     await p.locator('.periods button').last().click()
     await personal('dialog')
@@ -178,13 +214,13 @@ try {
     assert.equal(JSON.parse(posts.at(-1).text).period, 12)
     assert.equal(JSON.parse(posts.at(-1).text).tariff_name, 'OptiPrime 5')
     await go('/coverage')
-    await p.locator('.address-picker select').nth(1).selectOption({index:1})
+    await p.locator('.address-picker select').first().selectOption({ index: 1 })
     const street = p.locator('.address-picker select').last()
-    await street.selectOption({index:1})
+    await street.selectOption({ index: 1 })
     const chosen = await street.inputValue()
     assert(chosen)
-    assert.equal(await p.locator('dialog select').last().inputValue(),chosen)
-    assert.equal(await p.locator('.fields input').last().getAttribute('required'),'')
+    assert.equal(await p.locator('dialog select').last().inputValue(), chosen)
+    assert.equal(await p.locator('.fields input').last().getAttribute('required'), '')
     await p.locator('.fields input').last().fill('23')
     await fill('.fields input', '1')
     await personal('dialog')
@@ -206,32 +242,37 @@ try {
     ])
     await click('.inquiry button')
     await p.waitForSelector('.inquiry [role=status]')
-    assert(posts.at(-1).text.includes('test.pdf') && posts.at(-1).text.includes('name="files"') && posts.at(-1).text.includes('name="file"'))
-    for(const url of ['/internet','/corporate']) {
+    assert(posts.at(-1).text.includes('name="vacancy_id"'))
+    assert(
+      posts.at(-1).text.includes('test.pdf') &&
+        posts.at(-1).text.includes('name="files"') &&
+        posts.at(-1).text.includes('name="file"'),
+    )
+    for (const url of ['/internet', '/corporate']) {
       await go(url)
       await personal('.inquiry')
       await fill('.inquiry textarea', 'Support')
       await click('.inquiry button')
       await p.waitForSelector('.inquiry [role=status]')
-      assert.equal(JSON.parse(posts.at(-1).text).message,'Support')
+      assert.equal(JSON.parse(posts.at(-1).text).message, 'Support')
       await click('.inquiry [role=status] button')
-      assert.equal(await p.locator('.inquiry input[type=tel]').inputValue(),'')
+      assert.equal(await p.locator('.inquiry input[type=tel]').inputValue(), '')
     }
     await go('/internet')
     await p.locator('.choices button').nth(1).click()
     await p.locator('.duration-picker button').nth(2).click()
     await click('.order .btn')
-    assert.equal(await p.locator('dialog .periods button').nth(2).getAttribute('aria-pressed'),'true')
+    assert.equal(await p.locator('dialog .periods button').nth(2).getAttribute('aria-pressed'), 'true')
     await personal('dialog')
     await click('dialog form .btn')
     await p.waitForSelector('dialog [role=status]')
-    const quote=JSON.parse(posts.at(-1).text)
-    assert.equal(quote.period,6)
-    assert.equal(quote.price,157250)
-    assert.equal(quote.daytime_speed,'200 / 100')
+    const quote = JSON.parse(posts.at(-1).text)
+    assert.equal(quote.period, 6)
+    assert.equal(quote.price, 157250)
+    assert.equal(quote.daytime_speed, '200 / 100')
     await go('/tv')
-    assert.equal(await p.locator('.channels a').first().getAttribute('href'),'https://optimedia.uz/')
-    if(width===390) await click('.burger')
+    assert.equal(await p.locator('.channels a').first().getAttribute('href'), 'https://optimedia.uz/')
+    if (width === 390) await click('.burger')
     await click('.resources button')
     await p.waitForURL('**/optiman')
     await go('/tv')
@@ -243,7 +284,7 @@ try {
       )
     }
     await go('/article')
-    await p.locator('.switch button').last().click()
+    await p.locator('.switch a').last().click()
     await p.waitForSelector('.inside>.action')
     for (let i = 0; i < 5; i++) {
       await click('.inside>.action')

@@ -3,18 +3,18 @@ export function useSite() {
   const uz = computed(() => +(locale.value === 'uz'))
   const t = (ru, other) => (uz.value ? other : ru)
   const live = String(useRuntimeConfig().public.submitForms) === 'true'
-  return { locale, uz, t, translate, setLocale, live }
-}
-export function useTitle(ru, uz) {
-  const { t } = useSite()
-  useSeoMeta({
-    title: () => t(ru, uz) + ' · Optikom',
-    description: () =>
-      t(
-        ru + ' — интернет и телевидение Optikom в Узбекистане.',
-        uz + ' — O‘zbekistonda Optikom internet va televideniyesi.',
-      ),
-  })
+  function localPath(path) {
+    if (
+      !path ||
+      !path.startsWith('/') ||
+      path.startsWith('//') ||
+      !uz.value ||
+      /^\/uz(?:\/|$)/.test(path)
+    )
+      return path
+    return path === '/' ? '/uz' : '/uz' + path
+  }
+  return { locale, uz, t, translate, setLocale, live, localPath }
 }
 export function useCatalog(kind) {
   const { locale } = useI18n()
@@ -48,22 +48,25 @@ export function useCatalog(kind) {
 }
 export function useAccess() {
   const url = useRuntimeConfig().public.checkUrl
+  const { localPath } = useSite()
+  const failed = useState('networkFailure', () => false)
   const busy = ref(false)
   const access = async (cabinet = false, film) => {
     if (busy.value) return
     busy.value = true
+    failed.value = false
     let granted = false
     try {
       const response = await $fetch(url, { timeout: 4500, retry: 0 })
       granted = response?.data?.optiMan === true
     } catch {
-      granted = false
+      failed.value = true
     } finally {
       busy.value = false
     }
-    if (!granted) return navigateTo(cabinet ? '/optimanCabinet' : '/optiman')
+    if (!granted) return navigateTo(localPath(cabinet ? '/optimanCabinet' : '/optiman'))
     const video = /^https:\/\/optimedia\.uz\//.test(film?.url) ? film.url : 'https://optimedia.uz/'
     return navigateTo(cabinet ? 'https://cabinet.optikom.uz/' : video, { external: true })
   }
-  return { access, busy }
+  return { access, busy, failed }
 }

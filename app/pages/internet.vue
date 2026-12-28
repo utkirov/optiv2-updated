@@ -1,6 +1,6 @@
 <script setup>
 const { t } = useSite()
-useTitle('Домашний интернет', 'Uy interneti')
+useTitle('Домашний интернет в Ташкенте — тарифы и цены', 'Toshkentda uy interneti — tariflar va narxlar')
 const { data } = await useCatalog('home')
 </script>
 <template>

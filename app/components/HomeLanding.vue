@@ -17,6 +17,7 @@
     </p>
     <section v-if="!coverageOnly" class="plans wrap" id="plans">
       <h2>{{ t('Выберите скорость', 'Tezlikni tanlang') }}</h2>
+      <div v-if="p" class="quick-price">{{money(monthPrice)}} {{unit}} · {{speed(p)}} {{mb}}</div>
       <p v-if="loading">{{ t('Загрузка тарифов…', 'Tariflar yuklanmoqda…') }}</p>
       <button v-else-if="!plans.length" class="link" @click="loadPlans">
         {{ t('Тарифы недоступны. Повторить', 'Tariflar mavjud emas. Qayta urinish') }}</button><template
@@ -56,7 +57,7 @@
               v-for="(item, i) in plans"
               :key="i"
               :aria-pressed="String(i === sel)"
-              @click="choose(i)"
+              :disabled="!interactive" @click="choose(i)"
               @keydown.left.prevent="arrow(i, -1)"
               @keydown.right.prevent="arrow(i, 1)"
               :style="{ '--y': arc(i).y + '%' }"
@@ -66,8 +67,9 @@
             </button>
           </div>
         </div>
-        <div class="duration-picker" role="group" :aria-label="t('Период оплаты','To‘lov muddati')">
-          <button type="button" v-for="(n,i) in [1,3,6,12]" :key="n" :aria-pressed="period===i" @click="period=i">
+        <div v-if="!p.fulltime" class="quote-line" aria-live="polite"><span>{{p.fulltime ? (speed(p)+' '+mb) : p.night_speed+' '+mb+' · '+p.nighttime+' / '+p.daytime_speed+' '+mb+' · '+p.daytime}}</span></div>
+        <div class="duration-picker"  role="group" :aria-label="t('Период оплаты','To‘lov muddati')">
+          <button type="button" v-for="(n,i) in [1,3,6,12]" :key="n" :disabled="!interactive" :aria-pressed="period===i" @click="period=i">
             {{ n }} {{ t('мес.', 'oy') }} <small v-if="i">−{{ [0,5,15,30][i] }}%</small>
           </button>
         </div>
@@ -149,8 +151,9 @@
                 >{{ money(monthPrice) }}</span
               >
               <small>{{ unit }}</small>
+              <small class="upfront" v-if="period">{{ t('За весь срок','Jami') }} · {{ money(total) }} {{t('сум','so‘m')}}</small>
             </div>
-            <button class="btn" @click="open('plan')">
+            <button class="btn" :disabled="!interactive" @click="open('plan')">
               {{ t('Подключить', 'Ulanish') }}
               <svg
                 aria-hidden="true"
@@ -323,11 +326,9 @@
           </button>
         </article>
         <article class="panel geo rise" id="coverage" :class="{ 'coverage-only': coverageOnly }">
-          <h2>{{ t('Зона покрытия', 'Qamrov hududi') }}</h2>
+          <component :is="coverageOnly?'h1':'h2'">{{ t('Зона покрытия', 'Qamrov hududi') }}</component>
           <div v-if="coverageOnly" class="address-picker">
-            <label>{{ t('Город', 'Shahar') }}
-              <select><option>{{ t('Ташкент', 'Toshkent') }}</option></select>
-            </label>
+            <p class="place-note">{{t('Ташкент · Оператор проверит возможность подключения и свяжется с вами.','Toshkent · Operator ulanish imkoniyatini tekshiradi va siz bilan bog‘lanadi.')}}</p>
             <label>{{ t('Район', 'Tuman') }}
               <select v-model="district" @change="loadStreets">
                 <option disabled value="">{{ t('Выберите район','Tumanni tanlang') }}</option>
@@ -342,7 +343,9 @@
             </label>
           </div>
           <p v-else>{{ t('Ташкент · Выберите район на схеме', 'Toshkent · Sxemada tumanni tanlang') }}</p>
-          <button v-if="districtError" class="link" @click="loadDistricts">
+          <p v-if="coverageOnly && loadingStreets" role="status">{{ t('Загружаем улицы…','Ko‘chalar yuklanmoqda…') }}</p>
+          <a v-if="coverageOnly" class="address-help" href="tel:+998787770001">{{t('Нет улицы в списке? Позвоните','Ko‘changiz yo‘qmi? Qo‘ng‘iroq qiling')}} +998 78 777 00 01</a>
+          <button v-if="districtError"  class="link" @click="loadDistricts">
             {{ t('Повторить загрузку районов', 'Tumanlarni qayta yuklash') }}
           </button>
           <div v-if="!coverageOnly" class="districts">
@@ -355,7 +358,7 @@
               {{ t(d.name, d.uz) }}
             </button>
           </div>
-          <button class="link" @click="openAddress(coverageOnly ? district : '')">
+          <button class="link" @click="coverageOnly && street ? open('address') : openAddress(coverageOnly ? district : '')">
             {{ t('Проверить адрес', 'Manzilni tekshirish') }}
             <svg
               aria-hidden="true"
@@ -414,7 +417,7 @@
                     d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
                   />
                 </svg></button
-              ><a class="link" href="/tv"
+              ><a class="link" :href="localPath('/tv')"
                 >{{ t('Список каналов', 'Kanallar ro‘yxati') }}
                 <svg
                   aria-hidden="true"
@@ -469,7 +472,7 @@
               v-for="(s, i) in services"
               :key="i"
               class="glass rise"
-              :href="serviceLinks[i]"
+              :href="localPath(serviceLinks[i])"
               @click.prevent="
                 service = i;
                 open('service')
@@ -640,7 +643,7 @@
         <div v-if="modal === 'service'" class="serviceInfo">
           <img :src="services[service]" alt="" />
           <p>{{ serviceText }}</p>
-          <a class="btn" :href="serviceLinks[service]" @click="$refs.dialog.close()"
+          <a class="btn" :href="localPath(serviceLinks[service])" @click="$refs.dialog.close()"
             >{{
               service === 0
                 ? t('Выбрать тариф', 'Tarif tanlash')
@@ -766,7 +769,7 @@
         >
         <template v-else-if="modal === 'terms'"
           ><p>{{ termsText }}</p>
-          <a class="link" href="/documents"
+          <a class="link" :href="localPath('/documents')"
             >{{ t('Публичная оферта', 'Ommaviy oferta') }}
             <svg
               aria-hidden="true"
@@ -818,7 +821,7 @@
             class="link"
             >{{ t('Заявка на сайте Optikom', 'Optikom saytida ariza') }} ↗</a
           >
-          <a href="/contact" target="_blank" rel="noopener" class="link"
+          <a :href="localPath('/contact')" target="_blank" rel="noopener" class="link"
             >{{ t('Контакты Optikom', 'Optikom kontaktlari') }} ↗</a
           >
           <a href="tel:+998787770001" class="link">+998 78 777 00 01</a>
@@ -898,10 +901,11 @@
                 <option v-for="s in streets" :key="s" :value="s">{{ s }}</option>
               </select></label>
             <button v-if="district && !loadingStreets && !streets.length" type="button" class="link" @click="loadStreets">{{t('Повторить загрузку улиц','Ko‘chalarni qayta yuklash')}}</button>
+            <small role="status" v-if="loadingStreets">{{t('Загружаем улицы…','Ko‘chalar yuklanmoqda…')}}</small>
             <div class="fields">
               <label>{{ t('Дом', 'Uy') }}<input v-model="house" required maxlength="15" /></label
               ><label>{{ t('Квартира', 'Xonadon') }}<input v-model="flat" required maxlength="15" /></label></div
-          ></template>
+          ><a class="address-help" href="tel:+998787770001">{{t('Частный дом или нет улицы в списке? Позвоните','Xususiy uy yoki ko‘cha ro‘yxatda yo‘qmi?')}} +998 78 777 00 01</a></template>
           <label
             >{{ t('Имя', 'Ism')
             }}<input
@@ -910,19 +914,18 @@
               required
               minlength="2"
               pattern=".*\S.*\S.*"
-              autocomplete="off"
+              autocomplete="name"
               maxlength="60"
           /></label>
           <label
             >{{ t('Телефон', 'Telefon')
             }}<input
               required
-              type="tel"
+              type="tel" autocomplete="tel"
               inputmode="tel"
               placeholder="+998 90 123 45 67"
               :value="phone"
               @input="mask"
-              autocomplete="off"
               pattern="[+]998 [0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}"
           /></label>
           <label v-if="modal === 'help'"
@@ -986,7 +989,7 @@ export default defineComponent({
   setup() {
     const { locale, live } = useSite()
     const { access: checkAccess } = useAccess()
-    return { locale, live, checkAccess }
+    return { locale, live, checkAccess, localPath:useSite().localPath }
   },
   props: { catalog: { type: Object, required: true }, plansOnly: Boolean, coverageOnly: Boolean },
   data() {
@@ -997,6 +1000,8 @@ export default defineComponent({
       streets: [],
       loadingStreets: false,
       confirmation: '',
+      interactive:false,
+      planChosen:false,
       sel: 0,
       period: 0,
       loading: false,
@@ -1242,7 +1247,8 @@ export default defineComponent({
     },
   },
   watch: {
-    period() { this.$nextTick(() => this.updateAmount(true)) },
+    sel() { this.saveChoice() },
+    period() { this.planChosen=true; this.saveChoice(); this.$nextTick(() => this.updateAmount(true)) },
     catalog(next) {
       this.films = next.films
       if (this.modal !== 'address') this.districts = next.districts
@@ -1253,6 +1259,18 @@ export default defineComponent({
     },
   },
   mounted() {
+    try{
+      const choice=JSON.parse(sessionStorage.getItem('opti-choice'))
+      if(choice){
+        const selected=this.plans.findIndex(p=>p.fullName===choice.name)
+        if(selected>=0 && [0,1,2,3].includes(choice.period)){
+          this.sel=selected
+          this.period=choice.period
+          this.planChosen=true
+        }
+      }
+    }catch{}
+    this.interactive=true
     this.updateAmount(true)
     this.observer = new IntersectionObserver(
       (entries) =>
@@ -1331,6 +1349,10 @@ export default defineComponent({
       if (!this.observer) return
       this.$el.querySelectorAll('.rise:not(.in), .offer').forEach((node) => this.observer.observe(node))
     },
+    saveChoice(){
+      if(!this.planChosen||!this.p)return
+      try{sessionStorage.setItem('opti-choice',JSON.stringify({name:this.p.fullName,period:this.period}))}catch{}
+    },
     syncPlans() {
       const selected = this.p?.fullName
       this.loadPlans()
@@ -1349,9 +1371,10 @@ export default defineComponent({
       return { x: 24 + 272 * a, y: 74 - 228 * a * (1 - a) }
     },
     choose(i) {
+      this.planChosen = true
+      if(i===this.sel)this.saveChoice()
       if (i === this.sel || !this.plans[i]) return
       this.sel = i
-      this.period = 0
       this.$nextTick(() => this.updateAmount())
     },
     arrow(i, d) {
@@ -1395,11 +1418,12 @@ export default defineComponent({
       this.dragStart = null
     },
     open(kind) {
+      if(kind==='plan'){ this.planChosen=true;this.saveChoice() }
       if ((kind === 'plan' || kind === 'quiz') && !this.p) return
       this.copied = false
       this.draft = ''
       this.modal = kind
-      if (kind !== 'plan') this.period = 0
+
       this.answers = []
       this.done = false
       this.error = ''
@@ -1419,7 +1443,7 @@ export default defineComponent({
       this.syncPlans()
       this.districts = this.catalog.districts
       this.modal = ''
-      this.draft = this.message = this.person = this.phone = this.street = this.house = this.flat = ''
+      this.draft = this.message = this.person = this.phone = this.house = this.flat = ''
       this.done = false
     },
     pick() {
@@ -1438,6 +1462,7 @@ export default defineComponent({
       this.districts = this.catalog.districts
     },
     openAddress(id) {
+      if(this.district===id && this.street && this.streets.includes(this.street)) return this.open('address')
       this.district = id
       this.open('address')
       this.loadStreets()
@@ -1537,6 +1562,7 @@ export default defineComponent({
             street: this.street,
             house: this.house,
             flat: this.flat,
+            ...(this.planChosen && this.p ? {tariff_name:this.p.fullName, period:months[this.period]} : {}),
           })
         else input.message = this.message.trim()
         this.sending = true
@@ -1556,7 +1582,7 @@ export default defineComponent({
             )
             return
           }
-          this.error = t('Ошибка отправки. Повторите попытку.', 'Yuborilmadi. Qayta urinib ko‘ring.')
+          this.error = err.response?.status===422 ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.') : t('Подтверждение не получено. Перед повторной отправкой уточните статус по телефону +998 78 777 00 01.', 'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.')
         } finally {
           this.sending = false
         }

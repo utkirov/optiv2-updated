@@ -32,7 +32,7 @@ const html = (s) =>
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   })
 const secure = (s) =>
-  String(s || '').replace(/^http:\/\/admin\.optikom\.uz\/+/, 'https://admin.optikom.uz/')
+  String(s || '').replace(/^media\//,'/media/').replace(/^http:\/\/admin\.optikom\.uz\/+/, 'https://admin.optikom.uz/')
 function normalize(row) {
   if (!row) return row
   const result = { ...row }
@@ -43,6 +43,10 @@ function normalize(row) {
   return result
 }
 // Only public GET responses are shared, never forms or network access checks.
+const slugs = new Map()
+for (const [key, group] of Object.entries(store))
+  if (/^(promo|news)\d*-ru$/.test(key))
+    for (const item of group.list) slugs.set(item.id, item.slug || 'optikom')
 const cache = new Map()
 const pending = new Map()
 async function readPublic(base, path, query, headers) {
@@ -147,6 +151,19 @@ export default defineEventHandler(async (event) => {
     (await read(routes[kind], query, headers)) || store[key + '-' + lang] || store[key + '-ru']
   if (kind.startsWith('banner') && !result) return []
   if (!result) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  if (kind === 'story') {
+    if (!result.id) throw createError({ statusCode: 404 })
+    if (!slugs.has(n) && !result.slug) {
+      const groups = await Promise.all(
+        ['promo', 'news'].map((type) => read(routes[type], { lang: 'ru', page: 1 }, { type })),
+      )
+      for (const group of groups)
+        for (const item of group?.list || []) slugs.set(item.id, item.slug || 'optikom')
+    }
+    return { ...normalize(result), slug: result.slug || slugs.get(n) || 'optikom' }
+  }
+  if (kind === 'news' || kind === 'promo')
+    for (const item of result?.list || []) slugs.set(item.id, item.slug || 'optikom')
   if (Array.isArray(result)) return result.map(normalize)
   if (result.list) return { ...result, list: result.list.map(normalize) }
   return normalize(result)

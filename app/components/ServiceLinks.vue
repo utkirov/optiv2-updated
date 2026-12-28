@@ -16,16 +16,16 @@ const items = computed(() => [
   <section>
     <h2>{{ t('Услуги Optikom', 'Optikom xizmatlari') }}</h2>
     <div class="tiles">
-      <NuxtLink
+      <SiteLink
         v-for="i in brief ? [4, 6, 2, 8] : [1, 2, 3, 4, 5, 6, 7, 8]"
         :key="i"
         class="surface tile"
         :to="items[i - 1][1]"
         ><img :src="'/media/service-' + i + (i === 7 ? '.png' : '.webp')" width="64" alt="" /><b>{{
           items[i - 1][0]
-        }}</b></NuxtLink
+        }}</b></SiteLink
       >
     </div>
-    <div v-if="brief" class="switch"><NuxtLink to="/services">{{t('Больше сервисов','Boshqa xizmatlar')}} →</NuxtLink></div>
+    <div v-if="brief" class="switch"><SiteLink to="/services">{{t('Больше сервисов','Boshqa xizmatlar')}} →</SiteLink></div>
   </section>
 </template>

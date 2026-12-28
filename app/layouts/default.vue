@@ -1,14 +1,20 @@
 <script setup>
-const { locale, uz, t, setLocale } = useSite()
+const { locale, uz, t } = useSite()
 const { access } = useAccess()
 const menu = ref(false)
+const burger=ref(null)
+function closeMenu(){
+  if(menu.value){dismiss();burger.value?.focus()}
+}
 const color = useColorMode()
 const dark = computed(() => color.preference === 'dark')
 function changeTheme() {
   color.preference = dark.value ? 'light' : 'dark'
 }
 function changeLang() {
-  setLocale(uz.value ? 'ru' : 'uz')
+  const target=location.pathname.replace(/^\/uz(?=\/|$)/,'')||'/'
+  const path=uz.value?target:target==='/'?'/uz':'/uz'+target
+  location.assign(location.origin+path+location.search+location.hash)
 }
 function dismiss() {
   menu.value = false
@@ -16,7 +22,7 @@ function dismiss() {
 const O = '/',
   B = '/corporate'
 const top = [
-  ['Для дома', 'Uy uchun', '/home'],
+  ['Для дома', 'Uy uchun', '/'],
   ['Для офиса', 'Ofis uchun', 'https://business.optikom.uz/'],
   ['Зона покрытия', 'Qamrov hududi', '/coverage'],
   ['О нас', 'Biz haqimizda', O + 'about'],
@@ -51,29 +57,30 @@ const cols = [
 ]
 </script>
 <template>
-  <div id="app" @click="dismiss" @keydown.esc="dismiss">
+  <div id="app" @click="dismiss" @keydown.esc="closeMenu">
+    <a class="skip-link" href="#content">{{t("К содержимому","Mazmunga o‘tish")}}</a>
     <div class="strip">
       <div class="home-wrap line">
-        <NuxtLink v-for="item in top" :key="item[0]" :to="item[2]">{{ item[uz] }}</NuxtLink>
-        <NuxtLink class="hot" to="tel:+998787770001">+998 78 777 00 01</NuxtLink
+        <SiteLink v-for="item in top" :key="item[0]" :to="item[2]">{{ item[uz] }}</SiteLink>
+        <SiteLink class="hot" to="tel:+998787770001">+998 78 777 00 01</SiteLink
         ><span>{{ t('Поддержка', 'Yordam') }} 24/7</span>
       </div>
     </div>
     <header>
       <div class="home-wrap line">
-        <NuxtLink class="brand" to="/"><img src="/media/optikom.svg" alt="Optikom" /></NuxtLink>
+        <SiteLink class="brand" to="/"><img src="/media/optikom.svg" alt="Optikom" /></SiteLink>
         <nav :class="{ shown: menu }" id="menu">
-          <NuxtLink to="/internet">{{ t('Интернет', 'Internet') }}</NuxtLink>
-          <NuxtLink to="/tv">{{ t('Телевидение', 'Televideniye') }}</NuxtLink>
+          <SiteLink to="/internet">{{ t('Интернет', 'Internet') }}</SiteLink>
+          <SiteLink to="/tv">{{ t('Телевидение', 'Televideniye') }}</SiteLink>
           <div class="resources">
             <button @click="access(false)">{{ t('Ресурсы', 'Ichki resurslar') }}</button>
           </div>
-          <NuxtLink to="/article">{{ t('Акции и новости', 'Aksiyalar va yangiliklar') }}</NuxtLink>
-          <NuxtLink to="/services">{{ t('Услуги', 'Xizmatlar') }}</NuxtLink>
-          <NuxtLink class="smallNav" v-for="item in top" :key="item[0]" :to="item[2]">{{
+          <SiteLink to="/article">{{ t('Акции и новости', 'Aksiyalar va yangiliklar') }}</SiteLink>
+          <SiteLink to="/services">{{ t('Услуги', 'Xizmatlar') }}</SiteLink>
+          <SiteLink class="smallNav" v-for="item in top" :key="item[0]" :to="item[2]">{{
             item[uz]
-          }}</NuxtLink>
-          <NuxtLink class="smallNav" to="tel:+998787770001">+998 78 777 00 01</NuxtLink>
+          }}</SiteLink>
+          <SiteLink class="smallNav" to="tel:+998787770001">+998 78 777 00 01</SiteLink>
         </nav>
         <div class="tools">
           <button
@@ -89,14 +96,14 @@ const cols = [
               </g>
             </svg>
           </button>
-          <button @click="changeLang" class="lang" :aria-label="t('O‘zbekcha', 'Русский')">
+          <button @click="changeLang" class="lang" :aria-label="t('RU — переключить на узбекский', 'UZ — rus tiliga o‘tish')">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
               <ellipse cx="12" cy="12" rx="4.6" ry="10" />
               <path d="M2 12h20" /></svg
             >{{ locale.toUpperCase() }}
           </button>
-          <NuxtLink
+          <SiteLink
             class="cab"
             external
             to="/optimanCabinet"
@@ -105,10 +112,10 @@ const cols = [
             ><svg viewBox="0 0 24 24">
               <circle cx="12" cy="7" r="5" />
               <path d="M4 21a8 8 0 0 1 16 0" /></svg
-            ><span>{{ t('Личный кабинет', 'Shaxsiy kabinet') }}</span></NuxtLink
+            ><span>{{ t('Личный кабинет', 'Shaxsiy kabinet') }}</span></SiteLink
           >
           <button
-            class="burger"
+            class="burger" ref="burger"
             @click.stop="menu = !menu"
             aria-controls="menu"
             :aria-expanded="String(menu)"
@@ -121,20 +128,20 @@ const cols = [
         </div>
       </div>
     </header>
-    <main><slot /></main>
+    <main id="content" tabindex="-1"><slot /></main>
     <footer>
       <div class="home-wrap">
         <div class="columns">
           <div>
-            <NuxtLink to="/" class="brand"><img src="/media/optikom.svg" alt="Optikom" /></NuxtLink>
-            <NuxtLink to="tel:+998787770001">+998 78 777 00 01</NuxtLink
-            ><NuxtLink to="https://t.me/optikomuz">Telegram</NuxtLink
-            ><NuxtLink to="https://www.instagram.com/optikom.uz/">Instagram</NuxtLink
-            ><NuxtLink to="https://www.facebook.com/optikom.uz">Facebook</NuxtLink>
+            <SiteLink to="/" class="brand"><img src="/media/optikom.svg" alt="Optikom" /></SiteLink>
+            <SiteLink to="tel:+998787770001">+998 78 777 00 01</SiteLink
+            ><SiteLink to="https://t.me/optikomuz">Telegram</SiteLink
+            ><SiteLink to="https://www.instagram.com/optikom.uz/">Instagram</SiteLink
+            ><SiteLink to="https://www.facebook.com/optikom.uz">Facebook</SiteLink>
           </div>
           <div v-for="col in cols">
             <b>{{ col[0][uz] }}</b
-            ><NuxtLink v-for="item in col.slice(1)" :to="item[2]">{{ item[uz] }}</NuxtLink>
+            ><SiteLink v-for="item in col.slice(1)" :to="item[2]">{{ item[uz] }}</SiteLink>
           </div>
           <div>
             <b>{{ t('Мы принимаем', 'To‘lov usullari') }}</b>
@@ -144,12 +151,12 @@ const cols = [
                 alt="Paynet"
               /><img src="/media/kapitalbank.png" alt="Kapitalbank" />
             </div>
-            <NuxtLink to="https://gis.uz/">Узкомназорат</NuxtLink
-            ><NuxtLink to="https://optikom.speedtestcustom.com/">Speedtest</NuxtLink>
+            <SiteLink to="https://gis.uz/">Узкомназорат</SiteLink
+            ><SiteLink to="https://optikom.speedtestcustom.com/">Speedtest</SiteLink>
           </div>
         </div>
         <div class="copyright">
-          © 2021 – 2026 Optikom <NuxtLink to="#app">{{ t('Наверх', 'Yuqoriga') }} ↑</NuxtLink>
+          © 2021 – 2026 Optikom <SiteLink to="#app">{{ t('Наверх', 'Yuqoriga') }} ↑</SiteLink>
         </div>
       </div>
     </footer>

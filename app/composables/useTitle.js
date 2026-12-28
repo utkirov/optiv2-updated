@@ -1,0 +1,173 @@
+const summaries = {
+  '/': [
+    'Тарифы OptiPrime, подбор скорости и проверка адреса подключения в Ташкенте. Телевидение, видеоклуб и поддержка абонентов.',
+    'Toshkentda OptiPrime tariflari, tezlik tanlash, ulanish manzilini tekshirish, televideniye va yordam.',
+  ],
+  '/internet': [
+    'Сравните скорость интернета, стоимость и сроки оплаты OptiPrime в Ташкенте. Узнайте условия подключения и оставьте заявку.',
+    'Toshkentdagi OptiPrime tezliklari, narxlari va to‘lov muddatlarini solishtiring. Ulanish shartlari va ariza.',
+  ],
+  '/coverage': [
+    'Проверка подключения Optikom в Ташкенте по району и улице. Возможность подключения дома уточнит оператор.',
+    'Toshkentda tuman va ko‘cha bo‘yicha Optikom qamrovini tekshiring. Operator uyingizga ulanish imkonini aniqlaydi.',
+  ],
+  '/tv': [
+    'Каталог телеканалов Optikom и переход к просмотру на портале Optimedia.',
+    'Optikom telekanallari ro‘yxati va Optimedia portalida tomosha qilish.',
+  ],
+  '/services': [
+    'Цены и условия установки IPTV, прокладки кабеля, переноса оборудования и других услуг Optikom.',
+    'IPTV o‘rnatish, kabel tortish, uskunani ko‘chirish va boshqa xizmatlar narxlari.',
+  ],
+  '/home': [
+    'Устройства умного дома и доступные домашние сервисы Optikom.',
+    'Aqlli uy qurilmalari va Optikom uy xizmatlari.',
+  ],
+  '/about': [
+    'Компания Optikom, технологии оптической сети и команда провайдера.',
+    'Optikom kompaniyasi, optik tarmoq texnologiyalari va jamoa.',
+  ],
+  '/contact': [
+    'Адрес офиса Optikom в Ташкенте, телефон поддержки, электронная почта, форма обращения и карта.',
+    'Optikom Toshkent ofisining manzili, telefon, elektron pochta, murojaat shakli va xarita.',
+  ],
+  '/corporate': [
+    'Интернет, IP-телефония и видеонаблюдение для компаний. Переход к тарифам для офиса.',
+    'Tashkilotlar uchun internet, IP telefoniya, videokuzatuv va ofis tariflari.',
+  ],
+  '/article': [
+    'Условия действующих предложений, публикации и уведомления провайдера Optikom.',
+    'Optikom takliflari shartlari, yangiliklar va abonentlar uchun e’lonlar.',
+  ],
+  '/vacancy': [
+    'Открытые вакансии Optikom, обязанности, требования и отправка резюме.',
+    'Optikom bo‘sh ish o‘rinlari, vazifalar, talablar va rezyume yuborish.',
+  ],
+  '/documents': [
+    'Просмотр и скачивание публичной оферты Optikom в формате PDF.',
+    'Optikom ommaviy ofertasini PDF formatida ko‘rish va yuklab olish.',
+  ],
+  '/optiman': [
+    'Проверка доступа к Optimedia из сети Optikom.',
+    'Optikom tarmog‘idan Optimedia xizmatiga kirishni tekshirish.',
+  ],
+  '/optimanCabinet': [
+    'Проверка доступа в личный кабинет и ссылки на приложение My Optikom.',
+    'Shaxsiy kabinetga kirishni tekshirish va My Optikom ilovasini yuklash.',
+  ],
+}
+export function useTitle(ru, uz, detail = null) {
+  const route = useRoute(),
+    { t, locale } = useSite()
+  const root = useRuntimeConfig().public.siteUrl.replace(/\/$/, '')
+  useHead(() => {
+    const row = detail?.value
+    const path = row?.slug
+      ? '/article/show/' + row.id + '-' + encodeURIComponent(row.slug)
+      : route.path.replace(/^\/uz(?=\/|$)/, '').replace(/\/$/, '') || '/'
+    const isStory = path.startsWith('/article/show/')
+    const isJob = path.startsWith('/vacancyDetail/')
+    const news = path === '/article' && route.query.type === 'news'
+    const query = new URLSearchParams()
+    if (news) query.set('type', 'news')
+    const page = ['/article', '/tv'].includes(path) ? Number(route.query.page || 1) : 1
+    if (page > 1) query.set('page', String(page))
+    const suffix = query.size ? '?' + query : ''
+    const url = (lang) =>
+      root + (lang === 'uz' ? '/uz' : '') + (lang === 'uz' && path === '/' ? '' : path) + suffix
+    const canonical = url(locale.value)
+    const label = row?.name || (news ? t('Новости', 'Yangiliklar') : t(ru, uz))
+    const title = label + (page > 1 ? t(' · Страница ', ' · Sahifa ') + page : '') + ' · Optikom'
+    const plain = String(row?.text || '')
+      .replace(/<[^>]*>|&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    const description = plain.slice(0, 158) || summaries[path]?.[+(locale.value === 'uz')] || title
+    const image = new URL(row?.poster || '/media/home-devices.webp', root).href
+    const noindex = path.startsWith('/optiman')
+    const org = {
+      '@type': 'Organization',
+      '@id': root + '/#organization',
+      name: 'Optikom',
+      url: root,
+      logo: root + '/media/optikom.svg',
+      telephone: '+998787770001',
+    }
+    const graph = [org]
+    if (path !== '/') {
+      const parts = [[t('Главная', 'Bosh sahifa'), root + (locale.value === 'uz' ? '/uz' : '/')]]
+      if (isJob || isStory)
+        parts.push([
+          isJob ? t('Вакансии', 'Vakansiyalar') : t('Публикации', 'Maqolalar'),
+          root + (locale.value === 'uz' ? '/uz' : '') + (isJob ? '/vacancy' : '/article'),
+        ])
+      parts.push([label, canonical])
+      graph.push({
+        '@type': 'BreadcrumbList',
+        itemListElement: parts.map(([name, item], i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name,
+          item,
+        })),
+      })
+    }
+    if (isStory && row) {
+      const date = row.date?.match(/^(\d\d)\.(\d\d)\.(\d{4})/)
+      graph.push({
+        '@type': 'Article',
+        headline: label,
+        image,
+        mainEntityOfPage: canonical,
+        author: org,
+        publisher: org,
+        datePublished: date ? date[3] + '-' + date[2] + '-' + date[1] : undefined,
+      })
+    }
+    if (isJob && plain && /^\d{4}-\d\d-\d\d/.test(row?.datePosted) && row?.jobLocation)
+      graph.push({
+        '@type': 'JobPosting',
+        title: label,
+        description: plain,
+        hiringOrganization: org,
+        datePosted: row.datePosted,
+        jobLocation: row.jobLocation,
+      })
+    const og = {
+      title,
+      description,
+      url: canonical,
+      image,
+      type: isStory ? 'article' : 'website',
+      locale: locale.value === 'uz' ? 'uz_UZ' : 'ru_UZ',
+      site_name: 'Optikom',
+    }
+    return {
+      title,
+      meta: [
+        { name: 'description', content: description },
+        { name: 'robots', content: noindex ? 'noindex,follow' : 'index,follow' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        ...Object.entries(og).map(([key, content]) => ({ property: 'og:' + key, content })),
+      ],
+      link: [
+        { rel: 'canonical', href: canonical },
+        ...['ru-UZ', 'uz-UZ', 'x-default'].map((hreflang) => ({
+          rel: 'alternate',
+          hreflang,
+          href: url(hreflang.slice(0, 2)),
+        })),
+      ],
+      script: [
+        {
+          key: 'schema',
+          type: 'application/ld+json',
+          innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+            /</g,
+            '\\u003c',
+          ),
+        },
+      ],
+    }
+  })
+}

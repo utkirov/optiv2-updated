@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     check(/^\d{1,8}$/.test(input.get('vacancy_id')))
     body = new FormData()
     for (const [k, v] of Object.entries(data)) body.append(k, v)
-    // The public form sends the complete list under files and the primary attachment under file.
+    body.append('vacancy_id', input.get('vacancy_id'))
     const files = input.getAll('files')
     check(files.length <= 5 && files.reduce((a, f) => a + f.size, 0) <= 10 * 1024 * 1024)
     files.forEach((f, i) => {
@@ -87,6 +87,11 @@ export default defineEventHandler(async (event) => {
       field('house', 15)
       field('flat', 15)
       body.tariff_id = ''
+      if (input.tariff_name) {
+        field('tariff_name', 70)
+        check([1, 3, 6, 12].includes(input.period))
+        body.period = input.period
+      }
     } else {
       check(kind === 'help')
       field('message', 1500)

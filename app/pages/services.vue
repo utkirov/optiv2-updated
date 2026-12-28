@@ -15,12 +15,13 @@ function price(s) {
       <article class="surface extra" v-for="item in data?.list" :key="item.id">
         <img v-if="item.icon" :src="item.icon" width="52" height="52" alt="" />
         <h3>{{ item.name }}</h3>
-        <div class="description" v-html="item.text" />
+        <div class="description" v-html="item.text?.replaceAll('Первоночальная','Первоначальная').replaceAll('каждое последующие','каждое последующее')"  />
         <b>{{ price(item.price) }}</b>
+        <SiteLink class="ask-service" :to="'/contact?service='+encodeURIComponent(item.name)+'#inquiry'">{{t('Уточнить условия','Shartlarni bilish')}} <span aria-hidden="true">→</span></SiteLink>
       </article>
     </div>
-    <NuxtLink to="/contact" class="action">{{
+    <SiteLink to="/contact" class="action">{{
       t('Связаться с оператором', 'Operator bilan bog‘lanish')
-    }}</NuxtLink>
+    }}</SiteLink>
   </div>
 </template>

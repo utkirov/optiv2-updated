@@ -3,11 +3,21 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   ssr: true,
   modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/color-mode'],
-  css: ['~/assets/system.css', '~/assets/home.css', '~/assets/polish.css', '~/assets/inside.css'],
+  css: [
+    '~/assets/system.css',
+    '~/assets/home.css',
+    '~/assets/polish.css',
+    '~/assets/inside.css',
+    '~/assets/refine.css',
+  ],
   runtimeConfig: {
     apiBase: 'https://admin.optikom.uz/api/v1',
     liveCatalog: true,
-    public: { submitForms: true, checkUrl: 'https://admin.optikom.uz/api/v1/check' },
+    public: {
+      siteUrl: 'https://optikom.uz',
+      submitForms: true,
+      checkUrl: 'https://admin.optikom.uz/api/v1/check',
+    },
   },
   colorMode: {
     preference: 'light',
@@ -23,7 +33,7 @@ export default defineNuxtConfig({
       { code: 'uz', language: 'uz-UZ', file: 'uz.json' },
     ],
     defaultLocale: 'ru',
-    strategy: 'no_prefix',
+    strategy: 'prefix_except_default',
     detectBrowserLanguage: false,
     compilation: { strictMessage: false },
   },

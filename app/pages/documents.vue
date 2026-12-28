@@ -9,7 +9,7 @@ const file = '/docs/publichnaya-oferta.pdf'
       <a :href="file" target="_blank" rel="noopener">{{ $t('offer.openInNewTab') }} ↗</a
       ><a :href="file" download>{{ $t('offer.download') }} ↓</a>
     </div>
-    <object :data="file" type="application/pdf">
+    <object :aria-label="$t('footer.aboutCompany.publicOffer')" :data="file" type="application/pdf">
       <a :href="file">{{ $t('offer.cantDisplay') }} {{ $t('offer.download') }}</a>
     </object>
   </div>

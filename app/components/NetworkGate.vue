@@ -1,6 +1,6 @@
 <script setup>
 defineProps({ cabinet: Boolean })
-const { access, busy } = useAccess()
+const { access, busy, failed } = useAccess()
 const { t } = useSite()
 </script>
 <template>
@@ -8,7 +8,7 @@ const { t } = useSite()
     <div class="feature">
       <div>
         <h1>{{ cabinet ? t('Личный кабинет', 'Shaxsiy kabinet') : 'Optimedia' }}</h1>
-        <p>
+        <p v-if="failed" role="alert">{{t('Не удалось проверить сеть. Проверьте соединение и повторите попытку.','Tarmoqni tekshirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.')}}</p><p v-else>
           {{
             t(
               cabinet ? 'Личный кабинет доступен в сети Optikom и через официальное приложение.' : 'Optimedia доступна только в сети Optikom.',
@@ -23,7 +23,7 @@ const { t } = useSite()
           <a href="https://apps.apple.com/us/app/my-optikom/id1630306585">App Store ↗</a
           ><a href="https://play.google.com/store/apps/details?id=uz.optikom.app">Google Play ↗</a>
         </div>
-        <NuxtLink to="/">{{ t('На главную', 'Bosh sahifa') }}</NuxtLink>
+        <SiteLink to="/">{{ t('На главную', 'Bosh sahifa') }}</SiteLink>
       </div>
       <img :src="cabinet ? '/media/promo6.webp' : '/media/promo7.webp'" alt="" />
     </div>

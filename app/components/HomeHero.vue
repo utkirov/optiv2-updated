@@ -109,7 +109,7 @@
         <a
           v-if="safeUrl(ad.url) && ad.button_name"
           class="btn"
-          :href="safeUrl(ad.url)"
+          :href="localPath(safeUrl(ad.url))"
           :target="!ad.url.startsWith('http') ? '_self' : '_blank'"
           rel="noopener"
           >{{ label(ad) }}
@@ -242,7 +242,7 @@ export default defineComponent({
   emits: ['pause-change'],
   setup() {
     const { locale } = useSite()
-    return { locale }
+    return { locale, localPath:useSite().localPath }
   },
   props: {
     items: { type: Array, required: true },

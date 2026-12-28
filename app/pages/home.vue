@@ -1,6 +1,11 @@
 <script setup>
 useTitle('Умный дом', 'Aqlli uy')
 const { t } = useSite()
+const current=ref(0)
+const devices=computed(()=>[
+ [t('Умная колонка','Aqlli karnay'),t('Передаёт голосовые команды совместимым устройствам по Wi-Fi.','Wi-Fi orqali mos qurilmalarga ovozli buyruqlar yuboradi.')],
+ [t('Умная розетка','Aqlli rozetka'),t('Позволяет включать и выключать подключённый прибор через приложение.','Ulangan jihozni ilova orqali yoqish va o‘chirish imkonini beradi.')]
+])
 </script>
 <template>
   <div class="inside home-wrap">
@@ -8,7 +13,7 @@ const { t } = useSite()
     <section class="home">
       <img alt="" class="img-fluid" src="/media/smarthome.webp" />
 
-      <div class="first__element">
+      <button class="first__element" :aria-label="devices[0][0]" :aria-pressed="current===0" @click="current=0">
         <div class="pulse_holder">
           <div class="pulse_marker">
             <div class="pulse_ray pulse_rays2"></div>
@@ -16,9 +21,9 @@ const { t } = useSite()
             <div class="pulse_ray pulse_rays4"></div>
           </div>
         </div>
-        <img alt="first item" src="/media/second_item.webp" />
-      </div>
-      <div class="second__element">
+        <img alt="" src="/media/second_item.webp" />
+      </button>
+      <button class="second__element" :aria-label="devices[1][0]" :aria-pressed="current===1" @click="current=1">
         <div class="pulse_holder">
           <div class="pulse_marker">
             <div class="pulse_ray pulse_rays2"></div>
@@ -26,8 +31,12 @@ const { t } = useSite()
             <div class="pulse_ray pulse_rays4"></div>
           </div>
         </div>
-        <img alt="second item" src="/media/first_item.png" />
-      </div>
+        <img alt="" src="/media/first_item.png" />
+      </button>
+    </section>
+    <section class="surface device-notes">
+      <div class="switch"><button v-for="(device,i) in devices" :key="i" :aria-pressed="current===i" @click="current=i">{{device[0]}}</button></div>
+      <p aria-live="polite">{{devices[current][1]}}</p>
     </section>
     <ServiceLinks brief />
   </div>
