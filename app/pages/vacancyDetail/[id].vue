@@ -8,8 +8,7 @@ useTitle('Вакансия', 'Vakansiya', data)
 <template>
   <article class="inside home-wrap reading role-detail">
     <SiteLink to="/vacancy">← {{ $t('vacancy.title') }}</SiteLink>
-    <section class="role-head">
-      <span class="section-sign">{{ t('Карьера в Optikom', 'Optikomda karyera') }}</span>
+    <section class="position-title">
       <h1>{{ data.name }}</h1>
       <a href="#inquiry" class="action">{{ $t('utils.respond') }}</a>
     </section>

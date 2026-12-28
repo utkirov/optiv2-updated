@@ -110,7 +110,7 @@ function clearFilters() {
         >
       </div>
     </section>
-    <div class="channel-tools">
+    <div class="channel-tools" id="channels">
       <h2>
         {{ t('Телеканалы', 'Telekanallar') }}
         <small aria-live="polite">{{ filtered ? shown.length : data.total }}</small>
@@ -131,11 +131,7 @@ function clearFilters() {
         {{ g[0] }}
       </button>
     </div>
-    <button
-      class="clear-search"
-      v-if="filtered"
-      @click="clearFilters"
-    >
+    <button class="clear-search" v-if="filtered" @click="clearFilters">
       {{ t('Сбросить фильтры', 'Filtrlarni tozalash') }} ×
     </button>
     <p class="catalog-note">

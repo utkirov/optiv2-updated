@@ -471,34 +471,16 @@
         <section id="services" class="wrap block">
           <h2>{{ t('Услуги Optikom', 'Optikom xizmatlari') }}</h2>
           <div class="services">
-            <a
-              v-for="(s, i) in services"
-              :key="i"
-              class="glass rise"
-              :href="localPath(serviceLinks[i])"
-              @click.prevent="
-                service = i;
-                open('service')
-              "
-              ><ServiceIcon :name="s" /><strong>{{ names[i] }}</strong>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-arrow-up-right"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M7 7h10v10" />
-                <path d="M7 17 17 7" />
-              </svg>
-            </a>
+            <div class="service-route" v-for="(s,i) in services" :key="s">
+              <ServiceIcon :name="s"/>
+              <a v-if="i===0" href="#plans"><strong>{{ names[i] }}</strong></a>
+              <SiteLink v-else :to="serviceLinks[i]"><strong>{{names[i]}}</strong></SiteLink>
+              <button type="button" aria-haspopup="dialog" :aria-label="t('Об услуге','Xizmat haqida')+' · '+names[i]" @click="service=i;open('service')">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6.5v2"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </section>
         <section class="wrap block">
@@ -1036,10 +1018,10 @@ export default defineComponent({
         '/home',
         '/article/show/51-tapo',
         '/tv',
-        '/services',
+        '/contact?service='+encodeURIComponent(this.locale==='uz'?'IP telefoniya':'IP-телефония')+'#inquiry',
         'https://optimedia.uz',
         '/corporate',
-        '/services',
+        '/services?group=install#service-list',
       ],
     }
   },

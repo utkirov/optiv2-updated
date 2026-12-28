@@ -287,7 +287,21 @@ export default defineEventHandler(async (event) => {
               ? await read('getArticleDetail/id=' + x.id, { lang })
               : store['story' + x.id + '-' + lang]
           const range = known.ends ? known : period({ ...x, ...extra })
-          return { ...normalize(x), ...range }
+          const parts = sanitize((x.text || '').replace(/<\/p>|<br\s*\/?>/gi, '\n'), { allowedTags: [] })
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&amp;/gi, '&')
+            .replace(/&quot;/gi, '"')
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean)
+          const headline = x.name || parts.shift()
+          const summary = parts.filter((s) => s !== headline).join(' ')
+          return {
+            ...normalize(x),
+            ...range,
+            headline,
+            summary: summary.length > 154 ? summary.slice(0, 151).replace(/\s+\S*$/, '') + '…' : summary,
+          }
         }),
       ),
     }

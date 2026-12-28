@@ -41,7 +41,7 @@ function remember(id) {
           @click="remember(item.id)"
           :key="item.id"
           :to="'/article/show/' + item.id + '-' + encodeURIComponent(item.slug || 'optikom')"
-          ><div v-if="type !== 'news' || index === 0" class="news-image">
+          ><div v-if="!archive && (type !== 'news' || index === 0)" class="news-image">
             <img
               :src="item.thumb || item.poster"
               alt=""
@@ -49,9 +49,8 @@ function remember(id) {
               :loading="index === 0 && !archive ? 'eager' : 'lazy'"
             />
           </div>
-          <div v-else class="dateline">
-            <b>{{ item.date?.slice(0, 5) }}</b
-            >{{ item.date?.slice(6, 10) }}
+          <div v-else-if="!archive" class="dateline">
+            <b>{{ item.date?.slice(0, 5) }}</b>{{ item.date?.slice(6, 10) }}
           </div>
           <small
             >{{
@@ -59,11 +58,17 @@ function remember(id) {
                 ? item.date?.slice(11)
                 : item.expired
                   ? t('Завершена ' + item.ends, item.ends + ' da tugagan')
-                  : item.date
+                  : item.ends
+                    ? t('До ', 'Oxirgi kun · ') + item.ends
+                    : item.date
             }}
             <span aria-hidden="true">↗</span></small
           >
-          <div class="description" v-html="item.text"
+          <div v-if="type === 'promo' && item.headline" class="promo-summary">
+            <h3>{{ item.headline }}</h3>
+            <p v-if="!archive && item.summary">{{ item.summary }}</p>
+          </div>
+          <div v-else class="description" v-html="item.text"
         /></SiteLink>
       </div>
     </template>

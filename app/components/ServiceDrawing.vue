@@ -26,38 +26,7 @@ const { id } = defineProps({ id: Number })
         <stop offset="1" stop-color="#56e6ff" />
       </linearGradient>
     </defs>
-    <g v-if="id <= 2" transform="rotate(-7 220 140)">
-      <path d="M180 220h80l36 28H144z" fill="url(#case)" />
-      <rect x="69" y="38" width="302" height="190" rx="16" fill="url(#case)" />
-      <rect x="75" y="43" width="290" height="174" rx="12" fill="url(#glass)" />
-      <path
-        v-for="i in 10"
-        :key="i"
-        :d="'M75 ' + (124 + i * 7) + 'Q156 ' + (48 + i * 6) + ' 220 140T365 ' + (74 + i * 6)"
-        stroke="url(#laser)"
-        opacity=".48"
-      />
-      <circle cx="220" cy="130" r="42" fill="white" />
-      <path v-if="id === 1" d="M210 111l29 19-29 19z" fill="#393ada" />
-      <path v-else d="M238 129a18 18 0 1 1-7-14l5 5m0-12v12h-12" stroke="#393ada" stroke-width="5" />
-    </g>
-    <g v-else-if="id === 5">
-      <g stroke="url(#laser)" stroke-width="5">
-        <path
-          v-for="i in 4"
-          :key="i"
-          :d="
-            'M' + (220 - 32 * i) + ' ' + (155 - i * 21) + 'q' + 32 * i + ' ' + -25 * i + ' ' + 64 * i + ' 0'
-          "
-          :opacity="1.1 - i * 0.14"
-        />
-      </g>
-      <path d="M112 165V70m216 95V70" stroke="url(#case)" stroke-width="10" />
-      <path d="M62 189l158-50 158 50v18l-158 50-158-50Z" fill="#8194ff" />
-      <path d="M62 189l158-50 158 50-158 50Z" fill="url(#case)" />
-      <circle v-for="i in 4" :key="i" :cx="227 + i * 10" :cy="246 - i * 3.2" r="2.4" fill="#daffff" />
-    </g>
-    <g v-else-if="id >= 7 && id <= 9">
+    <g v-if="id >= 7 && id <= 9">
       <path d="M60 212a160 160 0 0 1 320 0" stroke="#cad1ff" opacity=".18" stroke-width="24" />
       <path
         d="M60 212a160 160 0 0 1 320 0"

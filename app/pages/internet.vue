@@ -7,10 +7,7 @@ const { data } = await useCatalog('home')
   <div>
     <div class="inside home-wrap broadband">
       <BannerStrip page="internet" />
-      <div class="feature product-stage">
-        <div class="frequency" aria-hidden="true">
-          <i v-for="n in 9" :key="n" :style="{ '--n': n }"></i>
-        </div>
+      <div class="broadband-title">
         <div>
           <h1>{{ t('Домашний интернет', 'Uy interneti') }}</h1>
           <p>
@@ -23,12 +20,55 @@ const { data } = await useCatalog('home')
           </p>
           <a href="#plans" class="action">{{ t('Выбрать тариф', 'Tarif tanlash') }}</a>
         </div>
-        <NuxtImg src="/media/router.webp" width="680" alt="Wi-Fi" />
+        <svg
+          class="fibre"
+          aria-hidden="true"
+          viewBox="0 0 460 240"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <g stroke="var(--blue)" stroke-width="1.6">
+            <path
+              v-for="i in 15"
+              :key="i"
+              :d="
+                'M0 ' +
+                (104 + i * 2) +
+                ' C150 ' +
+                (102 + i * 2) +
+                ' 147 ' +
+                i * 15 +
+                ' 275 ' +
+                i * 15 +
+                ' S395 ' +
+                (104 + i * 2) +
+                ' 460 ' +
+                (104 + i * 2)
+              "
+              :opacity="0.18 + i * 0.04"
+            />
+          </g>
+          <path d="M0 120H460" stroke="var(--accent)" stroke-width="3" />
+          <g fill="var(--bg)" stroke="var(--ink)" stroke-width="3">
+            <path d="M40 103h65v34H40z M105 109h26v22h-26zM15 112h25v16H15z M72 103V93h28v10" />
+            <path d="M420 103h-65v34h65z M355 109h-26v22h26zM445 112h-25v16h25z" />
+          </g>
+          <path
+            d="M48 110v20m8-20v20m8-20v20m332-20v20m8-20v20m8-20v20"
+            stroke="var(--blue)"
+            stroke-width="3"
+          />
+          <circle cx="230" cy="120" r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="2" />
+        </svg>
       </div>
+    </div>
+    <HomeLanding v-if="data" :catalog="data" plans-only />
+    <div class="inside home-wrap broadband">
       <section>
         <h2>{{ t('Почему Optikom', 'Nega Optikom') }}</h2>
-        <div class="tiles">
-          <article class="surface" v-for="key in ['first', 'second', 'third', 'fourth']" :key="key">
+        <div class="reasons">
+          <article class="reason" v-for="key in ['first', 'second', 'third', 'fourth']" :key="key">
             <h3>{{ $t('internet.additions.' + key + '.title') }}</h3>
             <p>
               {{
@@ -43,9 +83,6 @@ const { data } = await useCatalog('home')
           </article>
         </div>
       </section>
-    </div>
-    <HomeLanding v-if="data" :catalog="data" plans-only />
-    <div class="inside home-wrap broadband">
       <section class="fiber-guide">
         <div>
           <h2>{{ t('Как сигнал доходит до дома', 'Signal uyga qanday yetadi') }}</h2>

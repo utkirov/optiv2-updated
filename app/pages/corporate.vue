@@ -26,21 +26,16 @@ const { t } = useSite()
 <template>
   <div class="inside home-wrap business">
     <BannerStrip page="corporates" />
-    <div class="feature product-stage">
-      <div class="frequency" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{ '--n': n }"></i></div>
-      <div>
-        <h1>{{ t('Optikom для бизнеса', 'Biznes uchun Optikom') }}</h1>
-        <p>
-          {{
-            t(
-              'Интернет, IP-телефония и видеонаблюдение для офиса.',
-              'Ofis uchun internet, IP telefoniya va videokuzatuv.',
-            )
-          }}
-        </p>
-        <a href="#office" class="action">{{ t('Подобрать конфигурацию', 'Sozlamalarni tanlash') }} ↓</a>
-      </div>
-      <OfficeScene />
+    <div class="business-title">
+      <h1>{{ t('Optikom для бизнеса', 'Biznes uchun Optikom') }}</h1>
+      <p>
+        {{
+          t(
+            'Интернет, IP-телефония и видеонаблюдение для офиса.',
+            'Ofis uchun internet, IP telefoniya va videokuzatuv.',
+          )
+        }}
+      </p>
     </div>
     <section class="office-config" id="office">
       <div>
@@ -64,6 +59,7 @@ const { t } = useSite()
             v-model.number="pcs"
         /></label>
         <label><input type="checkbox" v-model="backup" /> {{ t('Резервный канал', 'Zaxira kanal') }}</label>
+        <output class="quick-total">{{ format(total) }} {{ t('сум в месяц', 'so‘m oyiga') }}</output>
         <SiteLink class="action" :to="'/contact?service=' + encodeURIComponent(quote) + '#inquiry'"
           >{{ t('Запросить расчёт', 'Hisob so‘rash') }} →</SiteLink
         >

@@ -2,6 +2,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-09-01',
   devtools: { enabled: false },
   ssr: true,
+  image: { domains: ['admin.optikom.uz'] },
   modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/color-mode'],
   css: [
     '~/assets/system.css',
@@ -12,6 +13,7 @@ export default defineNuxtConfig({
     '~/assets/studio.css',
     '~/assets/edition.css',
     '~/assets/final.css',
+    '~/assets/identity.css',
   ],
   runtimeConfig: {
     apiBase: 'https://admin.optikom.uz/api/v1',
@@ -44,6 +46,7 @@ export default defineNuxtConfig({
 
   nitro: { preset: 'node-server', compressPublicAssets: { gzip: true, brotli: true } },
   routeRules: {
+    '/_ipx/**': { headers: { 'cache-control': 'public,max-age=600' } },
     '/media/**': { headers: { 'cache-control': 'public,max-age=86400' } },
     '/atlas/**': { headers: { 'cache-control': 'public,max-age=86400' } },
     '/ref=mf': { redirect: { to: 'https://admin.optikom.uz/api/v1/redirect', statusCode: 302 } },

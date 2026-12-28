@@ -1,14 +1,19 @@
 <script setup>
 const props = defineProps({ job: Number })
 const { t, locale, live } = useSite()
-const service=useRoute().query.service
+const service = useRoute().query.service
+const draft = useState('inquiry-draft', () => '')
 const name = ref(''),
   phone = ref(''),
-  message = ref(!props.job && typeof service==='string' ? service.slice(0,100)+'. ' : ''),
+  message = ref(!props.job && typeof service === 'string' ? service.slice(0, 350) + '. ' : ''),
   files = ref([]),
   error = ref(''),
   busy = ref(false),
   result = ref('')
+onMounted(() => {
+  if (!props.job && draft.value && !service) message.value = draft.value + '. '
+  if (!props.job) draft.value = ''
+})
 function mask(e) {
   const n = e.target.value.replace(/\D/g, '').replace(/^998/, '').slice(0, 9)
   phone.value = n
@@ -62,7 +67,13 @@ async function submit() {
     name.value = phone.value = message.value = ''
     files.value = []
   } catch (err) {
-    error.value = err.response?.status===422 ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.') : t('Подтверждение не получено. Уточните статус по телефону +998 78 777 00 01 перед повторной отправкой.', 'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.')
+    error.value =
+      err.response?.status === 422
+        ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.')
+        : t(
+            'Подтверждение не получено. Уточните статус по телефону +998 78 777 00 01 перед повторной отправкой.',
+            'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.',
+          )
   } finally {
     busy.value = false
   }
@@ -71,9 +82,7 @@ async function submit() {
 <template>
   <section class="inquiry surface" id="inquiry">
     <h2>
-      {{
-        job ? t('Откликнуться', 'Javob berish') : t('Написать в поддержку', 'Yordam xizmatiga yozish')
-      }}
+      {{ job ? t('Откликнуться', 'Javob berish') : t('Написать в поддержку', 'Yordam xizmatiga yozish') }}
     </h2>
     <form v-if="!result" @submit.prevent="submit">
       <label
@@ -84,7 +93,8 @@ async function submit() {
         >{{ t('Телефон', 'Telefon')
         }}<input
           required
-          type="tel" autocomplete="tel"
+          type="tel"
+          autocomplete="tel"
           name="phone"
           placeholder="+998 90 123 45 67"
           :value="phone"
@@ -115,9 +125,7 @@ async function submit() {
       }}</small>
       <p role="alert" v-if="error" class="wide">{{ error }}</p>
       <button class="action" :disabled="busy">
-        {{
-          busy ? '…' : live ? t('Отправить', 'Yuborish') : t('Подготовить обращение', 'Matn tayyorlash')
-        }}
+        {{ busy ? '…' : live ? t('Отправить', 'Yuborish') : t('Подготовить обращение', 'Matn tayyorlash') }}
       </button>
     </form>
     <div v-if="result" role="status">

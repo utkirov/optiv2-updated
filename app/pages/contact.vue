@@ -4,47 +4,47 @@ const { t } = useSite()
 </script>
 <template>
   <div class="inside home-wrap contact-page">
-    <div class="contact-intro">
-      <span class="section-sign">OPTIKOM / 24 · 7</span>
-      <h1>{{ $t('contact.title') }}</h1>
-      <div class="contact-actions">
-        <a href="#inquiry">{{ t('Написать в поддержку', 'Yordam xizmatiga yozish') }} ↓</a
-        ><a href="#map">{{ t('На карте', 'Xaritada') }} ↓</a>
+    <h1>{{ $t('contact.title') }}</h1>
+    <div class="directory">
+      <div>
+        <a href="tel:+998787770001"
+          ><span>{{ $t('contact.contacts.supportTitle') }} · 24/7</span>+998 78 777 00 01</a
+        >
+        <a href="mailto:info@optikom.uz"
+          ><span>{{ $t('contact.contacts.emailTitle') }}</span
+          >info@optikom.uz</a
+        >
+        <a href="#map"
+          ><span>{{ $t('contact.contacts.addressTitle') }}</span
+          >{{ $t('contact.contacts.addressBody') }}</a
+        >
+        <p>
+          {{
+            t(
+              'Перед визитом уточните часы приёма по телефону.',
+              'Tashrifdan oldin qabul vaqtini telefon orqali aniqlang.',
+            )
+          }}
+        </p>
+        <a class="return-link" href="#inquiry"
+          >{{ t('Написать в поддержку', 'Yordam xizmatiga yozish') }} ↓</a
+        >
+      </div>
+      <div class="office-map" id="map">
+        <a
+          href="https://yandex.com/maps/?text=Optikom&amp;ll=69.210257%2C41.219550&amp;z=16"
+          target="_blank"
+          rel="noopener"
+          >{{ t('Открыть в Яндекс Картах', 'Yandex Xaritalarda ochish') }} ↗</a
+        >
+        <iframe
+          :title="t('Карта', 'Xarita')"
+          loading="lazy"
+          src="https://yandex.com/map-widget/v1/-/CCUFuOEB3B"
+          allowfullscreen
+        ></iframe>
       </div>
     </div>
-    <div class="tiles three contact-cards">
-      <a
-        v-for="(url, key) in {
-          address: '#map',
-          support: 'tel:+998787770001',
-          email: 'mailto:info@optikom.uz',
-        }"
-        :key="key"
-        class="surface"
-        :href="url"
-        ><span class="contact-mark" aria-hidden="true">{{
-          key === 'address' ? '⌖' : key === 'support' ? '24/7' : '@'
-        }}</span>
-        <h3>{{ $t('contact.contacts.' + key + 'Title') }}</h3>
-        <p>{{ $t('contact.contacts.' + key + 'Body') }}</p></a
-      >
-    </div>
-    <p class="visit">
-      {{
-        t(
-          'Поддержка работает круглосуточно. Перед визитом уточните часы приёма в офисе по телефону.',
-          'Yordam xizmati tun-u kun ishlaydi. Tashrifdan oldin ofis qabul vaqtini telefon orqali aniqlang.',
-        )
-      }}
-    </p>
-    <div class="contact-split">
-      <InquiryForm /><iframe
-        id="map"
-        :title="t('Карта', 'Xarita')"
-        loading="lazy"
-        src="https://yandex.com/map-widget/v1/-/CCUFuOEB3B"
-        allowfullscreen
-      ></iframe>
-    </div>
+    <InquiryForm />
   </div>
 </template>

@@ -1,101 +1,3 @@
-/* Service illustrations are light inline vectors. The controls stay in document flow. */
-.service-page {
-  --tone: #403fc3;
-  --night: #0e1335;
-  --halo: #464bde;
-}
-.model-1,
-.model-2 {
-  --tone: #303a9f;
-  --night: #1b0d37;
-  --halo: #804aa8;
-}
-.model-2 {
-  --halo: #2153cf;
-}
-.model-3,
-.model-4,
-.model-6,
-.model-10 {
-  --night: #081e36;
-  --halo: #096f8d;
-}
-.model-4 {
-  --halo: #007771;
-}
-.model-8 {
-  --halo: #246582;
-}
-.model-9 {
-  --halo: #84369f;
-}
-.service-page .service-sheet {
-  grid-template-columns: 1.2fr 1fr;
-  background: radial-gradient(ellipse at 83% 60%, var(--halo), var(--night) 58%);
-  padding: clamp(26px, 4vw, 66px);
-  gap: 18px 4%;
-  border-radius: var(--radius);
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-}
-.service-sheet:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(#e2e7ff50 0.9px, transparent 1px);
-  background-size: 21px 21px;
-  mask-image: linear-gradient(105deg, transparent 32%, black);
-  z-index: -1;
-}
-.service-sheet .drawing {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: auto;
-}
-.service-page .service-sheet h1 {
-  color: #fff;
-  letter-spacing: -0.055em;
-  line-height: 1.04;
-  font-size: clamp(38px, 4.6vw, 74px);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.service-page .service-sheet .prose {
-  color: #e1e8ff;
-  line-height: 1.55;
-  max-width: 44ch;
-}
-.folio {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: #dbeaff;
-  font-size: 15px;
-}
-.folio:before {
-  content: '';
-  width: 32px;
-  height: 2px;
-  background: #84efdd;
-}
-.service-sheet .service-cost {
-  grid-column: 1/-1;
-  border-top: 1px solid #ffffff47;
-  border-radius: 0;
-  padding: 24px 0 0;
-  background: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 22px;
-  flex-wrap: wrap;
-}
-.service-cost b {
-  margin: 3px 0;
-  font-size: clamp(25px, 3vw, 42px);
-}
 .unit-picker {
   flex: 1 1 172px;
   max-width: 320px;
@@ -112,27 +14,6 @@
   color: #bcefff;
   font-size: 16px;
   font-weight: 600;
-}
-.stages a {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.4fr 1fr;
-  gap: 12px;
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding: 20px 12px;
-}
-.stages a[aria-current='page'] {
-  background: var(--wash);
-  border-radius: 12px;
-  color: var(--blue);
-}
-.stages i {
-  background: linear-gradient(90deg, #7ea8ff, #534be8);
-  height: 7px;
-  border-radius: 6px;
-}
-.stages a span:last-child {
-  text-align: right;
 }
 .service-page .reader {
   margin-top: 54px;
@@ -234,39 +115,6 @@
 .gate .switch a {
   padding-block: 12px;
 }
-.inside .contact-intro {
-  padding: clamp(22px, 4vw, 58px);
-  background: radial-gradient(ellipse at top right, #95bdff55, transparent 60%), var(--panel);
-  border-radius: var(--radius);
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 24px;
-  isolation: isolate;
-}
-.contact-intro:after {
-  position: absolute;
-  content: '';
-  width: 52%;
-  aspect-ratio: 1;
-  top: 50%;
-  right: -5%;
-  transform: translateY(-50%);
-  z-index: -1;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(ellipse, #5668ef45 0 1px, transparent 2px 29px),
-    radial-gradient(circle, #5f6bf3 0 2%, transparent 2.4%);
-}
-.contact-intro .contact-actions {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  color: var(--blue);
-  font-weight: 600;
-}
-.inside .contact-cards .surface {
-  box-shadow: none;
-}
 .inside .gate-links {
   display: flex;
   flex-wrap: wrap;
@@ -347,39 +195,6 @@
   }
 }
 @media (max-width: 800px) {
-  .service-page .service-sheet {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 23px;
-  }
-  .service-sheet .drawing {
-    grid-column: 1;
-    grid-row: 2;
-    max-height: 175px;
-  }
-  .service-page .service-sheet h1 {
-    font-size: clamp(28px, 7.6vw, 44px);
-    margin: 14px 0;
-  }
-  .service-sheet .service-cost {
-    gap: 16px;
-    padding-top: 14px;
-  }
-  .service-sheet .service-cost .action,
-  .unit-picker {
-    width: 100%;
-    max-width: none;
-  }
-  .service-sheet .unit-picker {
-    flex-basis: 100%;
-  }
-  .stages a {
-    grid-template-columns: 1fr 1fr;
-    font-size: 14px;
-  }
-  .stages a b {
-    text-align: right;
-  }
   .bulletins .story:not(:first-child) {
     grid-template-columns: 1fr auto;
     gap: 8px;
