@@ -2,7 +2,19 @@
 const { t } = useSite()
 useTitle('Дополнительные услуги', 'Qo‘shimcha xizmatlar')
 const { data } = await useCatalog('services')
-const active = ref(0)
+const route = useRoute()
+const active = computed({
+  get: () => ['tv', 'install', 'setup'].indexOf(route.query.group) + 1,
+  set: (i) =>
+    navigateTo(
+      {
+        path: route.path,
+        query: i ? { group: ['tv', 'install', 'setup'][i - 1] } : {},
+        hash: '#service-list',
+      },
+      { replace: true },
+    ),
+})
 const groups = computed(() => [
   [t('Все услуги', 'Barcha xizmatlar'), []],
   ['IPTV', [1, 2]],
@@ -12,10 +24,6 @@ const groups = computed(() => [
 const items = computed(() =>
   data.value?.list?.filter((x) => !active.value || groups.value[active.value][1].includes(x.id)),
 )
-function price(s) {
-  const n = String(s).match(/^\d+/)
-  return n ? Number(n[0]).toLocaleString('ru-RU') + t(' сум', ' so‘m') : s
-}
 </script>
 <template>
   <div class="inside home-wrap offerings">
@@ -43,15 +51,8 @@ function price(s) {
         <h3>
           <SiteLink :to="'/service/' + item.id">{{ item.name }} ↗</SiteLink>
         </h3>
-        <div
-          class="description"
-          v-html="
-            item.text
-              ?.replaceAll('Первоночальная', 'Первоначальная')
-              .replaceAll('каждое последующие', 'каждое последующее')
-          "
-        />
-        <b>{{ price(item.price) }}</b>
+        <div class="description" v-html="item.text" />
+        <b>{{ item.price }}</b>
         <SiteLink class="ask-service" :to="'/contact?service=' + encodeURIComponent(item.name) + '#inquiry'"
           >{{ t('Уточнить условия', 'Shartlarni bilish') }} <span aria-hidden="true">→</span></SiteLink
         >

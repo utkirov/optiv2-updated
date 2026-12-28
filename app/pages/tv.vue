@@ -76,6 +76,10 @@ watch(data, () => {
   if (filtered.value) getChannels()
 })
 const posters = [4, 1, 8, 0, 7, 10, 2, 6, 3, 5, 9]
+function clearFilters() {
+  genre.value = 0
+  query.value = ''
+}
 </script>
 <template>
   <div class="inside home-wrap cinema-page">
@@ -85,7 +89,7 @@ const posters = [4, 1, 8, 0, 7, 10, 2, 6, 3, 5, 9]
         <img
           v-for="i in posters"
           :key="i"
-          :src="'/media/poster' + i + (i === 10 ? '.jfif' : '.webp')"
+          :src="'/media/compact/film' + i + '.webp'"
           alt=""
           decoding="async"
         />
@@ -108,7 +112,8 @@ const posters = [4, 1, 8, 0, 7, 10, 2, 6, 3, 5, 9]
     </section>
     <div class="channel-tools">
       <h2>
-        {{ t('Телеканалы', 'Telekanallar') }} <small>{{ data.total }}</small>
+        {{ t('Телеканалы', 'Telekanallar') }}
+        <small aria-live="polite">{{ filtered ? shown.length : data.total }}</small>
       </h2>
       <label class="station-search"
         ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -126,6 +131,13 @@ const posters = [4, 1, 8, 0, 7, 10, 2, 6, 3, 5, 9]
         {{ g[0] }}
       </button>
     </div>
+    <button
+      class="clear-search"
+      v-if="filtered"
+      @click="clearFilters"
+    >
+      {{ t('Сбросить фильтры', 'Filtrlarni tozalash') }} ×
+    </button>
     <p class="catalog-note">
       {{
         t(
@@ -149,7 +161,7 @@ const posters = [4, 1, 8, 0, 7, 10, 2, 6, 3, 5, 9]
           style="display: block"
           :aria-label="channel.name + ' · ' + t('Перейти в Optimedia', 'Optimedia portaliga o‘tish')"
         >
-          <img :src="channel.image" alt="" loading="lazy" /><b>{{ channel.name }}</b>
+          <img decoding="async" :src="channel.image" alt="" loading="lazy" /><b>{{ channel.name }}</b>
         </a>
       </article>
     </div>
@@ -190,8 +202,7 @@ const posters = [4, 1, 8, 0, 7, 10, 2, 6, 3, 5, 9]
         >
       </div>
       <div aria-live="polite">
-        <b>{{ pack }}</b
-        >{{ t('каналов и видеоклуб', 'kanal va videoklub') }}
+        <b>{{ pack }}</b>{{ t('каналов и видеоклуб', 'kanal va videoklub') }}
       </div>
     </section>
   </div>

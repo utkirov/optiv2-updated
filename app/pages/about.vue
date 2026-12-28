@@ -1,7 +1,7 @@
 <script setup>
 useTitle('О компании', 'Kompaniya haqida')
 const { t } = useSite()
-const { data } = await useCatalog('team')
+const { data, status, error } = await useCatalog('team')
 </script>
 <template>
   <div class="inside home-wrap company">
@@ -32,7 +32,13 @@ const { data } = await useCatalog('team')
           >{{ t('Работа в Optikom', 'Optikomda ishlash') }} ↗</SiteLink
         >
       </div>
-      <div class="tiles three">
+      <p v-if="!data && status === 'pending'" class="loading-list" role="status">
+        {{ t('Загружаем список сотрудников…', 'Xodimlar ro‘yxati yuklanmoqda…') }}
+      </p>
+      <p v-else-if="!data && error" role="alert">
+        {{ t('Не удалось загрузить список сотрудников.', 'Xodimlar ro‘yxati yuklanmadi.') }}
+      </p>
+      <div v-else class="tiles three">
         <article class="surface member" v-for="p in data" :key="p.name">
           <img :src="p.image" :alt="p.name" decoding="async" loading="lazy" />
           <h3>{{ p.name.toLowerCase() }}</h3>

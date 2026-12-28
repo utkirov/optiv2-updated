@@ -12,9 +12,17 @@ export function useSite() {
 }
 // Keep only public responses for fast back/forward navigation in the same tab.
 const recent = import.meta.client ? new Map() : null
+const inflight = import.meta.client ? new Map() : null
+function remember(id, value) {
+  if (recent.size >= 48) recent.delete(recent.keys().next().value)
+  recent.set(id, { at: Date.now(), value })
+}
 export function warmCatalog(path, lang) {
   if (!recent || navigator.connection?.saveData) return
-  const kind = {
+  const [clean, qs] = path.split(/[?#]/)
+  const params = new URLSearchParams(qs)
+  const detail = clean.match(/^\/(article\/show|vacancyDetail)\/(\d+)/)
+  let kind = {
     '/tv': 'tv',
     '/services': 'services',
     '/article': 'promo',
@@ -23,26 +31,40 @@ export function warmCatalog(path, lang) {
     '/coverage': 'home',
     '/internet': 'home',
     '/': 'home',
-  }[path]
+  }[clean]
+  if (clean === '/article' && params.get('type') === 'news') kind = 'news'
+  if (clean.startsWith('/service/')) kind = 'services'
+  if (detail) kind = (detail[1] === 'vacancyDetail' ? 'job' : 'story') + detail[2]
+  if (['tv', 'news', 'promo'].includes(kind) && Number(params.get('page')) > 1)
+    kind += Number(params.get('page'))
   if (typeof kind !== 'string') return
   const id = 'catalog-' + kind + '-' + lang
   const prev = recent.get(id)
   if (prev && Date.now() - prev.at < 30000) return
-  $fetch('/api/catalog', { query: { kind, lang }, retry: 0 })
+  if (inflight.has(id)) return
+  const promise = $fetch('/api/catalog', { query: { kind, lang }, retry: 0 })
+  inflight.set(id, promise)
+  promise
     .then((value) => {
-      if (!recent.has(id) || recent.get(id) === prev) recent.set(id, { at: Date.now(), value })
+      if (!recent.has(id) || recent.get(id) === prev) remember(id, value)
     })
     .catch(() => {})
+    .finally(() => inflight.delete(id))
 }
 export function useCatalog(kind) {
   const { locale } = useI18n()
   const query = computed(() => ({ kind: toValue(kind), lang: locale.value }))
   const key = computed(() => 'catalog-' + query.value.kind + '-' + locale.value)
   const result = useFetch('/api/catalog', {
+    ...(import.meta.client
+      ? { $fetch: (url, options) => inflight.get(key.value) || $fetch(url, options) }
+      : {}),
     query,
     key,
     deep: false,
-    lazy: String(toValue(kind)).startsWith('banner'),
+    // SSR still includes these lists. Client navigation can paint the page before they arrive.
+    lazy:
+      String(toValue(kind)).startsWith('banner') || ['vacancy', 'team', 'packages'].includes(toValue(kind)),
     getCachedData(id, app, ctx) {
       if (app.isHydrating) return app.payload.data[id]
       if (ctx.cause !== 'initial') return
@@ -55,8 +77,7 @@ export function useCatalog(kind) {
       result.data,
       (value) => {
         if (!value || recent.get(key.value)?.value === value) return
-        if (recent.size >= 48) recent.delete(recent.keys().next().value)
-        recent.set(key.value, { value, at: Date.now() })
+        remember(key.value, value)
       },
       { immediate: true },
     )

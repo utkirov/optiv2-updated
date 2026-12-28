@@ -6,7 +6,12 @@ function warm() {
 }
 </script>
 <template>
-  <NuxtLink :to="localPath(props.to)" prefetch-on="interaction" @pointerenter="warm" @focus="warm"
+  <NuxtLink
+    :to="localPath(props.to)"
+    prefetch-on="interaction"
+    @pointerenter="warm"
+    @pointerdown.passive="warm"
+    @focus="warm"
     ><slot
   /></NuxtLink>
 </template>

@@ -2,6 +2,14 @@
 useTitle('Умный дом', 'Aqlli uy')
 const { t } = useSite()
 const current = ref(0)
+const quantity = ref(1)
+const room = ref(0)
+const rooms = computed(() => [
+  t('Гостиная', 'Mehmonxona'),
+  t('Спальня', 'Yotoqxona'),
+  t('Прихожая', 'Dahliz'),
+  t('Офис', 'Ofis'),
+])
 const devices = computed(() => [
   [
     t('Умная колонка', 'Aqlli karnay'),
@@ -32,7 +40,11 @@ const purpose = computed(
       'Narx, mavjudlik va o‘rnatish haqida ma’lumot kerak',
     ) +
     ' · ' +
-    devices.value[current.value][0],
+    devices.value[current.value][0] +
+    ' × ' +
+    quantity.value +
+    ' · ' +
+    rooms.value[room.value],
 )
 </script>
 <template>
@@ -91,6 +103,20 @@ const purpose = computed(
         </button>
       </div>
       <p aria-live="polite">{{ devices[current][1] }}</p>
+      <div class="device-options">
+        <label
+          >{{ t('Помещение', 'Xona')
+          }}<select v-model="room">
+            <option v-for="(r, i) in rooms" :key="r" :value="i">{{ r }}</option>
+          </select></label
+        >
+        <label
+          >{{ t('Количество', 'Soni')
+          }}<select v-model="quantity">
+            <option v-for="n in 10" :key="n" :value="n">{{ n }}</option>
+          </select></label
+        >
+      </div>
       <div class="device-request">
         <div>
           <h2>{{ devices[current][0] }}</h2>

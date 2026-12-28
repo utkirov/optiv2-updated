@@ -15,7 +15,7 @@ function remember(id) {
 }
 </script>
 <template>
-  <div class="inside home-wrap journal">
+  <div :class="['inside home-wrap journal', { bulletins: type === 'news' }]">
     <BannerStrip page="news" />
     <div class="journal-heading">
       <h1>{{ $t('news.title') }}</h1>
@@ -41,16 +41,26 @@ function remember(id) {
           @click="remember(item.id)"
           :key="item.id"
           :to="'/article/show/' + item.id + '-' + encodeURIComponent(item.slug || 'optikom')"
-          ><div class="news-image">
+          ><div v-if="type !== 'news' || index === 0" class="news-image">
             <img
-              :src="item.poster"
+              :src="item.thumb || item.poster"
               alt=""
               decoding="async"
               :loading="index === 0 && !archive ? 'eager' : 'lazy'"
             />
           </div>
+          <div v-else class="dateline">
+            <b>{{ item.date?.slice(0, 5) }}</b
+            >{{ item.date?.slice(6, 10) }}
+          </div>
           <small
-            >{{ item.expired ? t('Завершена 30.09.2026', '30.09.2026 da tugagan') : item.date }}
+            >{{
+              type === 'news' && index > 0
+                ? item.date?.slice(11)
+                : item.expired
+                  ? t('Завершена ' + item.ends, item.ends + ' da tugagan')
+                  : item.date
+            }}
             <span aria-hidden="true">↗</span></small
           >
           <div class="description" v-html="item.text"

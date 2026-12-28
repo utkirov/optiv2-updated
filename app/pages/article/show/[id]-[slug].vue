@@ -25,7 +25,7 @@ if (
 useTitle('Публикация', 'Maqola', data)
 </script>
 <template>
-  <article class="inside home-wrap story-detail">
+  <article class="inside home-wrap story-detail" :class="{ notice: news }">
     <BannerStrip page="newsDetail" />
     <SiteLink class="return-link" :to="back"
       >← {{ news ? t('Новости', 'Yangiliklar') : t('Акции', 'Aksiyalar') }}</SiteLink
@@ -35,10 +35,10 @@ useTitle('Публикация', 'Maqola', data)
         <time>{{ data.date }}</time>
         <h1>{{ data.name }}</h1>
         <strong class="ended" v-if="data.expired">{{
-          t('Акция завершилась 30 сентября 2026 года', 'Aksiya 2026-yil 30-sentyabrda tugagan')
+          t('Акция завершилась ' + data.ends, 'Aksiya ' + data.ends + ' da tugagan')
         }}</strong>
       </div>
-      <img v-if="data.poster" :src="data.poster" alt="" decoding="async" />
+      <img v-if="data.poster" :src="data.cover || data.poster" alt="" decoding="async" />
     </div>
     <div class="reader">
       <div class="prose" v-html="data.text" />

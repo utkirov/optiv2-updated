@@ -451,9 +451,9 @@ export default defineComponent({
       this.$refs.hero.querySelectorAll('.spark').forEach((el, i) => {
         const path = paths[[1, 10, 18][i]],
           len = path.getTotalLength()
-        const keys = Array.from({ length: 65 }, (_, n) => {
-          const p = path.getPointAtLength((len * n) / 64),
-            q = path.getPointAtLength((len * (n + 0.1)) / 64)
+        const keys = Array.from({ length: 25 }, (_, n) => {
+          const p = path.getPointAtLength((len * n) / 24),
+            q = path.getPointAtLength((len * (n + 0.1)) / 24)
           const angle = Math.atan2((q.y - p.y) * h, (q.x - p.x) * w)
           return {
             transform:

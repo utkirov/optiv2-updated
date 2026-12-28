@@ -88,7 +88,16 @@ export function useTitle(ru, uz, detail = null) {
         : isJob
           ? t('Вакансия — ', 'Vakansiya — ') + label
           : label
-    const title = [subject, stamp, pageLabel, 'Optikom'].filter(Boolean).join(' · ')
+    const suffixTitle = [stamp, pageLabel, 'Optikom'].filter(Boolean).join(' · ')
+    const budget = 66 - suffixTitle.length
+    const concise =
+      subject.length > budget
+        ? subject
+            .slice(0, budget - 1)
+            .replace(/\s+\S*$/, '')
+            .replace(/[,.:–— -]+$/, '') + '…'
+        : subject
+    const title = concise + ' · ' + suffixTitle
     const plain = String(row?.text || '')
       .replace(/<[^>]*>|&nbsp;/g, ' ')
       .replace(/\s+/g, ' ')
@@ -101,7 +110,16 @@ export function useTitle(ru, uz, detail = null) {
       .filter(Boolean)
       .join(' · ')
     const excerpt = context ? context + ' — ' + summary : summary
-    const description = excerpt.length > 160 ? excerpt.slice(0, 157).replace(/\s+\S*$/, '') + '…' : excerpt
+    const detailText =
+      excerpt.length < 65
+        ? excerpt +
+          t(
+            ' Узнайте условия и обратитесь за консультацией в Optikom в Ташкенте.',
+            ' Shartlarni bilish uchun Toshkentdagi Optikom bilan bog‘laning.',
+          )
+        : excerpt
+    const description =
+      detailText.length > 160 ? detailText.slice(0, 157).replace(/\s+\S*$/, '') + '…' : detailText
     const image = new URL(row?.poster || '/media/home-devices.webp', root).href
     const noindex = path.startsWith('/optiman')
     const org = {
@@ -120,6 +138,9 @@ export function useTitle(ru, uz, detail = null) {
         description,
         url: canonical,
         provider: { '@id': org['@id'] },
+        ...(isService && Number.isFinite(row?.amount)
+          ? { offers: { '@type': 'Offer', priceCurrency: 'UZS', price: row.amount, url: canonical } }
+          : {}),
         areaServed: { '@type': 'City', name: 'Tashkent' },
       })
     if (path === '/contact' || path === '/about')

@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto'
+import variants from '../data/variants.json'
+import { period, service, summary } from '../data/editorial'
 import store from '../data/catalog.json'
 import home from '../data/home.json'
 import sanitize from 'sanitize-html'
@@ -54,6 +57,19 @@ function normalize(row) {
   if (!row) return row
   const result = { ...row }
   for (const field of ['poster', 'icon', 'image']) if (row[field]) result[field] = secure(row[field])
+  if (row.poster) {
+    // Static thumbnails are only used for matching content-addressed CMS URLs.
+    const url = result.poster.replace(/^https:\/\//, 'http://')
+    const hash = createHash('sha1').update(url).digest('hex').slice(0, 16)
+    const local =
+      variants[url] ||
+      (/\/Articles\/[a-f0-9]{20,}\./i.test(url) &&
+        variants['/feed/' + hash + '.' + url.split('.').pop().toLowerCase()])
+    if (local) {
+      result.thumb = '/media/compact/' + local + '-480.webp'
+      result.cover = '/media/compact/' + local + '-900.webp'
+    }
+  }
   if (row.text) result.text = html(row.text)
   if (row.name === null && row.text)
     result.name = sanitize(row.text.split('</p>')[0], { allowedTags: [] }).slice(0, 145)
@@ -64,16 +80,6 @@ const slugs = new Map()
 for (const [key, group] of Object.entries(store))
   if (/^(promo|news)\d*-ru$/.test(key))
     for (const item of group.list) slugs.set(item.id, item.slug || 'optikom')
-// Editorial metadata for the archived campaign. A changed promotion must be reviewed.
-function ended(row) {
-  if (row.id !== 23) return false
-  const copy = row.text || ''
-  return (
-    /30 (?:сентября 2026|sentyabrgacha)/i.test(copy) &&
-    copy.includes('2026') &&
-    Date.now() >= Date.parse('2026-10-01T00:00:00+05:00')
-  )
-}
 function archiveTitle(row, lang) {
   if (
     !/^(Уважаемые абоненты|Hurmatli abonentlar|Внимание[! .]*тех|Технические работы|Texnik ishlar)/i.test(
@@ -202,12 +208,14 @@ export default defineEventHandler(async (event) => {
   if (['tv', 'news', 'promo'].includes(kind)) query.page = n
   if (kind === 'job') headers['vacancy-id'] = String(n)
   if (kind.startsWith('banner')) headers.page = kind.slice(6)
-  const result = (await read(routes[kind], query, headers)) || store[key + '-' + lang] || store[key + '-ru']
+  const fetched = await read(routes[kind], query, headers)
+  const result = fetched || store[key + '-' + lang] || store[key + '-ru']
   if (kind.startsWith('banner') && !result) return []
   if (!result) throw createError({ statusCode: 404, statusMessage: 'Not found' })
-  if (lang === 'uz' && ['job', 'vacancy'].includes(kind)) {
+  if (kind === 'services') return { ...result, list: result.list.map((x) => service(normalize(x), lang)) }
+  if (['job', 'vacancy'].includes(kind)) {
     const localize = (job) => {
-      const role = rolesUz[job.id]
+      const role = lang === 'uz' && rolesUz[job.id]
       const ref = store['job' + job.id + '-uz']
       if (!role || job.name !== ref?.name) return normalize(job)
       return normalize({
@@ -216,7 +224,21 @@ export default defineEventHandler(async (event) => {
         text: job.text && job.text === ref.text ? role[1] : job.text,
       })
     }
-    return kind === 'job' ? localize(result) : { ...result, list: result.list.map(localize) }
+    if (kind === 'job') return localize(result)
+    return {
+      ...result,
+      list: await Promise.all(
+        result.list.map(async (x) => {
+          const job = localize(x)
+          const details = x.text
+            ? x
+            : fetched
+              ? await read(routes.job, { lang }, { 'vacancy-id': String(x.id) })
+              : store['job' + x.id + '-' + lang]
+          return { ...job, note: details?.id === x.id ? summary(localize(details)) : '' }
+        }),
+      ),
+    }
   }
   if (kind === 'story') {
     if (!result.id) throw createError({ statusCode: 404 })
@@ -240,11 +262,12 @@ export default defineEventHandler(async (event) => {
         name: sanitize(x.text.split('</p>')[0], { allowedTags: [] }).trim(),
         date: x.date,
       }))
-    const expired = ended(detail)
+    const { expired, ends } = period(detail)
     return {
       ...detail,
       name: (expired ? (lang === 'ru' ? 'Архив · ' : 'Arxiv · ') : '') + archiveTitle(detail, lang),
       expired,
+      ends,
       related,
       group,
       slug: result.slug || slugs.get(n) || 'optikom',
@@ -255,10 +278,18 @@ export default defineEventHandler(async (event) => {
   if (kind === 'promo' && result?.list)
     return {
       ...result,
-      list: result.list.map((x) => ({
-        ...normalize(x),
-        expired: ended(store['story' + x.id + '-' + lang] || x) && x.slug === 'welcome-x2',
-      })),
+      list: await Promise.all(
+        result.list.map(async (x) => {
+          const known = period(x)
+          const extra = known.ends
+            ? null
+            : fetched
+              ? await read('getArticleDetail/id=' + x.id, { lang })
+              : store['story' + x.id + '-' + lang]
+          const range = known.ends ? known : period({ ...x, ...extra })
+          return { ...normalize(x), ...range }
+        }),
+      ),
     }
   if (Array.isArray(result)) return result.map(normalize)
   if (result.list) return { ...result, list: result.list.map(normalize) }

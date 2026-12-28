@@ -1,12 +1,6 @@
 <script setup>
 const { t } = useSite()
-const notes = computed(() => ({
-  5: t('Дневная смена 6/1 · Сергелийский район', 'Kunduzgi smena 6/1 · Sergeli tumani'),
-  6: t('Ночная смена · 19:00–09:00', 'Tungi smena · 19:00–09:00'),
-  8: t('Гибкий график · до 8 млн сум', 'Moslashuvchan jadval · 8 mln so‘mgacha'),
-  9: t('График 6/1 · 8–15 млн сум', 'Jadval 6/1 · 8–15 mln so‘m'),
-}))
-const { data, error } = await useCatalog('vacancy')
+const { data, error, status } = await useCatalog('vacancy')
 useTitle('Вакансии', 'Vakansiyalar')
 </script>
 <template>
@@ -23,7 +17,10 @@ useTitle('Вакансии', 'Vakansiyalar')
       <h2>{{ t('Открытые позиции', 'Bo‘sh ish o‘rinlari') }}</h2>
       <b>{{ data?.list?.length }}</b>
     </div>
-    <p v-if="error" role="alert">
+    <p v-if="!data && status === 'pending'" class="loading-list" role="status">
+      {{ t('Загружаем вакансии…', 'Vakansiyalar yuklanmoqda…') }}
+    </p>
+    <p v-else-if="error" role="alert">
       {{
         t(
           'Не удалось загрузить вакансии. Повторите попытку позже.',
@@ -38,7 +35,7 @@ useTitle('Вакансии', 'Vakansiyalar')
       ><small>{{ String(i + 1).padStart(2, '0') }}</small>
       <div>
         <h3>{{ v.name }}</h3>
-        <p v-if="notes[v.id]">{{ notes[v.id] }}</p>
+        <p v-if="v.note">{{ v.note }}</p>
       </div>
       <span>{{ $t('utils.more') }} ↗</span></SiteLink
     >

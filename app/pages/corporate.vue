@@ -2,6 +2,11 @@
 const speed = ref(100)
 const pcs = ref(10)
 const backup = ref(false)
+// Standard SLA, based on the public Optikom Business estimate.
+const format = (n) => n.toLocaleString('ru-RU')
+const line = computed(() => speed.value * 10000)
+const support = computed(() => pcs.value * 50000)
+const total = computed(() => line.value + support.value + (backup.value ? 800000 : 0))
 const quote = computed(
   () =>
     t('Расчёт для офиса', 'Ofis uchun hisob') +
@@ -63,17 +68,22 @@ const { t } = useSite()
           >{{ t('Запросить расчёт', 'Hisob so‘rash') }} →</SiteLink
         >
       </div>
-      <div class="estimate">
-        <h3>{{ t('Пример расчёта', 'Hisob namunasi') }}</h3>
-        <p>{{ t('Линия 100 Мбит/с', '100 Mbit/s tarmoq') }} <b>1 000 000</b></p>
-        <p>{{ t('Обслуживание 10 ПК', '10 ta kompyuter xizmati') }} <b>500 000</b></p>
+      <div class="estimate" aria-live="polite">
+        <h3>{{ t('Ежемесячная смета', 'Oylik hisob') }}</h3>
+        <p>
+          {{ speed }} {{ t('Мбит/с', 'Mbit/s') }} <b>{{ format(line) }}</b>
+        </p>
+        <p>
+          {{ t('Обслуживание', 'Xizmat') }} · {{ pcs }} {{ t('ПК', 'kompyuter') }}
+          <b>{{ format(support) }}</b>
+        </p>
         <p v-if="backup">{{ t('Резервный канал', 'Zaxira kanal') }} <b>800 000</b></p>
-        <strong>{{ backup ? '2 300 000' : '1 500 000' }}</strong> {{ t('сум/мес.', 'so‘m/oy') }}
-        <p v-if="speed !== 100 || pcs !== 10" role="status">
+        <strong>{{ format(total) }}</strong> {{ t('сум в месяц с НДС', 'so‘m oyiga, QQS bilan') }}
+        <p>
           {{
             t(
-              'Для выбранной конфигурации нужен отдельный расчёт. Пример приведён для 100 Мбит/с и 10 ПК.',
-              'Tanlangan konfiguratsiya uchun alohida hisob kerak. Misol 100 Mbit/s va 10 ta kompyuter uchun.',
+              'Ориентировочная сумма для Standard. Итоговая цена зависит от обследования офиса.',
+              'Standard uchun taxminiy hisob. Yakuniy narx ofis tekshiruvidan so‘ng belgilanadi.',
             )
           }}
         </p>
