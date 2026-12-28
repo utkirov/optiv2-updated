@@ -333,6 +333,7 @@ try {
     await click('.past .story')
     await p.waitForSelector('.ended')
     await go('/services')
+    await p.locator('.extra .service-icon').nth(9).waitFor({ state: 'attached' })
     await click('.chooser button:nth-child(2)')
     await p.waitForURL('**/services?group=tv#service-list')
     await p.waitForFunction(() => document.querySelectorAll('.extra').length === 2)

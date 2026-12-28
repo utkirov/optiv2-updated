@@ -47,7 +47,7 @@ const items = computed(() =>
     </div>
     <div class="tiles three">
       <article class="surface extra" v-for="item in items" :key="item.id">
-        <img v-if="item.icon" :src="item.icon" loading="lazy" width="52" height="52" alt="" />
+        <ServiceIcon :name="Number(item.id)" />
         <h3>
           <SiteLink :to="'/service/' + item.id">{{ item.name }} ↗</SiteLink>
         </h3>

@@ -449,10 +449,8 @@ footer .brand {
   justify-items: start;
   gap: 18px;
 }
-.home-content .serviceInfo img {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
+.home-content .serviceInfo .service-icon {
+  --icon-size: 76px;
 }
 .home-content .serviceInfo p {
   margin: 0;

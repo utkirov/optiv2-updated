@@ -144,10 +144,8 @@ main:has(.inside) {
   gap: 16px;
   background: linear-gradient(155deg, var(--panel) 50%, var(--wash));
 }
-.inside .extra img {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
+.inside .extra .service-icon {
+  --icon-size: 56px;
 }
 .extra .description {
   line-height: 1.5;

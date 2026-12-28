@@ -480,7 +480,7 @@
                 service = i;
                 open('service')
               "
-              ><img :src="s" alt="" loading="lazy" /><strong>{{ names[i] }}</strong>
+              ><ServiceIcon :name="s" /><strong>{{ names[i] }}</strong>
               <svg
                 aria-hidden="true"
                 focusable="false"
@@ -644,7 +644,7 @@
         </button>
         <h2 id="modalTitle">{{ modalTitle }}</h2>
         <div v-if="modal === 'service'" class="serviceInfo">
-          <img :src="services[service]" alt="" />
+          <ServiceIcon :name="services[service]" />
           <p>{{ serviceText }}</p>
           <a class="btn" :href="localPath(serviceLinks[service])" @click="$refs.dialog.close()"
             >{{
@@ -980,6 +980,7 @@
   </div>
 </template>
 <script>
+import ServiceIcon from './ServiceIcon.vue'
 import HomeHero from './HomeHero.vue'
 
 const months = [1, 3, 6, 12]
@@ -988,7 +989,7 @@ const format = new Intl.NumberFormat('ru')
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
 export default defineComponent({
   name: 'HomeLanding',
-  components: { HomeHero },
+  components: { HomeHero, ServiceIcon },
   setup() {
     const { locale, live } = useSite()
     const { access: checkAccess } = useAccess()
@@ -1029,16 +1030,7 @@ export default defineComponent({
       offerVisible: true,
       accessError: false,
       districtError: false,
-      services: [
-        '/media/service-1.webp',
-        '/media/service-2.webp',
-        '/media/service-3.webp',
-        '/media/service-4.webp',
-        '/media/service-5.webp',
-        '/media/service-6.webp',
-        '/media/service-7.png',
-        '/media/service-8.webp',
-      ],
+      services: ['internet', 'home', 'camera', 'television', 'phone', 'media', 'rack', 'tools'],
       serviceLinks: [
         '#plans',
         '/home',

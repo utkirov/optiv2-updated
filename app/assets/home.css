@@ -389,12 +389,12 @@
 }
 .home-content .btn svg,
 .home-content .link svg,
-.home-content .services svg {
+.home-content .services .lucide {
   transition: transform 0.3s;
 }
 .home-content .btn:hover svg,
 .home-content .link:hover svg,
-.home-content .services a:hover svg {
+.home-content .services a:hover .lucide {
   transform: translateX(3px);
 }
 .home-content .copy > * {
@@ -897,20 +897,13 @@
   font-size: clamp(16px, 1.4vw, 23px);
   letter-spacing: -0.03em;
 }
-.home-content .services img {
-  height: 68px;
-  width: 80px;
-  object-fit: contain;
-  object-position: left;
-  transition: transform 0.5s var(--ease);
-}
-.home-content .services a:hover img {
-  transform: translateY(-4px) rotate(-6deg) scale(1.12);
+.home-content .services .service-icon {
+  --icon-size: 68px;
 }
 .home-content .services strong {
   font-weight: 600;
 }
-.home-content .services svg {
+.home-content .services .lucide {
   position: absolute;
   top: 22px;
   right: 22px;
@@ -1253,13 +1246,12 @@
   .home-content .services a {
     padding: 18px;
   }
-  .home-content .services svg {
+  .home-content .services .lucide {
     right: 14px;
     top: 14px;
   }
-  .home-content .services img {
-    width: 52px;
-    height: 50px;
+  .home-content .services .service-icon {
+    --icon-size: 52px;
   }
   .home-content .wall {
     width: 69%;
