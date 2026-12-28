@@ -46,6 +46,10 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: process.env.VERCEL === '1' ? 'vercel' : 'node-server',
+    // Vercel disables require(ESM). Bundle the CommonJS sanitizer and its ESM parser together.
+    externals: {
+      inline: ['sanitize-html', 'htmlparser2', 'launder', 'domhandler', 'domutils', 'dom-serializer', 'domelementtype', 'entities'],
+    },
     compressPublicAssets: { gzip: true, brotli: true },
   },
   routeRules: {
