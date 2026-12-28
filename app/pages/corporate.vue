@@ -2,7 +2,6 @@
 const speed = ref(100)
 const pcs = ref(10)
 const backup = ref(false)
-// Standard SLA, based on the public Optikom Business estimate.
 const format = (n) => n.toLocaleString('ru-RU')
 const line = computed(() => speed.value * 10000)
 const support = computed(() => pcs.value * 50000)

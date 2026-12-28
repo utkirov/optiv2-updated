@@ -5,6 +5,17 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
+import { periods, tariffPrice, tariffSpeed } from '../shared/tariffs.js'
+import { formatPhone } from '../app/utils/contact.js'
+
+assert.deepEqual(periods.map(months => tariffPrice(185000, months)), [185000, 175750, 157250, 129500])
+assert.equal(tariffPrice(185000, 12, true), 1554000)
+assert.throws(() => tariffPrice(185000, 2), RangeError)
+assert.equal(tariffSpeed({ fulltime: true, speed: 100 }), 100)
+assert.equal(tariffSpeed({ night_speed: 200, daytime_speed: 100 }), '200 / 100')
+assert.equal(formatPhone('+998(00)-000-00-00'), '+998 00 000 00 00')
+assert.equal(formatPhone(''), '')
+
 const db = JSON.parse(readFileSync('server/data/catalog.json', 'utf8'))
 const posts = []
 const { period, service } = await import('../server/data/editorial.js')
@@ -404,7 +415,6 @@ try {
     console.log('Browser passed', width)
     await p.close()
   }
-  // Simulate a new catalog response after one polling interval.
   const tab = await b.newPage({ reducedMotion: 'reduce' })
   await tab.clock.install()
   await tab.route('https://**/*', (r) => r.abort())

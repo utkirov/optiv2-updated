@@ -1,3 +1,5 @@
+import { periods, tariffName, tariffPrice, tariffSpeed } from '../../shared/tariffs.js'
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   if (String(config.public.submitForms) !== 'true')
@@ -52,12 +54,11 @@ export default defineEventHandler(async (event) => {
       endpoint = 'send-ticket'
       field('tariff_name', 70)
       check(
-        [1, 3, 6, 12].includes(input.period) &&
+        periods.includes(input.period) &&
           Number.isSafeInteger(input.price) &&
           input.price > 0 &&
           /^[0-9 /]{1,15}$/.test(input.daytime_speed),
       )
-      // Validate the quoted price against the operator immediately before submitting.
       if (String(config.liveCatalog) === 'true') {
         const response = await $fetch(config.apiBase + '/web/new/tariffs', {
           headers: { lang: lang === 'uz' ? 'uz' : 'ru' },
@@ -66,13 +67,11 @@ export default defineEventHandler(async (event) => {
         }).catch(() => null)
         const plans = response?.data?.list?.find((group) => group.name === 'OptiPrime')?.tariffs
         if (!Array.isArray(plans)) throw createError({ statusCode: 503 })
-        const plan = plans.find((item) => 'OptiPrime ' + item.name === body.tariff_name)
-        const discount = { 1: 0, 3: 0.05, 6: 0.15, 12: 0.3 }[input.period]
-        const speed = plan?.fulltime ? plan.speed : plan?.night_speed + ' / ' + plan?.daytime_speed
+        const plan = plans.find((item) => tariffName(item) === body.tariff_name)
         if (
           !plan ||
-          Math.round(plan.price * (1 - discount)) !== input.price ||
-          speed !== input.daytime_speed
+          tariffPrice(plan.price, input.period) !== input.price ||
+          tariffSpeed(plan) !== input.daytime_speed
         )
           throw createError({ statusCode: 409, statusMessage: 'Tariff changed' })
       }
@@ -89,7 +88,7 @@ export default defineEventHandler(async (event) => {
       body.tariff_id = ''
       if (input.tariff_name) {
         field('tariff_name', 70)
-        check([1, 3, 6, 12].includes(input.period))
+        check(periods.includes(input.period))
         body.period = input.period
       }
     } else {

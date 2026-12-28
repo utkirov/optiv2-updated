@@ -10,7 +10,6 @@ export function useSite() {
   }
   return { locale, uz, t, translate, setLocale, live, localPath }
 }
-// Keep only public responses for fast back/forward navigation in the same tab.
 const recent = import.meta.client ? new Map() : null
 const inflight = import.meta.client ? new Map() : null
 function remember(id, value) {
@@ -63,7 +62,6 @@ export function useCatalog(kind) {
     query,
     key,
     deep: false,
-    // SSR still includes these lists. Client navigation can paint the page before they arrive.
     lazy:
       String(toValue(kind)).startsWith('banner') || ['vacancy', 'team', 'packages'].includes(toValue(kind)),
     getCachedData(id, app, ctx) {

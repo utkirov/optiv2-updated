@@ -121,25 +121,8 @@ header button {
   min-height: 44px;
 }
 .cab:hover,
-.theme:hover,
-.fly a:hover {
+.theme:hover {
   background: var(--wash);
-}
-.fly {
-  position: absolute;
-  display: grid;
-  padding: 8px;
-  top: calc(100% + 14px);
-  left: -15px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  border-radius: 18px;
-  min-width: 195px;
-}
-.fly a {
-  padding: 12px 16px;
-  border-radius: 12px;
 }
 .burger,
 .smallNav {
@@ -325,11 +308,6 @@ footer .brand {
     text-align: left;
     padding: 11px 8px;
     font-size: 16px;
-  }
-  .fly {
-    position: static;
-    box-shadow: none;
-    background: var(--wash);
   }
   .columns {
     grid-template-columns: repeat(3, 1fr);

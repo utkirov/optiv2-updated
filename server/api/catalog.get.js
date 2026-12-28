@@ -5,7 +5,6 @@ import store from '../data/catalog.json'
 import home from '../data/home.json'
 import sanitize from 'sanitize-html'
 
-// Editorial fallbacks are scoped to known archive records. Never replace a supplied Uzbek translation.
 const archiveUz = {
   24: '<p>Hurmatli abonentlar!</p><p>Sergeli 8 hududida magistral kabel uzilgani sababli Sergeli 8, Sergeli 8a va Yangi Sergeli mavzelarida internet va IPTV xizmatlari ishlamayapti. Avariya brigadasi kabelni tiklamoqda. Barcha xizmatlar kun davomida tiklanadi.</p><p>Noqulaylik uchun uzr so‘raymiz va tushunganingiz uchun rahmat. Optikom ma’muriyati.</p>',
   25: '<p>Hurmatli Optikom abonentlari!</p><p>Tarmoqni modernizatsiya qilish ishlari tufayli 2024-yil 12-yanvar kuni soat 01:00 dan 06:00 gacha internet va IPTV xizmatlari qisqa muddatga yoki to‘liq uzilishi mumkin.</p><p>Tushunganingiz uchun rahmat!</p>',
@@ -58,7 +57,6 @@ function normalize(row) {
   const result = { ...row }
   for (const field of ['poster', 'icon', 'image']) if (row[field]) result[field] = secure(row[field])
   if (row.poster) {
-    // Static thumbnails are only used for matching content-addressed CMS URLs.
     const url = result.poster.replace(/^https:\/\//, 'http://')
     const hash = createHash('sha1').update(url).digest('hex').slice(0, 16)
     const local =
@@ -75,7 +73,6 @@ function normalize(row) {
     result.name = sanitize(row.text.split('</p>')[0], { allowedTags: [] }).slice(0, 145)
   return result
 }
-// Only public GET responses are shared, never forms or network access checks.
 const slugs = new Map()
 for (const [key, group] of Object.entries(store))
   if (/^(promo|news)\d*-ru$/.test(key))
@@ -122,7 +119,6 @@ async function readPublic(base, path, query, headers) {
       .finally(() => pending.delete(id))
     pending.set(id, request)
   }
-  // Refresh slow public listings in the background. Revalidate prices, details and addresses before use.
   if (
     old &&
     Date.now() - old.time < 120000 &&

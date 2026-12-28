@@ -1,4 +1,3 @@
-// One-off asset preparation. Uses existing local artwork only.
 import sharp from 'sharp'
 import fs from 'node:fs'
 const store = JSON.parse(fs.readFileSync('server/data/catalog.json'))

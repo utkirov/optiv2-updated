@@ -1685,11 +1685,6 @@
 .home-content .gauge {
   touch-action: pan-y pinch-zoom;
 }
-.home-content .fixed.hide {
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(12px);
-}
 .home-content .fixed {
   transition:
     opacity 0.2s,
@@ -1711,11 +1706,6 @@
 }
 .home-content .ad p {
   white-space: normal;
-}
-.home-content .slide-off .art,
-.home-content .slide-off .art span:after,
-.home-content .slide-off .spark {
-  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-content .offer li svg path,
@@ -1777,8 +1767,6 @@
   .home-content .ctas .btn {
     letter-spacing: -0.02em;
   }
-}
-@media (min-width: 971px) {
 }
 .home-content .read-price {
   position: absolute;

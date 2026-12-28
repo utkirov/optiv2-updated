@@ -59,44 +59,9 @@
         </p>
         <div class="ctas">
           <a class="btn" href="#plans"
-            >{{ t('Выбрать тариф', 'Tarif tanlash') }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-down"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 5v14" />
-              <path d="m19 12-7 7-7-7" />
-            </svg> </a
+            >{{ t('Выбрать тариф', 'Tarif tanlash') }} <SiteIcon name="arrow-down" /> </a
           ><a href="#coverage" class="btn alt">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-map-pin"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
-              />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
+            <SiteIcon name="map-pin" />
             {{ t('Проверить адрес', 'Manzilni tekshirish') }}</a
           >
         </div>
@@ -113,79 +78,33 @@
           :target="!ad.url.startsWith('http') ? '_self' : '_blank'"
           rel="noopener"
           >{{ label(ad) }}
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            class="lucide lucide-arrow-up-right"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M7 7h10v10" />
-            <path d="M7 17 17 7" />
-          </svg>
+          <SiteIcon name="arrow-up-right" />
         </a>
       </div>
-      <img :src="secure(ad.poster)" alt="" />
+      <img :src="mediaUrl(ad.poster)" alt="" />
     </div>
-    <div v-if="banners.length" class="deck row">
+    <div v-if="items.length" class="deck row">
       <button @click="step(-1)" :aria-label="t('Назад', 'Oldingi')">
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          class="lucide lucide-chevron-left"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m15 18-6-6 6-6" />
-        </svg>
+        <SiteIcon name="chevron-left" />
       </button>
       <button
         class="dot"
-        v-for="i in banners.length + 1"
+        v-for="i in items.length + 1"
         :key="i"
         @click="slideTo(i - 1)"
         :aria-label="
           i === 1
             ? t('Главная', 'Asosiy')
-            : lang && banners[i - 2].uzName
-              ? banners[i - 2].uzName
-              : banners[i - 2].name
+            : lang && items[i - 2].uzName
+              ? items[i - 2].uzName
+              : items[i - 2].name
         "
         :aria-pressed="String(i - 1 === slide)"
       >
         <i></i>
       </button>
       <button @click="step(1)" :aria-label="t('Вперёд', 'Keyingi')">
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          class="lucide lucide-chevron-right"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m9 18 6-6-6-6" />
-        </svg>
+        <SiteIcon name="chevron-right" />
       </button>
       <button
         class="pause"
@@ -193,43 +112,9 @@
         @click="paused = !paused"
         :aria-label="paused ? t('Продолжить', 'Davom etish') : t('Пауза', 'Pauza')"
       >
-        <span v-show="!paused">
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            class="lucide lucide-pause"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="14" y="3" width="5" height="18" rx="1" />
-            <rect x="5" y="3" width="5" height="18" rx="1" />
-          </svg> </span
+        <span v-show="!paused"> <SiteIcon name="pause" /> </span
         ><span v-show="paused">
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            class="lucide lucide-play"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
-            />
-          </svg>
+          <SiteIcon name="play" />
         </span>
       </button>
     </div>
@@ -241,8 +126,8 @@ export default defineComponent({
   name: 'HomeHero',
   emits: ['pause-change'],
   setup() {
-    const { locale } = useSite()
-    return { locale, localPath:useSite().localPath }
+    const { t, uz: lang, localPath } = useSite()
+    return { t, lang, localPath, mediaUrl }
   },
   props: {
     items: { type: Array, required: true },
@@ -250,19 +135,15 @@ export default defineComponent({
     blocked: Boolean,
   },
   data() {
-    return { banners: this.items, slide: 0, paused: false, reduced: false, visible: false }
+    return { slide: 0, paused: false, reduced: false, visible: false }
   },
   computed: {
     ad() {
-      return this.banners[this.slide - 1]
-    },
-    lang() {
-      return this.locale === 'uz' ? 1 : 0
+      return this.items[this.slide - 1]
     },
   },
   watch: {
     items(next) {
-      this.banners = next
       if (this.slide > next.length) this.slide = 0
       this.$nextTick(this.sync)
     },
@@ -299,7 +180,6 @@ export default defineComponent({
     this.resize = new ResizeObserver(this.resizeScene)
     this.resize.observe(this.$refs.hero)
     document.addEventListener('visibilitychange', this.sync)
-    this.banners = this.items
     this.schedule()
   },
   beforeUnmount() {
@@ -313,12 +193,6 @@ export default defineComponent({
     this.pulses.forEach((animation) => animation.cancel())
   },
   methods: {
-    t(ru, uz) {
-      return this.lang ? uz : ru
-    },
-    secure(url) {
-      return (url || '').replace(/^http:\/\/admin\.optikom\.uz\//, 'https://admin.optikom.uz/')
-    },
     safeUrl(url) {
       if (/^\/(?!\/)/.test(url) || url === '#coverage') return url
       try {
@@ -355,7 +229,7 @@ export default defineComponent({
       this.schedule()
     },
     step(d) {
-      const n = this.banners.length + 1
+      const n = this.items.length + 1
       this.slideTo((this.slide + d + n) % n)
     },
     stop() {
@@ -368,7 +242,7 @@ export default defineComponent({
     schedule() {
       this.stop()
       if (
-        this.banners.length &&
+        this.items.length &&
         this.visible &&
         !this.reduced &&
         !this.paused &&
@@ -456,8 +330,7 @@ export default defineComponent({
             q = path.getPointAtLength((len * (n + 0.1)) / 24)
           const angle = Math.atan2((q.y - p.y) * h, (q.x - p.x) * w)
           return {
-            transform:
-              'translate3d(' + (p.x * w - 19) + 'px,' + p.y * h + 'px,0) rotate(' + angle + 'rad)',
+            transform: 'translate3d(' + (p.x * w - 19) + 'px,' + p.y * h + 'px,0) rotate(' + angle + 'rad)',
             opacity: cap((390 - p.y) / 55, 0, 1),
           }
         })

@@ -18,13 +18,11 @@
 .inside h1 {
   scroll-margin-top: 105px;
 }
-[data-theme='dark'] .brand,
-[data-theme='dark'] .whiteLogo {
+[data-theme='dark'] .brand {
   background: transparent;
   padding: 0;
 }
-[data-theme='dark'] .brand img,
-[data-theme='dark'] .whiteLogo {
+[data-theme='dark'] .brand img {
   content: url('/media/optikom-dark.svg');
 }
 .home-content .order .upfront {
@@ -155,35 +153,6 @@ main:has(.inside) {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
-.ask-service,
-.contact-actions a {
-  display: inline-flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  font-weight: 550;
-  color: var(--blue);
-}
-.contact-actions {
-  display: flex;
-  gap: 22px;
-  flex-wrap: wrap;
-  margin: -10px 0 24px;
-}
-.contact-cards .surface {
-  position: relative;
-  padding-top: 35px;
-}
-.contact-cards .surface:before {
-  content: '';
-  position: absolute;
-  top: 18px;
-  width: 24px;
-  height: 4px;
-  border-radius: 5px;
-  background: var(--blue);
-}
 .inside .inquiry {
   background: linear-gradient(120deg, var(--panel) 25%, var(--wash));
   margin-top: 42px;
@@ -262,25 +231,6 @@ main:has(.inside) {
   }
   .home-content .coverage-only > .link {
     width: 100%;
-  }
-  .inside .contact-actions {
-    gap: 4px 16px;
-    margin-bottom: 14px;
-    font-size: 15px;
-  }
-  .inside .contact-cards {
-    gap: 10px;
-  }
-  .inside .contact-cards .surface {
-    padding: 16px 18px 16px 32px;
-  }
-  .inside .contact-cards .surface:before {
-    width: 4px;
-    left: 15px;
-    height: 25px;
-  }
-  .inside .contact-cards p {
-    margin-top: 5px;
   }
   .inside .inquiry {
     margin-top: 26px;

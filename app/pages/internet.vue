@@ -9,7 +9,6 @@ const entry = computed(
       .sort((a, b) => Number(a.price) - Number(b.price))[0],
 )
 const topSpeed = computed(() => Math.max(...(data.value?.plans || []).map((p) => Number(p.speed) || 0)))
-// Fixed positions keep the server and browser geometry identical.
 const strands = Array.from({ length: 76 }, (_, i) => {
   const v = i / 75
   const x = Math.round(64 + 218 * v + ((i * 79) % 157) + 62 * Math.sin(i * 1.6))

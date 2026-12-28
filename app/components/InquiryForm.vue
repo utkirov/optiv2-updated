@@ -15,10 +15,7 @@ onMounted(() => {
   if (!props.job) draft.value = ''
 })
 function mask(e) {
-  const n = e.target.value.replace(/\D/g, '').replace(/^998/, '').slice(0, 9)
-  phone.value = n
-    ? '+998 ' + [n.slice(0, 2), n.slice(2, 5), n.slice(5, 7), n.slice(7)].filter(Boolean).join(' ')
-    : ''
+  phone.value = formatPhone(e.target.value)
   e.target.value = phone.value
 }
 async function submit() {
@@ -58,11 +55,7 @@ async function submit() {
   }
   busy.value = true
   try {
-    const response = await $fetch('/api/request', {
-      method: 'POST',
-      query: { kind: props.job ? 'job' : 'help', lang: locale.value },
-      body,
-    })
+    const response = await sendInquiry(props.job ? 'job' : 'help', locale.value, body)
     result.value = response.message || t('Спасибо! Обращение отправлено.', 'Rahmat! Murojaat yuborildi.')
     name.value = phone.value = message.value = ''
     files.value = []

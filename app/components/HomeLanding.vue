@@ -17,9 +17,8 @@
     </p>
     <section v-if="!coverageOnly" class="plans wrap" id="plans">
       <h2>{{ t('Выберите скорость', 'Tezlikni tanlang') }}</h2>
-      <div v-if="p" class="quick-price">{{money(monthPrice)}} {{unit}} · {{speed(p)}} {{mb}}</div>
-      <p v-if="loading">{{ t('Загрузка тарифов…', 'Tariflar yuklanmoqda…') }}</p>
-      <button v-else-if="!plans.length" class="link" @click="loadPlans">
+      <div v-if="p" class="quick-price">{{ money(monthPrice) }} {{ unit }} · {{ speed(p) }} {{ mb }}</div>
+      <button v-if="!plans.length" class="link" @click="loadPlans">
         {{ t('Тарифы недоступны. Повторить', 'Tariflar mavjud emas. Qayta urinish') }}</button><template
         v-if="p"
         ><div
@@ -57,7 +56,8 @@
               v-for="(item, i) in plans"
               :key="i"
               :aria-pressed="String(i === sel)"
-              :disabled="!interactive" @click="choose(i)"
+              :disabled="!interactive"
+              @click="choose(i)"
               @keydown.left.prevent="arrow(i, -1)"
               @keydown.right.prevent="arrow(i, 1)"
               :style="{ '--y': arc(i).y + '%' }"
@@ -67,13 +67,34 @@
             </button>
           </div>
         </div>
-        <div v-if="!p.fulltime" class="quote-line" aria-live="polite"><span>{{p.fulltime ? (speed(p)+' '+mb) : p.night_speed+' '+mb+' · '+p.nighttime+' / '+p.daytime_speed+' '+mb+' · '+p.daytime}}</span></div>
-        <div class="duration-picker"  role="group" :aria-label="t('Период оплаты','To‘lov muddati')">
-          <button type="button" v-for="(n,i) in [1,3,6,12]" :key="n" :disabled="!interactive" :aria-pressed="period===i" @click="period=i">
-            {{ n }} {{ t('мес.', 'oy') }} <small v-if="i">−{{ [0,5,15,30][i] }}%</small>
+        <div v-if="!p.fulltime" class="quote-line" aria-live="polite">
+          <span>{{
+            p.night_speed +
+            ' ' +
+            mb +
+            ' · ' +
+            p.nighttime +
+            ' / ' +
+            p.daytime_speed +
+            ' ' +
+            mb +
+            ' · ' +
+            p.daytime
+          }}</span>
+        </div>
+        <div class="duration-picker" role="group" :aria-label="t('Период оплаты', 'To‘lov muddati')">
+          <button
+            type="button"
+            v-for="(n, i) in periods"
+            :key="n"
+            :disabled="!interactive"
+            :aria-pressed="period === i"
+            @click="period = i"
+          >
+            {{ n }} {{ t('мес.', 'oy') }} <small v-if="i">−{{ discounts[i] }}%</small>
           </button>
         </div>
-        <article class="offer glass"  aria-live="polite">
+        <article class="offer glass" aria-live="polite">
           <div class="product-name">
             <h3>{{ p.fullName }}</h3>
             <span v-if="p.fulltime"
@@ -87,60 +108,15 @@
           </div>
           <ul :key="sel">
             <li>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-check"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
+              <SiteIcon name="check" />
               {{ t('Безлимитный интернет', 'Cheksiz internet') }} · GPON / FTTx
             </li>
             <li>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-check"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              <SiteLink class="pack-link" :to="'/tv?plan='+sel+'#packages'" >{{ tv }} ↗</SiteLink>
+              <SiteIcon name="check" />
+              <SiteLink class="pack-link" :to="'/tv?plan=' + sel + '#packages'">{{ tv }} ↗</SiteLink>
             </li>
             <li>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-check"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
+              <SiteIcon name="check" />
               TAS-IX · {{ p.tasix_speed }} {{ mb }}
             </li>
           </ul>
@@ -151,78 +127,25 @@
                 >{{ money(monthPrice) }}</span
               >
               <small>{{ unit }}</small>
-              <small class="upfront" v-if="period">{{ t('За весь срок','Jami') }} · {{ money(total) }} {{t('сум','so‘m')}}</small>
+              <small class="upfront" v-if="period"
+                >{{ t('За весь срок', 'Jami') }} · {{ money(total) }} {{ t('сум', 'so‘m') }}</small
+              >
             </div>
             <button class="btn" :disabled="!interactive" @click="open('plan')">
               {{ t('Подключить', 'Ulanish') }}
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-arrow-right"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
+              <SiteIcon name="arrow-right" />
             </button>
           </div>
         </article>
         <div class="bottom row">
           <button class="link" @click="open('quiz')">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-sliders-horizontal"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M10 5H3" />
-              <path d="M12 19H3" />
-              <path d="M14 3v4" />
-              <path d="M16 17v4" />
-              <path d="M21 12h-9" />
-              <path d="M21 19h-5" />
-              <path d="M21 5h-7" />
-              <path d="M8 10v4" />
-              <path d="M8 12H3" />
-            </svg>
+            <SiteIcon name="sliders-horizontal" />
             {{ t('Помочь с выбором?', 'Tarif tanlashda yordam') }}</button
           ><button class="link compare" @click="open('compare')">
             {{ t('Сравнить тарифы', 'Tariflarni solishtirish') }}</button
           ><button class="link" @click="open('terms')">
             {{ t('Условия подписки', 'Obuna shartlari') }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-up-right"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M7 7h10v10" />
-              <path d="M7 17 17 7" />
-            </svg>
+            <SiteIcon name="arrow-up-right" />
           </button>
         </div>
       </template>
@@ -232,67 +155,9 @@
       ><section class="twos wrap block">
         <article v-if="!coverageOnly" class="quiz panel rise">
           <div class="bubbles" aria-hidden="true">
-            <i>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-wifi"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 20h.01" />
-                <path d="M2 8.82a15 15 0 0 1 20 0" />
-                <path d="M5 12.859a10 10 0 0 1 14 0" />
-                <path d="M8.5 16.429a5 5 0 0 1 7 0" />
-              </svg> </i
+            <i> <SiteIcon name="wifi" /> </i><i> <SiteIcon name="gamepad-2" /> </i
             ><i>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-gamepad-2"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="6" x2="10" y1="11" y2="11" />
-                <line x1="8" x2="8" y1="9" y2="13" />
-                <line x1="15" x2="15.01" y1="12" y2="12" />
-                <line x1="18" x2="18.01" y1="10" y2="10" />
-                <path
-                  d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"
-                />
-              </svg> </i
-            ><i>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-tv"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m17 2-5 5-5-5" />
-                <rect width="20" height="15" x="2" y="7" rx="2" />
-              </svg>
+              <SiteIcon name="tv" />
             </i>
           </div>
           <h2>{{ t('Какой тариф вам подойдёт?', 'Qaysi tarif sizga mos?') }}</h2>
@@ -306,80 +171,71 @@
           </p>
           <button class="btn alt" @click="open('quiz')">
             {{ t('Подобрать тариф', 'Tarif tanlash') }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-right"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
+            <SiteIcon name="arrow-right" />
           </button>
         </article>
         <article class="panel geo rise" id="coverage" :class="{ 'coverage-only': coverageOnly }">
-          <DistrictAtlas v-if="coverageOnly" :districts="districts" :selected="district" @pick="pickDistrict"/>
+          <DistrictAtlas
+            v-if="coverageOnly"
+            :districts="districts"
+            :selected="district"
+            @pick="pickDistrict"
+          />
           <div class="geo-fields">
-          <component :is="coverageOnly?'h1':'h2'">{{ t('Зона покрытия', 'Qamrov hududi') }}</component>
-          <div v-if="coverageOnly" class="address-picker">
-            <p class="place-note">{{t('Ташкент · Оператор проверит возможность подключения и свяжется с вами.','Toshkent · Operator ulanish imkoniyatini tekshiradi va siz bilan bog‘lanadi.')}}</p>
-            <label>{{ t('Район', 'Tuman') }}
-              <select v-model="district" @change="loadStreets">
-                <option disabled value="">{{ t('Выберите район','Tumanni tanlang') }}</option>
-                <option v-for="d in districts" :key="d.id" :value="d.id">{{ t(d.name,d.uz) }}</option>
-              </select>
-            </label>
-            <label>{{ t('Улица или массив', 'Ko‘cha yoki mavze') }}
-              <select v-model="street" :disabled="!streets.length" @change="open('address')">
-                <option disabled value="">{{ t('Выберите улицу','Ko‘chani tanlang') }}</option>
-                <option v-for="s in streets" :key="s" :value="s">{{ s }}</option>
-              </select>
-            </label>
-          </div>
-          <p v-else>{{ t('Ташкент · Выберите район на схеме', 'Toshkent · Sxemada tumanni tanlang') }}</p>
-          <p v-if="coverageOnly && loadingStreets" role="status">{{ t('Загружаем улицы…','Ko‘chalar yuklanmoqda…') }}</p>
-          <a v-if="coverageOnly" class="address-help" href="tel:+998787770001">{{t('Нет района или улицы? Позвоните','Tuman yoki ko‘cha yo‘qmi? Qo‘ng‘iroq qiling')}} +998 78 777 00 01</a>
-          <button v-if="districtError"  class="link" @click="loadDistricts">
-            {{ t('Повторить загрузку районов', 'Tumanlarni qayta yuklash') }}
-          </button>
-          <div v-if="!coverageOnly" class="districts">
+            <component :is="coverageOnly ? 'h1' : 'h2'">{{
+              t('Зона покрытия', 'Qamrov hududi')
+            }}</component>
+            <div v-if="coverageOnly" class="address-picker">
+              <p class="place-note">
+                {{
+                  t(
+                    'Ташкент · Оператор проверит возможность подключения и свяжется с вами.',
+                    'Toshkent · Operator ulanish imkoniyatini tekshiradi va siz bilan bog‘lanadi.',
+                  )
+                }}
+              </p>
+              <label
+                >{{ t('Район', 'Tuman') }}
+                <select v-model="district" @change="loadStreets">
+                  <option disabled value="">{{ t('Выберите район', 'Tumanni tanlang') }}</option>
+                  <option v-for="d in districts" :key="d.id" :value="d.id">{{ t(d.name, d.uz) }}</option>
+                </select>
+              </label>
+              <label
+                >{{ t('Улица или массив', 'Ko‘cha yoki mavze') }}
+                <select v-model="street" :disabled="!streets.length" @change="open('address')">
+                  <option disabled value="">{{ t('Выберите улицу', 'Ko‘chani tanlang') }}</option>
+                  <option v-for="s in streets" :key="s" :value="s">{{ s }}</option>
+                </select>
+              </label>
+            </div>
+            <p v-else>{{ t('Ташкент · Выберите район на схеме', 'Toshkent · Sxemada tumanni tanlang') }}</p>
+            <p v-if="coverageOnly && loadingStreets" role="status">
+              {{ t('Загружаем улицы…', 'Ko‘chalar yuklanmoqda…') }}
+            </p>
+            <a v-if="coverageOnly" class="address-help" href="tel:+998787770001"
+              >{{
+                t('Нет района или улицы? Позвоните', 'Tuman yoki ko‘cha yo‘qmi? Qo‘ng‘iroq qiling')
+              }}
+              +998 78 777 00 01</a
+            >
+            <div v-if="!coverageOnly" class="districts">
+              <button
+                v-for="(d, i) in districts"
+                :key="d.id"
+                @click="openAddress(d.id)"
+                :class="'area' + i"
+              >
+                {{ t(d.name, d.uz) }}
+              </button>
+            </div>
             <button
-              v-for="(d, i) in districts"
-              :key="d.id"
-              @click="openAddress(d.id)"
-              :class="'area' + i"
+              class="link"
+              @click="coverageOnly && street ? open('address') : openAddress(coverageOnly ? district : '')"
             >
-              {{ t(d.name, d.uz) }}
+              {{ t('Проверить адрес', 'Manzilni tekshirish') }}
+              <SiteIcon name="arrow-right" />
             </button>
-          </div>
-          <button class="link" @click="coverageOnly && street ? open('address') : openAddress(coverageOnly ? district : '')">
-            {{ t('Проверить адрес', 'Manzilni tekshirish') }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-right"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </button>
           </div>
         </article>
       </section>
@@ -387,9 +243,6 @@
         ><section id="cinema" class="cinema block" ref="movie">
           <div class="wrap">
             <div class="cinecopy rise">
-              <button v-if="accessError" class="link" role="alert" @click="access()">
-                {{ t('Не удалось проверить доступ. Повторить', 'Kirish tekshirilmadi. Qayta urinish') }}
-              </button>
               <img src="/media/optimedia.svg" alt="Optimedia" />
               <h2>{{ t('Вечер у экрана', 'Kino oqshomi') }}</h2>
               <p>
@@ -402,66 +255,16 @@
               </p>
               <SiteLink class="btn" to="/optimedia">
                 {{ t('Открыть Optimedia', 'Optimedia’ni ochish') }}
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  class="lucide lucide-play"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path
-                    d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
-                  />
-                </svg></SiteLink
+                <SiteIcon name="play" /></SiteLink
               ><SiteLink class="link" to="/tv"
                 >{{ t('Список каналов', 'Kanallar ro‘yxati') }}
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  class="lucide lucide-arrow-up-right"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M7 7h10v10" />
-                  <path d="M7 17 17 7" />
-                </svg>
+                <SiteIcon name="arrow-up-right" />
               </SiteLink>
             </div>
             <div class="wall" ref="posters">
               <button v-for="(film, i) in films" :key="i" :aria-label="film.name" @click="access(film)">
-                <img :src="secure(film.poster)" :alt="film.name" loading="lazy" /><span>
-                  <svg
-                    aria-hidden="true"
-                    focusable="false"
-                    class="lucide lucide-play"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
-                    />
-                  </svg>
+                <img :src="mediaUrl(film.poster)" :alt="film.name" loading="lazy" /><span>
+                  <SiteIcon name="play" />
                   {{ film.name }}</span
                 >
               </button>
@@ -471,12 +274,27 @@
         <section id="services" class="wrap block">
           <h2>{{ t('Услуги Optikom', 'Optikom xizmatlari') }}</h2>
           <div class="services">
-            <div class="service-route" v-for="(s,i) in services" :key="s">
-              <ServiceIcon :name="s"/>
-              <SiteLink :to="serviceLinks[i]"><strong>{{names[i]}}</strong></SiteLink>
-              <button type="button" aria-haspopup="dialog" :aria-label="t('Об услуге','Xizmat haqida')+' · '+names[i]" @click="service=i;open('service')">
-                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor">
-                  <circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6.5v2"/>
+            <div class="service-route" v-for="(s, i) in services" :key="s">
+              <ServiceIcon :name="s" />
+              <SiteLink :to="serviceLinks[i]"
+                ><strong>{{ names[i] }}</strong></SiteLink
+              >
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                :aria-label="t('Об услуге', 'Xizmat haqida') + ' · ' + names[i]"
+                @click="showService(i)"
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 10v7M12 6.5v2" />
                 </svg>
               </button>
             </div>
@@ -496,23 +314,7 @@
             <details name="home-faq" v-for="(q, i) in faq" :key="i">
               <summary>
                 {{ q[0] }}
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  class="lucide lucide-plus"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="M12 5v14" />
-                </svg>
+                <SiteIcon name="plus" />
               </summary>
               <p>{{ q[1] }}</p>
             </details>
@@ -531,65 +333,16 @@
             </p>
           </div>
           <a class="link" href="tel:+998787770001">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-phone"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
-              />
-            </svg>
+            <SiteIcon name="phone" />
             +998 78 777 00 01</a
           ><button class="btn" @click="open('help')">
             {{ t('Написать нам', 'Bizga yozing') }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-up-right"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M7 7h10v10" />
-              <path d="M7 17 17 7" />
-            </svg>
+            <SiteIcon name="arrow-up-right" />
           </button>
         </section> </template></template
     ><button v-if="p && !modal && !offerVisible && pastPlans" class="fixed btn" @click="open('plan')">
       {{ t('Подключить', 'Ulanish') }} {{ p.fullName }}
-      <svg
-        aria-hidden="true"
-        focusable="false"
-        class="lucide lucide-arrow-right"
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
-      </svg>
+      <SiteIcon name="arrow-right" />
     </button>
     <dialog
       ref="dialog"
@@ -605,29 +358,16 @@
           :aria-label="t('Закрыть', 'Yopish')"
           @click="$refs.dialog.close()"
         >
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            class="lucide lucide-x"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
+          <SiteIcon name="x" />
         </button>
         <h2 id="modalTitle">{{ modalTitle }}</h2>
         <div v-if="modal === 'service'" class="serviceInfo">
           <ServiceIcon :name="services[service]" />
           <p>{{ serviceText }}</p>
-          <SiteLink class="btn" :to="service===0?'/internet#plans':serviceLinks[service]" @click="$refs.dialog.close()"
+          <SiteLink
+            class="btn"
+            :to="service === 0 ? '/internet#plans' : serviceLinks[service]"
+            @click="$refs.dialog.close()"
             >{{
               service === 0
                 ? t('Выбрать тариф', 'Tarif tanlash')
@@ -637,13 +377,7 @@
             }}
             →</SiteLink
           >
-          <button
-            class="link"
-            @click="
-              open('help');
-              message = names[service] + '. '
-            "
-          >
+          <button class="link" @click="askAboutService">
             {{ t('Задать вопрос', 'Savol berish') }}
           </button>
         </div>
@@ -657,11 +391,7 @@
             v-for="(item, i) in plans"
             :key="i"
             :aria-pressed="String(i === sel)"
-            @click="
-              choose(i);
-              $refs.dialog.close();
-              $el.querySelector('#plans').scrollIntoView()
-            "
+            @click="selectPlan(i)"
           >
             <span>{{ item.fullName }}</span><span>{{ item.speed || item.night_speed }}</span
             ><span>{{ item.speed || item.daytime_speed }}</span
@@ -683,22 +413,7 @@
               @click="answers.push(i)"
             >
               {{ v }}
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-chevron-right"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              <SiteIcon name="chevron-right" />
             </button>
           </div>
           <div v-else-if="rec" class="step">
@@ -708,70 +423,21 @@
             <p>{{ money(rec.price) }} {{ unit }}</p>
             <button class="btn" @click="pick">
               {{ t('Показать тариф', 'Tarifni ko‘rish') }}
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-arrow-right"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
+              <SiteIcon name="arrow-right" />
             </button>
           </div>
           <p v-if="answers.length === 3 && !rec">
             {{ t('Выберите тариф вручную', 'Tarifni qo‘lda tanlang') }}
           </p>
           <button v-if="answers.length" class="link back" @click="answers.pop()">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-left"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m12 19-7-7 7-7" />
-              <path d="M19 12H5" />
-            </svg>
+            <SiteIcon name="arrow-left" />
             {{ t('Назад', 'Orqaga') }}
           </button></template
         >
         <template v-else-if="modal === 'terms'"
           ><p>{{ termsText }}</p>
           <a class="link" :href="localPath('/documents')"
-            >{{ t('Публичная оферта', 'Ommaviy oferta') }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-up-right"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M7 7h10v10" />
-              <path d="M7 17 17 7" />
-            </svg> </a
+            >{{ t('Публичная оферта', 'Ommaviy oferta') }} <SiteIcon name="arrow-up-right" /> </a
         ></template>
 
         <p v-else-if="done && live" role="status">
@@ -797,25 +463,14 @@
             {{ copied ? t('Скопировано', 'Nusxa olindi') : t('Скопировать текст', 'Nusxa olish') }}
           </button>
           <span v-if="error" role="alert">{{ error }}</span>
-          <a
-            v-if="modal === 'plan'"
-            href="https://optikom.uz/"
-            target="_blank"
-            rel="noopener"
-            class="link"
+          <a v-if="modal === 'plan'" href="https://optikom.uz/" target="_blank" rel="noopener" class="link"
             >{{ t('Заявка на сайте Optikom', 'Optikom saytida ariza') }} ↗</a
           >
           <a :href="localPath('/contact')" target="_blank" rel="noopener" class="link"
             >{{ t('Контакты Optikom', 'Optikom kontaktlari') }} ↗</a
           >
           <a href="tel:+998787770001" class="link">+998 78 777 00 01</a>
-          <button
-            class="link"
-            @click="
-              done = false;
-              copied = false
-            "
-          >
+          <button class="link" @click="editDraft">
             {{ t('Изменить', 'Tahrirlash') }}
           </button>
         </div>
@@ -825,40 +480,25 @@
             <div class="periods">
               <button
                 type="button"
-                v-for="(n, i) in [1, 3, 6, 12]"
+                v-for="(n, i) in periods"
                 :key="n"
                 @click="period = i"
                 :aria-pressed="String(period === i)"
               >
-                {{ n }} {{ t('мес.', 'oy') }}<small v-if="i">−{{ [0, 5, 15, 30][i] }}%</small>
+                {{ n }} {{ t('мес.', 'oy') }}<small v-if="i">−{{ discounts[i] }}%</small>
               </button>
             </div>
             <h3 :key="period" class="step">{{ money(monthPrice) }} {{ unit }}</h3>
             <div v-if="period" class="totals">
               <b
-                >{{ t('Экономия', 'Tejaladi') }} {{ money(p.price * [1, 3, 6, 12][period] - total) }}
+                >{{ t('Экономия', 'Tejaladi') }} {{ money(p.price * periods[period] - total) }}
                 {{ t('сум', 'so‘m') }}</b
               ><br />
               {{ t('За весь срок', 'Jami') }} · {{ money(total) }} {{ t('сум', 'so‘m') }}
             </div>
             <button type="button" class="link" @click="conditions = !conditions">
               {{ t('Условия подписки', 'Obuna shartlari') }}
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="lucide lucide-chevron-down"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+              <SiteIcon name="chevron-down" />
             </button>
             <p v-if="conditions">{{ termsText }}</p></template
           >
@@ -881,15 +521,35 @@
             <label
               >{{ t('Улица или массив', 'Ko‘cha yoki mavze')
               }}<select v-model="street" required :disabled="!streets.length">
-                <option disabled value="">{{ t('Выберите улицу','Ko‘chani tanlang') }}</option>
+                <option disabled value="">{{ t('Выберите улицу', 'Ko‘chani tanlang') }}</option>
                 <option v-for="s in streets" :key="s" :value="s">{{ s }}</option>
-              </select></label>
-            <button v-if="district && !loadingStreets && !streets.length" type="button" class="link" @click="loadStreets">{{t('Повторить загрузку улиц','Ko‘chalarni qayta yuklash')}}</button>
-            <small role="status" v-if="loadingStreets">{{t('Загружаем улицы…','Ko‘chalar yuklanmoqda…')}}</small>
+              </select></label
+            >
+            <button
+              v-if="district && !loadingStreets && !streets.length"
+              type="button"
+              class="link"
+              @click="loadStreets"
+            >
+              {{ t('Повторить загрузку улиц', 'Ko‘chalarni qayta yuklash') }}
+            </button>
+            <small role="status" v-if="loadingStreets">{{
+              t('Загружаем улицы…', 'Ko‘chalar yuklanmoqda…')
+            }}</small>
             <div class="fields">
               <label>{{ t('Дом', 'Uy') }}<input v-model="house" required maxlength="15" /></label
-              ><label>{{ t('Квартира', 'Xonadon') }}<input v-model="flat" required maxlength="15" /></label></div
-          ><a class="address-help" href="tel:+998787770001">{{t('Частный дом или нет улицы в списке? Позвоните','Xususiy uy yoki ko‘cha ro‘yxatda yo‘qmi?')}} +998 78 777 00 01</a></template>
+              ><label>{{ t('Квартира', 'Xonadon') }}<input v-model="flat" required maxlength="15" /></label>
+            </div>
+            <a class="address-help" href="tel:+998787770001"
+              >{{
+                t(
+                  'Частный дом или нет улицы в списке? Позвоните',
+                  'Xususiy uy yoki ko‘cha ro‘yxatda yo‘qmi?',
+                )
+              }}
+              +998 78 777 00 01</a
+            ></template
+          >
           <label
             >{{ t('Имя', 'Ism')
             }}<input
@@ -905,7 +565,8 @@
             >{{ t('Телефон', 'Telefon')
             }}<input
               required
-              type="tel" autocomplete="tel"
+              type="tel"
+              autocomplete="tel"
               inputmode="tel"
               placeholder="+998 90 123 45 67"
               :value="phone"
@@ -917,10 +578,7 @@
             }}<textarea v-model="message" required maxlength="1500"></textarea>
           </label>
           <small class="notice" v-if="live">{{
-            t(
-              'После отправки данные поступят в Optikom.',
-              'Yuborilgach, ma’lumotlar Optikomga uzatiladi.',
-            )
+            t('После отправки данные поступят в Optikom.', 'Yuborilgach, ma’lumotlar Optikomga uzatiladi.')
           }}</small>
           <small class="notice" v-else>{{
             t(
@@ -937,23 +595,7 @@
                   ? t('Отправить заявку', 'Arizani yuborish')
                   : t('Подготовить текст', 'Matn tayyorlash')
             }}
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              class="lucide lucide-arrow-right"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
+            <SiteIcon name="arrow-right" />
           </button>
         </form>
       </div>
@@ -964,32 +606,31 @@
 import ServiceIcon from './ServiceIcon.vue'
 import HomeHero from './HomeHero.vue'
 
-const months = [1, 3, 6, 12]
-const discounts = [0, 0.05, 0.15, 0.3]
+import { periods, discounts, tariffName, tariffPrice, tariffSpeed } from '../../shared/tariffs.js'
+const formatPlans = (plans) => plans.map((plan) => ({ ...plan, fullName: tariffName(plan) }))
 const format = new Intl.NumberFormat('ru')
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
 export default defineComponent({
   name: 'HomeLanding',
   components: { HomeHero, ServiceIcon },
   setup() {
-    const { locale, live } = useSite()
+    const { locale, live, t, localPath } = useSite()
     const { access: checkAccess } = useAccess()
-    return { locale, live, checkAccess, localPath:useSite().localPath }
+    return { locale, live, checkAccess, localPath, t, periods, discounts, mediaUrl }
   },
   props: { catalog: { type: Object, required: true }, plansOnly: Boolean, coverageOnly: Boolean },
   data() {
     return {
-      plans: this.catalog.plans.map((p) => ({ ...p, fullName: 'OptiPrime ' + p.name })),
+      plans: formatPlans(this.catalog.plans),
       films: this.catalog.films,
       districts: this.catalog.districts,
       streets: [],
       loadingStreets: false,
       confirmation: '',
-      interactive:false,
-      planChosen:false,
+      interactive: false,
+      planChosen: false,
       sel: 0,
       period: 0,
-      loading: false,
       paused: false,
       service: 0,
       draft: '',
@@ -1009,15 +650,15 @@ export default defineComponent({
       error: '',
       pastPlans: false,
       offerVisible: true,
-      accessError: false,
-      districtError: false,
       services: ['internet', 'home', 'camera', 'television', 'phone', 'media', 'rack', 'tools'],
       serviceLinks: [
         '/internet',
         '/home',
         '/article/show/51-tapo',
         '/tv',
-        '/contact?service='+encodeURIComponent(this.locale==='uz'?'IP telefoniya':'IP-телефония')+'#inquiry',
+        '/contact?service=' +
+          encodeURIComponent(this.locale === 'uz' ? 'IP telefoniya' : 'IP-телефония') +
+          '#inquiry',
         '/optimedia',
         '/corporate',
         '/services?group=install#service-list',
@@ -1046,10 +687,10 @@ export default defineComponent({
       return this.uz && count ? count[0] + ' kanal + videoklub' : value
     },
     monthPrice() {
-      return Math.round(this.p.price * (1 - discounts[this.period]))
+      return tariffPrice(this.p.price, periods[this.period])
     },
     total() {
-      return Math.round(this.p.price * months[this.period] * (1 - discounts[this.period]))
+      return tariffPrice(this.p.price, periods[this.period], true)
     },
     names() {
       return this.t(
@@ -1103,7 +744,7 @@ export default defineComponent({
       return [
         ['24/7', this.t('поддержка абонентов', 'abonentlar uchun yordam')],
         ['10 000+', this.t('видео в Optimedia', 'Optimedia videosi')],
-        [String(this.p.tv||'').match(/[0-9]+[+]?/)?.[0]||'TV', this.t('телеканалов', 'telekanal')],
+        [String(this.p.tv || '').match(/[0-9]+[+]?/)?.[0] || 'TV', this.t('телеканалов', 'telekanal')],
         ['∞', this.t('интернет без лимита', 'cheksiz internet')],
       ]
     },
@@ -1156,10 +797,7 @@ export default defineComponent({
               'Несколько трансляций 4К и большие файлы',
             ],
           ],
-          [
-            'Сколько устройств активно одновременно?',
-            ['До трёх', 'От четырёх до семи', 'Восемь и больше'],
-          ],
+          ['Сколько устройств активно одновременно?', ['До трёх', 'От четырёх до семи', 'Восемь и больше']],
         ],
         [
           ['Bir vaqtda necha kishi internetda bo‘ladi?', ['1–2', '3–4', '5 va undan ko‘p']],
@@ -1223,8 +861,14 @@ export default defineComponent({
     },
   },
   watch: {
-    sel() { this.saveChoice() },
-    period() { this.planChosen=true; this.saveChoice(); this.$nextTick(() => this.updateAmount(true)) },
+    sel() {
+      this.saveChoice()
+    },
+    period() {
+      this.planChosen = true
+      this.saveChoice()
+      this.$nextTick(() => this.updateAmount(true))
+    },
     catalog(next) {
       this.films = next.films
       if (this.modal !== 'address') this.districts = next.districts
@@ -1235,18 +879,18 @@ export default defineComponent({
     },
   },
   mounted() {
-    try{
-      const choice=JSON.parse(sessionStorage.getItem('opti-choice'))
-      if(choice){
-        const selected=this.plans.findIndex(p=>p.fullName===choice.name)
-        if(selected>=0 && [0,1,2,3].includes(choice.period)){
-          this.sel=selected
-          this.period=choice.period
-          this.planChosen=true
+    try {
+      const choice = JSON.parse(sessionStorage.getItem('opti-choice'))
+      if (choice) {
+        const selected = this.plans.findIndex((p) => p.fullName === choice.name)
+        if (selected >= 0 && Number.isInteger(choice.period) && periods[choice.period]) {
+          this.sel = selected
+          this.period = choice.period
+          this.planChosen = true
         }
       }
-    }catch{}
-    this.interactive=true
+    } catch {}
+    this.interactive = true
     this.updateAmount(true)
     this.observer = new IntersectionObserver(
       (entries) =>
@@ -1287,6 +931,23 @@ export default defineComponent({
     if (this.$refs.dialog.open) this.$refs.dialog.close()
   },
   methods: {
+    showService(index) {
+      this.service = index
+      this.open('service')
+    },
+    askAboutService() {
+      this.open('help')
+      this.message = this.names[this.service] + '. '
+    },
+    selectPlan(index) {
+      this.choose(index)
+      this.$refs.dialog.close()
+      this.$el.querySelector('#plans').scrollIntoView()
+    },
+    editDraft() {
+      this.done = false
+      this.copied = false
+    },
     queueDrift() {
       if (
         this.driftFrame ||
@@ -1309,25 +970,24 @@ export default defineComponent({
         }
       })
     },
-    t(ru, uz) {
-      return this.uz ? uz : ru
-    },
     money(n) {
       return format.format(Math.round(n))
     },
     speed(p) {
-      return p.fulltime ? p.speed : p.night_speed + '/' + p.daytime_speed
-    },
-    secure(url) {
-      return (url || '').replace(/^http:\/\/admin\.optikom\.uz\//, 'https://admin.optikom.uz/')
+      return tariffSpeed(p, '/')
     },
     observe() {
       if (!this.observer) return
       this.$el.querySelectorAll('.rise:not(.in), .offer').forEach((node) => this.observer.observe(node))
     },
-    saveChoice(){
-      if(!this.planChosen||!this.p)return
-      try{sessionStorage.setItem('opti-choice',JSON.stringify({name:this.p.fullName,period:this.period}))}catch{}
+    saveChoice() {
+      if (!this.planChosen || !this.p) return
+      try {
+        sessionStorage.setItem(
+          'opti-choice',
+          JSON.stringify({ name: this.p.fullName, period: this.period }),
+        )
+      } catch {}
     },
     syncPlans() {
       const selected = this.p?.fullName
@@ -1338,8 +998,7 @@ export default defineComponent({
       )
     },
     loadPlans() {
-      this.plans = this.catalog.plans.map((p) => ({ ...p, fullName: 'OptiPrime ' + p.name }))
-      this.loading = false
+      this.plans = formatPlans(this.catalog.plans)
       this.$nextTick(() => this.updateAmount(true))
     },
     arc(i) {
@@ -1348,8 +1007,8 @@ export default defineComponent({
     },
     choose(i) {
       this.planChosen = true
-      if(i===this.sel)this.saveChoice()
-      if (i === this.sel || !this.plans[i]) return
+      if (!this.plans[i]) return
+      if (i === this.sel) return this.saveChoice()
       this.sel = i
       this.$nextTick(() => this.updateAmount())
     },
@@ -1394,7 +1053,10 @@ export default defineComponent({
       this.dragStart = null
     },
     open(kind) {
-      if(kind==='plan'){ this.planChosen=true;this.saveChoice() }
+      if (kind === 'plan') {
+        this.planChosen = true
+        this.saveChoice()
+      }
       if ((kind === 'plan' || kind === 'quiz') && !this.p) return
       this.copied = false
       this.draft = ''
@@ -1428,25 +1090,20 @@ export default defineComponent({
       document.getElementById('plans').scrollIntoView()
     },
     mask(e) {
-      let s = e.target.value.replace(/\D/g, '').replace(/^998/, '').slice(0, 9)
-      this.phone = s
-        ? '+998 ' + [s.slice(0, 2), s.slice(2, 5), s.slice(5, 7), s.slice(7)].filter(Boolean).join(' ')
-        : ''
+      this.phone = formatPhone(e.target.value)
       e.target.value = this.phone
     },
-    loadDistricts() {
-      this.districts = this.catalog.districts
-    },
-    async pickDistrict(id){
-      if(this.district!==id){
-        this.district=id
+    async pickDistrict(id) {
+      if (this.district !== id) {
+        this.district = id
         await this.loadStreets()
       }
       await this.$nextTick()
-      if(this.district===id)this.$el.querySelector('.address-picker label:last-child select')?.focus()
+      if (this.district === id) this.$el.querySelector('.address-picker label:last-child select')?.focus()
     },
     openAddress(id) {
-      if(this.district===id && this.street && this.streets.includes(this.street)) return this.open('address')
+      if (this.district === id && this.street && this.streets.includes(this.street))
+        return this.open('address')
       this.district = id
       this.open('address')
       this.loadStreets()
@@ -1498,7 +1155,7 @@ export default defineComponent({
           t('Хочу подключить ', 'Ulanmoqchiman: ') +
           this.p.fullName +
           ' · ' +
-          months[this.period] +
+          periods[this.period] +
           t(' мес.', ' oy') +
           ' · ' +
           this.money(this.total) +
@@ -1506,10 +1163,7 @@ export default defineComponent({
       if (this.modal === 'address') {
         const d = this.districts.find((x) => x.id === this.district)
         body =
-          t(
-            'Проверьте возможность подключения. Ташкент, ',
-            'Ulanish imkoniyatini tekshiring. Toshkent, ',
-          ) +
+          t('Проверьте возможность подключения. Ташкент, ', 'Ulanish imkoniyatini tekshiring. Toshkent, ') +
           t(d.name, d.uz) +
           ', ' +
           this.street.trim() +
@@ -1534,10 +1188,8 @@ export default defineComponent({
         if (this.modal === 'plan')
           Object.assign(input, {
             tariff_name: this.p.fullName,
-            daytime_speed: this.p.fulltime
-              ? this.p.speed
-              : this.p.night_speed + ' / ' + this.p.daytime_speed,
-            period: months[this.period],
+            daytime_speed: tariffSpeed(this.p),
+            period: periods[this.period],
             price: this.monthPrice,
           })
         else if (this.modal === 'address')
@@ -1546,16 +1198,14 @@ export default defineComponent({
             street: this.street,
             house: this.house,
             flat: this.flat,
-            ...(this.planChosen && this.p ? {tariff_name:this.p.fullName, period:months[this.period]} : {}),
+            ...(this.planChosen && this.p
+              ? { tariff_name: this.p.fullName, period: periods[this.period] }
+              : {}),
           })
         else input.message = this.message.trim()
         this.sending = true
         try {
-          const response = await $fetch('/api/request', {
-            method: 'POST',
-            query: { kind: this.modal, lang: this.locale },
-            body: input,
-          })
+          const response = await sendInquiry(this.modal, this.locale, input)
           this.confirmation = response.message
           this.done = true
         } catch (err) {
@@ -1566,7 +1216,13 @@ export default defineComponent({
             )
             return
           }
-          this.error = err.response?.status===422 ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.') : t('Подтверждение не получено. Перед повторной отправкой уточните статус по телефону +998 78 777 00 01.', 'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.')
+          this.error =
+            err.response?.status === 422
+              ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.')
+              : t(
+                  'Подтверждение не получено. Перед повторной отправкой уточните статус по телефону +998 78 777 00 01.',
+                  'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.',
+                )
         } finally {
           this.sending = false
         }
@@ -1581,4 +1237,3 @@ export default defineComponent({
   },
 })
 </script>
-
