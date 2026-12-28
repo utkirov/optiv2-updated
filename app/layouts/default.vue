@@ -40,7 +40,7 @@ const O = '/',
   B = '/corporate'
 const top = [
   ['Для дома', 'Uy uchun', '/'],
-  ['Для офиса', 'Ofis uchun', 'https://business.optikom.uz/'],
+  ['Для офиса', 'Ofis uchun', '/corporate'],
   ['Зона покрытия', 'Qamrov hududi', '/coverage'],
   ['О нас', 'Biz haqimizda', O + 'about'],
   ['Контакты', 'Kontaktlar', O + 'contact'],

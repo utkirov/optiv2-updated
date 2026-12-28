@@ -16,7 +16,8 @@ export default defineCachedEventHandler(
       '/article',
     ])
     const read = (kind) => event.$fetch('/api/catalog', { query: { kind, lang: 'ru' } })
-    const [jobs, tv] = await Promise.all([read('vacancy'), read('tv')])
+    const [jobs, tv, services] = await Promise.all([read('vacancy'), read('tv'), read('services')])
+    for (const service of services.list) paths.add('/service/' + service.id)
     for (const job of jobs.list) paths.add('/vacancyDetail/' + job.id)
     for (let page = 2; page <= tv.lastPage; page++) paths.add('/tv?page=' + page)
     for (const type of ['promo', 'news']) {
@@ -36,9 +37,7 @@ export default defineCachedEventHandler(
     const urls = [...paths].flatMap((path) => [path, path === '/' ? '/uz' : '/uz' + path])
     return (
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      urls
-        .map((path) => '<url><loc>' + (base + path).replaceAll('&', '&amp;') + '</loc></url>')
-        .join('') +
+      urls.map((path) => '<url><loc>' + (base + path).replaceAll('&', '&amp;') + '</loc></url>').join('') +
       '</urlset>'
     )
   },

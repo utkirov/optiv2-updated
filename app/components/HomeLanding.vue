@@ -122,7 +122,7 @@
               >
                 <path d="M20 6 9 17l-5-5" />
               </svg>
-              {{ tv }}
+              <SiteLink class="pack-link" :to="'/tv?plan='+sel+'#packages'" >{{ tv }} ↗</SiteLink>
             </li>
             <li>
               <svg
@@ -346,7 +346,7 @@
           </div>
           <p v-else>{{ t('Ташкент · Выберите район на схеме', 'Toshkent · Sxemada tumanni tanlang') }}</p>
           <p v-if="coverageOnly && loadingStreets" role="status">{{ t('Загружаем улицы…','Ko‘chalar yuklanmoqda…') }}</p>
-          <a v-if="coverageOnly" class="address-help" href="tel:+998787770001">{{t('Нет улицы в списке? Позвоните','Ko‘changiz yo‘qmi? Qo‘ng‘iroq qiling')}} +998 78 777 00 01</a>
+          <a v-if="coverageOnly" class="address-help" href="tel:+998787770001">{{t('Нет района или улицы? Позвоните','Tuman yoki ko‘cha yo‘qmi? Qo‘ng‘iroq qiling')}} +998 78 777 00 01</a>
           <button v-if="districtError"  class="link" @click="loadDistricts">
             {{ t('Повторить загрузку районов', 'Tumanlarni qayta yuklash') }}
           </button>
@@ -512,7 +512,7 @@
         <section class="wrap block faq">
           <h2>{{ t('Частые вопросы', 'Ko‘p so‘raladigan savollar') }}</h2>
           <div>
-            <details v-for="(q, i) in faq" :key="i">
+            <details name="home-faq" v-for="(q, i) in faq" :key="i">
               <summary>
                 {{ q[0] }}
                 <svg
@@ -1108,7 +1108,7 @@ export default defineComponent({
           'Пять безлимитных тарифов OptiPrime от 100 до 1 000 Мбит/с. Сравните дневную и вечернюю скорость и рассчитайте цену подписки.',
           'Управляйте устройствами дома со смартфона. Уточните у оператора, какие устройства совместимы и что понадобится для установки.',
           'Камеры TP-Link Tapo позволяют наблюдать за домом со смартфона. Сравните варианты с ночным видением и уведомлениями о движении.',
-          'В OptiPrime 1 включены 130 каналов, в остальных тарифах — 160 и более. Уточните список каналов и способ просмотра на вашем телевизоре.',
+          'В каталоге показана часть каналов. Количество указано в выбранном тарифе. Точный список и способ просмотра уточните у оператора.',
           'Узнайте, как подключить телефон через интернет. Сообщите оператору, сколько линий нужно и какие аппараты вы используете.',
           'Видеоклуб Optimedia входит в OptiPrime. Для просмотра может потребоваться подключение к сети провайдера.',
           'Обсудите размещение серверного оборудования с отделом для бизнеса. Для расчёта подготовьте размеры, мощность и требования к каналу.',
@@ -1118,7 +1118,7 @@ export default defineComponent({
           '100 dan 1 000 Mbit/s gacha beshta cheksiz OptiPrime tarifi. Kunduzgi va kechki tezlikni solishtiring va obuna narxini hisoblang.',
           'Uy jihozlarini smartfon orqali boshqaring. Mos qurilmalar va o‘rnatish talablarini operatordan aniqlang.',
           'TP-Link Tapo kameralari uyingizni smartfon orqali kuzatish imkonini beradi. Tungi ko‘rish va harakat xabarnomasi funksiyalarini solishtiring.',
-          'OptiPrime 1 tarifida 130 ta, boshqa tariflarda 160 va undan ortiq kanal bor. Kanallar ro‘yxati va televizorga ulanish usulini aniqlang.',
+          'Katalogda kanallarning bir qismi ko‘rsatilgan. Kanallar soni tanlangan tarifda yozilgan. To‘liq ro‘yxatni operatordan so‘rang.',
           'Internet orqali telefon ulash uchun operatorga liniyalar soni va telefoningiz modelini ayting.',
           'Optimedia videoklubi OptiPrime tarifiga kiritilgan. Tomosha qilish uchun provayder tarmog‘iga ulanish talab qilinishi mumkin.',
           'Server joylashtirish uchun biznes bo‘limiga murojaat qiling. O‘lchami, quvvati va kanal talablarini tayyorlang.',
@@ -1130,7 +1130,7 @@ export default defineComponent({
       return [
         ['24/7', this.t('поддержка абонентов', 'abonentlar uchun yordam')],
         ['10 000+', this.t('видео в Optimedia', 'Optimedia videosi')],
-        ['130+', this.t('телеканалов', 'telekanal')],
+        [String(this.p.tv||'').match(/[0-9]+[+]?/)?.[0]||'TV', this.t('телеканалов', 'telekanal')],
         ['∞', this.t('интернет без лимита', 'cheksiz internet')],
       ]
     },

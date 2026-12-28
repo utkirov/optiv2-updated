@@ -2,22 +2,58 @@
 definePageMeta({ validate: (route) => /^\d+$/.test(route.params.id) })
 const { data } = await useCatalog('story' + useRoute().params.id)
 if (!data.value?.id) throw createError({ statusCode: 404 })
-const route=useRoute()
-const {localPath}=useSite()
-const article=data.value
-const target=localPath('/article/show/'+article.id+'-'+encodeURIComponent(article.slug||'optikom'))
-const requested=import.meta.server ? useRequestURL().pathname : route.path
-if(requested!==target && (import.meta.server || (requested!==decodeURI(target) && requested!==encodeURI(target)))) await navigateTo({path:target,query:route.query},{redirectCode:301,replace:true})
-useTitle('Публикация','Maqola',data)
+const route = useRoute()
+const { localPath, t } = useSite()
+const origin = useState('journal-origin', () => null)
+const from = origin.value?.id === data.value.id ? origin.value : null
+const news = from?.news ?? data.value.group === 'news'
+const back =
+  '/article' +
+  (news ? '?type=news' : '') +
+  (from?.page > 1 ? (news ? '&' : '?') + 'page=' + from.page : '') +
+  (from?.anchor ? '#post-' + from.anchor : '')
+const article = data.value
+const target = localPath(
+  '/article/show/' + article.id + '-' + encodeURIComponent(article.slug || 'optikom'),
+)
+const requested = import.meta.server ? useRequestURL().pathname : route.path
+if (
+  requested !== target &&
+  (import.meta.server || (requested !== decodeURI(target) && requested !== encodeURI(target)))
+)
+  await navigateTo({ path: target, query: route.query }, { redirectCode: 301, replace: true })
+useTitle('Публикация', 'Maqola', data)
 </script>
 <template>
-  <article class="inside home-wrap reading story-detail">
-    <BannerStrip page="newsDetail" /><SiteLink to="/article">← {{ $t('news.title') }}</SiteLink>
-    <p class="news-date" v-if="data.date">{{data.date}}</p><h1>{{ data.name }}</h1>
-    <img v-if="data.poster" :src="data.poster" :alt="data.name" />
-    <div class="prose" v-if="data.text" v-html="data.text" />
-
+  <article class="inside home-wrap story-detail">
+    <BannerStrip page="newsDetail" />
+    <SiteLink class="return-link" :to="back"
+      >← {{ news ? t('Новости', 'Yangiliklar') : t('Акции', 'Aksiyalar') }}</SiteLink
+    >
+    <div class="spread" :class="{ 'no-photo': !data.poster }">
+      <div>
+        <time>{{ data.date }}</time>
+        <h1>{{ data.name }}</h1>
+        <strong class="ended" v-if="data.expired">{{
+          t('Акция завершилась 30 сентября 2026 года', 'Aksiya 2026-yil 30-sentyabrda tugagan')
+        }}</strong>
+      </div>
+      <img v-if="data.poster" :src="data.poster" alt="" decoding="async" />
+    </div>
+    <div class="reader">
+      <div class="prose" v-html="data.text" />
+      <aside>
+        <h2>{{ t('Читайте также', 'Yana o‘qing') }}</h2>
+        <SiteLink
+          v-for="x in data.related"
+          :key="x.id"
+          :to="'/article/show/' + x.id + '-' + encodeURIComponent(x.slug || 'optikom')"
+          @click="origin = { ...from, id: x.id, news, page: from?.page || 1 }"
+          ><small>{{ x.date }}</small
+          >{{ x.name }} ↗</SiteLink
+        >
+        <SiteLink to="/internet">{{ t('Действующие тарифы', 'Amaldagi tariflar') }} →</SiteLink>
+      </aside>
+    </div>
   </article>
 </template>
-
-

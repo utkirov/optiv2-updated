@@ -4,25 +4,62 @@ export function useSite() {
   const t = (ru, other) => (uz.value ? other : ru)
   const live = String(useRuntimeConfig().public.submitForms) === 'true'
   function localPath(path) {
-    if (
-      !path ||
-      !path.startsWith('/') ||
-      path.startsWith('//') ||
-      !uz.value ||
-      /^\/uz(?:\/|$)/.test(path)
-    )
+    if (!path || !path.startsWith('/') || path.startsWith('//') || !uz.value || /^\/uz(?:\/|$)/.test(path))
       return path
     return path === '/' ? '/uz' : '/uz' + path
   }
   return { locale, uz, t, translate, setLocale, live, localPath }
 }
+// Keep only public responses for fast back/forward navigation in the same tab.
+const recent = import.meta.client ? new Map() : null
+export function warmCatalog(path, lang) {
+  if (!recent || navigator.connection?.saveData) return
+  const kind = {
+    '/tv': 'tv',
+    '/services': 'services',
+    '/article': 'promo',
+    '/about': 'team',
+    '/vacancy': 'vacancy',
+    '/coverage': 'home',
+    '/internet': 'home',
+    '/': 'home',
+  }[path]
+  if (typeof kind !== 'string') return
+  const id = 'catalog-' + kind + '-' + lang
+  const prev = recent.get(id)
+  if (prev && Date.now() - prev.at < 30000) return
+  $fetch('/api/catalog', { query: { kind, lang }, retry: 0 })
+    .then((value) => {
+      if (!recent.has(id) || recent.get(id) === prev) recent.set(id, { at: Date.now(), value })
+    })
+    .catch(() => {})
+}
 export function useCatalog(kind) {
   const { locale } = useI18n()
   const query = computed(() => ({ kind: toValue(kind), lang: locale.value }))
+  const key = computed(() => 'catalog-' + query.value.kind + '-' + locale.value)
   const result = useFetch('/api/catalog', {
     query,
-    key: computed(() => 'catalog-' + query.value.kind + '-' + locale.value),
+    key,
+    deep: false,
+    lazy: String(toValue(kind)).startsWith('banner'),
+    getCachedData(id, app, ctx) {
+      if (app.isHydrating) return app.payload.data[id]
+      if (ctx.cause !== 'initial') return
+      const entry = recent?.get(id)
+      if (entry && Date.now() - entry.at < 30000) return entry.value
+    },
   })
+  if (recent)
+    watch(
+      result.data,
+      (value) => {
+        if (!value || recent.get(key.value)?.value === value) return
+        if (recent.size >= 48) recent.delete(recent.keys().next().value)
+        recent.set(key.value, { value, at: Date.now() })
+      },
+      { immediate: true },
+    )
   let timer,
     last = Date.now()
   const refresh = async () => {

@@ -5,5 +5,5 @@ useHead({htmlAttrs:{lang:locale}})
 const pageKey = route => [route.path,route.query.type,route.query.page].join('|')
 </script>
 <template>
-  <NuxtLayout><NuxtPage :page-key="pageKey" /></NuxtLayout>
+  <NuxtLoadingIndicator color="#5952fa" :height="3" :throttle="90"/><NuxtLayout><NuxtPage :page-key="pageKey" /></NuxtLayout>
 </template>

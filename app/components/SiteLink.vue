@@ -1,5 +1,12 @@
 <script setup>
-const props=defineProps({to:String})
-const { localPath }=useSite()
+const props = defineProps({ to: String })
+const { localPath, locale } = useSite()
+function warm() {
+  warmCatalog(props.to, locale.value)
+}
 </script>
-<template><NuxtLink :to="localPath(props.to)" :prefetch="false"><slot /></NuxtLink></template>
+<template>
+  <NuxtLink :to="localPath(props.to)" prefetch-on="interaction" @pointerenter="warm" @focus="warm"
+    ><slot
+  /></NuxtLink>
+</template>

@@ -1,7 +1,7 @@
 export function useMore(data, type, start = 1) {
   const { locale, t } = useSite()
   const route = useRoute()
-  const key = 'listing:' + route.fullPath
+  const key = 'listing:' + route.fullPath.split('#')[0]
   const saved = useState(key, () => null)
   onMounted(() => {
     if (saved.value && Date.now() - saved.value.time < 60000) {

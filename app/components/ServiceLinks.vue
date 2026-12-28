@@ -6,10 +6,10 @@ const items = computed(() => [
   [t('Умный дом', 'Aqlli uy'), '/home'],
   [t('Безопасность', 'Xavfsizlik'), '/article/show/51-tapo'],
   [t('IP-телевидение', 'IP televideniye'), '/tv'],
-  [t('IP-телефония', 'IP telefoniya'), '/services'],
+  [t('IP-телефония', 'IP telefoniya'), '/contact?service=IP-'+t('телефония','telefoniya')+'#inquiry'],
   [t('Медиапортал', 'Mediaportal'), 'https://optimedia.uz/'],
-  ['Co-location', '/contact'],
-  [t('Монтаж', 'Montaj'), '/services'],
+  ['Co-location', '/contact?service=Co-location#inquiry'],
+  [t('Монтаж', 'Montaj'), '/service/6'],
 ])
 </script>
 <template>

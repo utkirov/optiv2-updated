@@ -4,7 +4,7 @@ const { access, busy, failed } = useAccess()
 const { t } = useSite()
 </script>
 <template>
-  <div class="inside home-wrap gate">
+  <div class="inside home-wrap gate" :class="{cinemaGate:!cabinet}">
     <div class="feature gate-art">
       <div>
         <span class="section-sign">OPTIKOM / {{t('Доступ','Kirish')}}</span><h1>{{ cabinet ? t('Личный кабинет', 'Shaxsiy kabinet') : 'Optimedia' }}</h1>
@@ -17,7 +17,7 @@ const { t } = useSite()
           }}
         </p>
         <button class="action" :disabled="busy" @click="access(cabinet)">
-          {{ busy ? '…' : t('Проверить снова', 'Qayta tekshirish') }}
+          {{ busy ? t('Проверяем сеть…','Tarmoq tekshirilmoqda…') : t('Проверить снова', 'Qayta tekshirish') }}
         </button>
         <div class="switch" v-if="cabinet">
           <a href="https://apps.apple.com/us/app/my-optikom/id1630306585">App Store ↗</a

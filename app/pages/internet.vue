@@ -7,7 +7,10 @@ const { data } = await useCatalog('home')
   <div>
     <div class="inside home-wrap broadband">
       <BannerStrip page="internet" />
-      <div class="feature product-stage"><div class="frequency" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{'--n':n}"></i></div>
+      <div class="feature product-stage">
+        <div class="frequency" aria-hidden="true">
+          <i v-for="n in 9" :key="n" :style="{ '--n': n }"></i>
+        </div>
         <div>
           <h1>{{ t('Домашний интернет', 'Uy interneti') }}</h1>
           <p>
@@ -43,6 +46,33 @@ const { data } = await useCatalog('home')
     </div>
     <HomeLanding v-if="data" :catalog="data" plans-only />
     <div class="inside home-wrap broadband">
+      <section class="fiber-guide">
+        <div>
+          <h2>{{ t('Как сигнал доходит до дома', 'Signal uyga qanday yetadi') }}</h2>
+          <p>
+            {{
+              t(
+                'При GPON оптическая линия идёт до терминала в квартире. В сетях FTTx точка перехода на другой кабель зависит от схемы дома. Технологию для вашего адреса уточнит оператор.',
+                'GPON orqali optik liniya xonadondagi terminalga yetadi. FTTx tarmog‘ida kabel turi uyning ulanish sxemasiga bog‘liq. Manzilingizdagi texnologiyani operator aniqlaydi.',
+              )
+            }}
+          </p>
+          <SiteLink class="return-link" to="/coverage"
+            >{{ t('Уточнить подключение', 'Ulanishni tekshirish') }} ↗</SiteLink
+          >
+        </div>
+        <div class="signal">
+          <b>GPON</b><i></i><b>Wi-Fi</b>
+          <p>
+            {{
+              t(
+                'Для проверки скорости подключите компьютер к роутеру кабелем. На Wi-Fi влияют стены, расстояние и другие сети.',
+                'Tezlikni tekshirish uchun kompyuterni routerga kabel orqali ulang. Devorlar, masofa va boshqa tarmoqlar Wi-Fi tezligiga ta’sir qiladi.',
+              )
+            }}
+          </p>
+        </div>
+      </section>
       <ServiceLinks brief />
       <section>
         <h2>{{ $t('internet.connect.title') }}</h2>

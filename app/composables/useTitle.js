@@ -20,7 +20,7 @@ const summaries = {
     'IPTV o‘rnatish, kabel tortish, uskunani ko‘chirish va boshqa xizmatlar narxlari.',
   ],
   '/home': [
-    'Устройства умного дома и доступные домашние сервисы Optikom.',
+    'Умный дом в Ташкенте — Wi-Fi камеры TP-Link Tapo, розетки и голосовое управление. Уточните совместимость и запросите цену у Optikom.',
     'Aqlli uy qurilmalari va Optikom uy xizmatlari.',
   ],
   '/about': [
@@ -32,7 +32,7 @@ const summaries = {
     'Optikom Toshkent ofisining manzili, telefon, elektron pochta, murojaat shakli va xarita.',
   ],
   '/corporate': [
-    'Интернет, IP-телефония и видеонаблюдение для компаний. Переход к тарифам для офиса.',
+    'Интернет для бизнеса в Ташкенте от 100 Мбит/с до 1 Гбит/с. Сравните конфигурации, выберите резервный канал и запросите расчёт для офиса.',
     'Tashkilotlar uchun internet, IP telefoniya, videokuzatuv va ofis tariflari.',
   ],
   '/article': [
@@ -62,10 +62,12 @@ export function useTitle(ru, uz, detail = null) {
   const root = useRuntimeConfig().public.siteUrl.replace(/\/$/, '')
   useHead(() => {
     const row = detail?.value
-    const path = row?.slug
-      ? '/article/show/' + row.id + '-' + encodeURIComponent(row.slug)
-      : route.path.replace(/^\/uz(?=\/|$)/, '').replace(/\/$/, '') || '/'
+    const path =
+      row?.slug && route.path.includes('/article/show/')
+        ? '/article/show/' + row.id + '-' + encodeURIComponent(row.slug)
+        : route.path.replace(/^\/uz(?=\/|$)/, '').replace(/\/$/, '') || '/'
     const isStory = path.startsWith('/article/show/')
+    const isService = path.startsWith('/service/')
     const isJob = path.startsWith('/vacancyDetail/')
     const news = path === '/article' && route.query.type === 'news'
     const query = new URLSearchParams()
@@ -77,18 +79,29 @@ export function useTitle(ru, uz, detail = null) {
       root + (lang === 'uz' ? '/uz' : '') + (lang === 'uz' && path === '/' ? '' : path) + suffix
     const canonical = url(locale.value)
     const label = row?.name || (news ? t('Новости', 'Yangiliklar') : t(ru, uz))
-    const stamp=isStory ? row?.date?.split(' ')[0] : ''
-    const pageLabel=page>1?t('Страница ','Sahifa ')+page:''
-    const subject=isStory && /^TP-Link XC220-G3v$/i.test(label) ? t('Роутер ','Router ')+label : isJob?t('Вакансия — ','Vakansiya — ')+label:label
-    const title=[subject,stamp,pageLabel,'Optikom'].filter(Boolean).join(' · ')
+    const stamp = isStory ? row?.date?.split(' ')[0] : ''
+    const pageLabel = page > 1 ? t('Страница ', 'Sahifa ') + page : ''
+    const subject = isService
+      ? label + t(' в Ташкенте', ' · Toshkent')
+      : isStory && /^TP-Link XC220-G3v$/i.test(label)
+        ? t('Роутер ', 'Router ') + label
+        : isJob
+          ? t('Вакансия — ', 'Vakansiya — ') + label
+          : label
+    const title = [subject, stamp, pageLabel, 'Optikom'].filter(Boolean).join(' · ')
     const plain = String(row?.text || '')
       .replace(/<[^>]*>|&nbsp;/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-    const summary=plain.replace(/^(Уважаемые абоненты|Hurmatli abonentlar)[!.]?\s*/iu,'') || summaries[path]?.[+(locale.value==='uz')] || title
-    const context=[stamp,news?t('Новости','Yangiliklar'):'',pageLabel].filter(Boolean).join(' · ')
-    const excerpt=context ? context+' — '+summary:summary
-    const description=excerpt.length>160 ? excerpt.slice(0,157).replace(/\s+\S*$/,'')+'…' : excerpt
+    const summary =
+      plain.replace(/^(Уважаемые абоненты|Hurmatli abonentlar)[!.]?\s*/iu, '') ||
+      summaries[path]?.[+(locale.value === 'uz')] ||
+      title
+    const context = [isService ? label : '', stamp, news ? t('Новости', 'Yangiliklar') : '', pageLabel]
+      .filter(Boolean)
+      .join(' · ')
+    const excerpt = context ? context + ' — ' + summary : summary
+    const description = excerpt.length > 160 ? excerpt.slice(0, 157).replace(/\s+\S*$/, '') + '…' : excerpt
     const image = new URL(row?.poster || '/media/home-devices.webp', root).href
     const noindex = path.startsWith('/optiman')
     const org = {
@@ -100,8 +113,36 @@ export function useTitle(ru, uz, detail = null) {
       telephone: '+998787770001',
     }
     const graph = [org]
+    if (isService || ['/internet', '/tv', '/services', '/home', '/coverage', '/corporate'].includes(path))
+      graph.push({
+        '@type': 'Service',
+        name: label,
+        description,
+        url: canonical,
+        provider: { '@id': org['@id'] },
+        areaServed: { '@type': 'City', name: 'Tashkent' },
+      })
+    if (path === '/contact' || path === '/about')
+      graph.push({
+        '@type': path === '/contact' ? 'ContactPage' : 'AboutPage',
+        name: label,
+        url: canonical,
+        about: { '@id': org['@id'] },
+      })
+    if (path === '/documents')
+      graph.push({
+        '@type': 'DigitalDocument',
+        name: label,
+        url: root + '/docs/publichnaya-oferta.pdf',
+        inLanguage: 'ru',
+        encodingFormat: 'application/pdf',
+      })
+    if (path === '/article' || path === '/vacancy')
+      graph.push({ '@type': 'CollectionPage', name: label, url: canonical })
     if (path !== '/') {
       const parts = [[t('Главная', 'Bosh sahifa'), root + (locale.value === 'uz' ? '/uz' : '/')]]
+      if (isService)
+        parts.push([t('Услуги', 'Xizmatlar'), url(locale.value).split('/service/')[0] + '/services'])
       if (isJob || isStory)
         parts.push([
           isJob ? t('Вакансии', 'Vakansiyalar') : t('Публикации', 'Maqolalar'),

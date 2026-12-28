@@ -44,7 +44,7 @@
         </div>
       </div>
       <div class="copy">
-        <div class="kicker"><i></i>{{ t('Домашний интернет', 'Uy interneti') }}</div>
+        <div class="kicker"><i></i>{{ t('Домашний интернет в Ташкенте', 'Toshkentda uy interneti') }}</div>
         <h1>
           {{ t('Интернет', 'Internet') }}<br /><em>{{ t('в ритме дома', 'uy ritmida') }}</em
           ><b>.</b>

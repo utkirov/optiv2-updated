@@ -1,6 +1,6 @@
 <script setup>
 const props = defineProps({ page: String })
-const { data } = await useCatalog('banner' + props.page)
+const { data } = useCatalog('banner' + props.page)
 const { t, uz } = useSite()
 const current = ref(0),
   paused = ref(false)

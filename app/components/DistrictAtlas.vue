@@ -37,6 +37,6 @@ const label=id=>{const item=props.districts.find(v=>v.id===id);return item?t(ite
  </g></svg>
  <p v-if="failed">{{t('Карта не загрузилась. Выберите район из списка.','Xarita yuklanmadi. Ro‘yxatdan tumanni tanlang.')}}</p>
  <div v-else class="atlas-caption">{{active?label(active.id):t('Выберите район на карте','Xaritada tumanni tanlang')}}</div>
- <small>{{t('Цветом отмечены районы из справочника Optikom','Rang bilan Optikom ro‘yxatidagi tumanlar belgilangan')}}</small>
+ <small>{{t('Цветом отмечены районы из справочника Optikom. Серые районы уточняйте по телефону.','Rangli tumanlar Optikom ro‘yxatida. Kulrang tumanlarni telefon orqali aniqlang.')}}</small>
  <a href="https://github.com/akbartus/GeoJSON-Uzbekistan" target="_blank" rel="noopener">© akbartus · GPL-3.0</a>
 </div></template>

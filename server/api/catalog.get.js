@@ -4,12 +4,18 @@ import sanitize from 'sanitize-html'
 
 // Editorial fallbacks are scoped to known archive records. Never replace a supplied Uzbek translation.
 const archiveUz = {
-  24:'<p>Hurmatli abonentlar!</p><p>Sergeli 8 hududida magistral kabel uzilgani sababli Sergeli 8, Sergeli 8a va Yangi Sergeli mavzelarida internet va IPTV xizmatlari ishlamayapti. Avariya brigadasi kabelni tiklamoqda. Barcha xizmatlar kun davomida tiklanadi.</p><p>Noqulaylik uchun uzr so‘raymiz va tushunganingiz uchun rahmat. Optikom ma’muriyati.</p>',
-  25:'<p>Hurmatli Optikom abonentlari!</p><p>Tarmoqni modernizatsiya qilish ishlari tufayli 2024-yil 12-yanvar kuni soat 01:00 dan 06:00 gacha internet va IPTV xizmatlari qisqa muddatga yoki to‘liq uzilishi mumkin.</p><p>Tushunganingiz uchun rahmat!</p>'
+  24: '<p>Hurmatli abonentlar!</p><p>Sergeli 8 hududida magistral kabel uzilgani sababli Sergeli 8, Sergeli 8a va Yangi Sergeli mavzelarida internet va IPTV xizmatlari ishlamayapti. Avariya brigadasi kabelni tiklamoqda. Barcha xizmatlar kun davomida tiklanadi.</p><p>Noqulaylik uchun uzr so‘raymiz va tushunganingiz uchun rahmat. Optikom ma’muriyati.</p>',
+  25: '<p>Hurmatli Optikom abonentlari!</p><p>Tarmoqni modernizatsiya qilish ishlari tufayli 2024-yil 12-yanvar kuni soat 01:00 dan 06:00 gacha internet va IPTV xizmatlari qisqa muddatga yoki to‘liq uzilishi mumkin.</p><p>Tushunganingiz uchun rahmat!</p>',
 }
-const rolesUz={
-  5:['Aloqa liniyasi ustasi','<p><strong>Vazifalar</strong></p><p>Abonentlarni internetga ulash, ularga xizmat ko‘rsatish va nosozliklarni bartaraf etish.</p><p><strong>Talablar</strong></p><p>Router va boshqa qurilmalarni sozlash, elektr asboblari bilan ishlash, rus va o‘zbek tillarini bilish. Sohada tajriba ma’qul.</p><p>Kunduzgi ish jadvali 6/1. Ofis Sergeli tumanida.</p>'],
-  6:['Texnik yordam operatori','<p>Texnik yordam markazida tungi smena.</p><p><strong>Vazifalar</strong></p><p>Kiruvchi qo‘ng‘iroqlarga javob berish va abonentlarga texnik maslahat berish.</p><p><strong>Majburiy talablar</strong></p><p>Rus va o‘zbek tillarida ravon va savodli so‘zlashish, tarmoq texnologiyalari va internet aloqasi asoslarini bilish, kamida bir yillik tajriba va kompyuterda ishlash ko‘nikmalari.</p><p>Smenali ish vaqti 19:00 dan 09:00 gacha.</p>']
+const rolesUz = {
+  5: [
+    'Aloqa liniyasi ustasi',
+    '<p><strong>Vazifalar</strong></p><p>Abonentlarni internetga ulash, ularga xizmat ko‘rsatish va nosozliklarni bartaraf etish.</p><p><strong>Talablar</strong></p><p>Router va boshqa qurilmalarni sozlash, elektr asboblari bilan ishlash, rus va o‘zbek tillarini bilish. Sohada tajriba ma’qul.</p><p>Kunduzgi ish jadvali 6/1. Ofis Sergeli tumanida.</p>',
+  ],
+  6: [
+    'Texnik yordam operatori',
+    '<p>Texnik yordam markazida tungi smena.</p><p><strong>Vazifalar</strong></p><p>Kiruvchi qo‘ng‘iroqlarga javob berish va abonentlarga texnik maslahat berish.</p><p><strong>Majburiy talablar</strong></p><p>Rus va o‘zbek tillarida ravon va savodli so‘zlashish, tarmoq texnologiyalari va internet aloqasi asoslarini bilish, kamida bir yillik tajriba va kompyuterda ishlash ko‘nikmalari.</p><p>Smenali ish vaqti 19:00 dan 09:00 gacha.</p>',
+  ],
 }
 const html = (s) =>
   sanitize(String(s || ''), {
@@ -41,7 +47,9 @@ const html = (s) =>
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   })
 const secure = (s) =>
-  String(s || '').replace(/^media\//,'/media/').replace(/^http:\/\/admin\.optikom\.uz\/+/, 'https://admin.optikom.uz/')
+  String(s || '')
+    .replace(/^media\//, '/media/')
+    .replace(/^http:\/\/admin\.optikom\.uz\/+/, 'https://admin.optikom.uz/')
 function normalize(row) {
   if (!row) return row
   const result = { ...row }
@@ -56,6 +64,31 @@ const slugs = new Map()
 for (const [key, group] of Object.entries(store))
   if (/^(promo|news)\d*-ru$/.test(key))
     for (const item of group.list) slugs.set(item.id, item.slug || 'optikom')
+// Editorial metadata for the archived campaign. A changed promotion must be reviewed.
+function ended(row) {
+  if (row.id !== 23) return false
+  const copy = row.text || ''
+  return (
+    /30 (?:сентября 2026|sentyabrgacha)/i.test(copy) &&
+    copy.includes('2026') &&
+    Date.now() >= Date.parse('2026-10-01T00:00:00+05:00')
+  )
+}
+function archiveTitle(row, lang) {
+  if (
+    !/^(Уважаемые абоненты|Hurmatli abonentlar|Внимание[! .]*тех|Технические работы|Texnik ishlar)/i.test(
+      row.name || '',
+    )
+  )
+    return row.name
+  const body = (row.text || '').replace(/<[^>]+>/g, ' ')
+  const uz = lang === 'uz'
+  if (/авари|обрыв|uzilish|avariya/i.test(body))
+    return uz ? 'Tarmoqdagi uzilish haqida xabar' : 'Перебои в работе сети Optikom'
+  if (/модерниз|moderniz|технически[ех]|texnik ish|обновляем сеть/i.test(body))
+    return uz ? 'Optikom tarmog‘ida texnik ishlar' : 'Технические работы в сети Optikom'
+  return row.name
+}
 const cache = new Map()
 const pending = new Map()
 async function readPublic(base, path, query, headers) {
@@ -83,6 +116,13 @@ async function readPublic(base, path, query, headers) {
       .finally(() => pending.delete(id))
     pending.set(id, request)
   }
+  // Refresh slow public listings in the background. Revalidate prices, details and addresses before use.
+  if (
+    old &&
+    Date.now() - old.time < 120000 &&
+    ['getEmployeeList', 'getBanners', 'tv/getList', 'getArticleList'].includes(path)
+  )
+    return { data: old.data, source: 'cache' }
   return pending.get(id)
 }
 export default defineEventHandler(async (event) => {
@@ -104,6 +144,7 @@ export default defineEventHandler(async (event) => {
     story: 'getArticleDetail/id=' + n,
     street: 'addresses/getStreets',
     home: 'new/tariffs',
+    packages: 'new/tariffs',
     bannernewsDetail: 'getBanners',
     bannernews: 'getBanners',
     bannerinternet: 'getBanners',
@@ -124,6 +165,11 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'X-Optikom-Source', [...sources].sort().join(', '))
     if (source === 'missing' && ['job', 'story'].includes(kind)) throw createError({ statusCode: 404 })
     return data
+  }
+  if (kind === 'packages') {
+    const data = await read(routes.packages)
+    const plans = data?.list?.find((x) => x.name === 'OptiPrime')?.tariffs
+    return { plans: (Array.isArray(plans) ? plans : home.plans).map(({ name, tv }) => ({ name, tv })) }
   }
   if (kind === 'home') {
     const [prices, films, ads, areas] = await Promise.all([
@@ -156,18 +202,21 @@ export default defineEventHandler(async (event) => {
   if (['tv', 'news', 'promo'].includes(kind)) query.page = n
   if (kind === 'job') headers['vacancy-id'] = String(n)
   if (kind.startsWith('banner')) headers.page = kind.slice(6)
-  const result =
-    (await read(routes[kind], query, headers)) || store[key + '-' + lang] || store[key + '-ru']
+  const result = (await read(routes[kind], query, headers)) || store[key + '-' + lang] || store[key + '-ru']
   if (kind.startsWith('banner') && !result) return []
   if (!result) throw createError({ statusCode: 404, statusMessage: 'Not found' })
-  if(lang==='uz' && ['job','vacancy'].includes(kind)){
-    const localize=job=>{
-      const role=rolesUz[job.id]
-      const ref=store['job'+job.id+'-uz']
-      if(!role || job.name!==ref?.name)return normalize(job)
-      return normalize({...job,name:role[0],text:job.text && job.text===ref.text ? role[1] : job.text})
+  if (lang === 'uz' && ['job', 'vacancy'].includes(kind)) {
+    const localize = (job) => {
+      const role = rolesUz[job.id]
+      const ref = store['job' + job.id + '-uz']
+      if (!role || job.name !== ref?.name) return normalize(job)
+      return normalize({
+        ...job,
+        name: role[0],
+        text: job.text && job.text === ref.text ? role[1] : job.text,
+      })
     }
-    return kind==='job'?localize(result):{...result,list:result.list.map(localize)}
+    return kind === 'job' ? localize(result) : { ...result, list: result.list.map(localize) }
   }
   if (kind === 'story') {
     if (!result.id) throw createError({ statusCode: 404 })
@@ -178,12 +227,39 @@ export default defineEventHandler(async (event) => {
       for (const group of groups)
         for (const item of group?.list || []) slugs.set(item.id, item.slug || 'optikom')
     }
-    const detail=normalize(result)
-    if(lang==='uz' && archiveUz[n] && !detail.text?.replace(/<[^>]+>|&nbsp;/g,'').trim())detail.text=archiveUz[n]
-    return { ...detail, slug: result.slug || slugs.get(n) || 'optikom' }
+    const detail = normalize(result)
+    if (lang === 'uz' && archiveUz[n] && !detail.text?.replace(/<[^>]+>|&nbsp;/g, '').trim())
+      detail.text = archiveUz[n]
+    const group = store['promo-' + lang]?.list.some((x) => x.id === n) ? 'promo' : 'news'
+    const related = (store[group + '-' + lang]?.list || [])
+      .filter((x) => x.id !== n && x.id !== 23)
+      .slice(0, 2)
+      .map((x) => ({
+        id: x.id,
+        slug: x.slug,
+        name: sanitize(x.text.split('</p>')[0], { allowedTags: [] }).trim(),
+        date: x.date,
+      }))
+    const expired = ended(detail)
+    return {
+      ...detail,
+      name: (expired ? (lang === 'ru' ? 'Архив · ' : 'Arxiv · ') : '') + archiveTitle(detail, lang),
+      expired,
+      related,
+      group,
+      slug: result.slug || slugs.get(n) || 'optikom',
+    }
   }
   if (kind === 'news' || kind === 'promo')
     for (const item of result?.list || []) slugs.set(item.id, item.slug || 'optikom')
+  if (kind === 'promo' && result?.list)
+    return {
+      ...result,
+      list: result.list.map((x) => ({
+        ...normalize(x),
+        expired: ended(store['story' + x.id + '-' + lang] || x) && x.slug === 'welcome-x2',
+      })),
+    }
   if (Array.isArray(result)) return result.map(normalize)
   if (result.list) return { ...result, list: result.list.map(normalize) }
   return normalize(result)

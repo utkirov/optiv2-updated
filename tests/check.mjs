@@ -69,6 +69,8 @@ try {
     '/about',
     '/article',
     '/services',
+    '/service/1',
+    '/service/7',
     '/home',
     '/documents',
     '/contact',
@@ -309,6 +311,44 @@ try {
     }
     await click('.story')
     await p.waitForURL('**/article/show/**')
+    await click('.return-link')
+    await p.waitForURL('**/article?type=news#post-*')
+    await p.waitForFunction(()=>document.querySelectorAll('.story').length===35)
+    await go('/article?type=news&page=2')
+    await click('.story')
+    await p.waitForURL('**/article/show/**')
+    await click('.return-link')
+    await p.waitForURL('**/article?type=news&page=2#post-*')
+    await go('/article')
+    await click('.past .story')
+    await p.waitForSelector('.ended')
+    await go('/services')
+    await click('.chooser button:nth-child(2)')
+    assert.equal(await p.locator('.extra').count(),2)
+    await click('.extra h3 a')
+    await click('.service-cost .action')
+    await p.waitForSelector('#inquiry textarea')
+    assert.match(await p.locator('textarea').inputValue(),/IPTV/)
+    await go('/tv?plan=1#packages')
+    await p.waitForSelector('#packages')
+    assert.match(await p.locator('#packages b').innerText(),/160/)
+    await click('.chooser button:nth-child(3)')
+    await p.waitForFunction(()=>document.querySelectorAll('.channels article').length>=6)
+    assert.match(await p.locator('.channels').innerText(),/Eurosport/)
+    await go('/corporate')
+    await click('.office-config input[type=checkbox]')
+    await click('.office-config .action')
+    await p.waitForSelector('textarea')
+    assert.match(await p.locator('textarea').inputValue(),/резервный/)
+    await go('/home')
+    await click('.device-notes .switch button:last-child')
+    await click('.device-request .action')
+    await p.waitForSelector('textarea')
+    assert.match(await p.locator('textarea').inputValue(),/Tapo/)
+    await go('/uz/bad-url')
+    assert.equal(await p.locator('html').getAttribute('lang'),'uz')
+    assert.equal(await p.locator('.action').getAttribute('href'),'/uz')
+    await go('/')
     await click('.cab')
     await p.waitForURL('**/optimanCabinet')
     console.log('Browser passed', width)

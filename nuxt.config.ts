@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     '~/assets/inside.css',
     '~/assets/refine.css',
     '~/assets/studio.css',
+    '~/assets/edition.css',
   ],
   runtimeConfig: {
     apiBase: 'https://admin.optikom.uz/api/v1',
@@ -39,9 +40,11 @@ export default defineNuxtConfig({
     compilation: { strictMessage: false },
   },
   app: { head: { title: 'Optikom', link: [{ rel: 'icon', href: '/favicon.ico' }] } },
-  router: { options: { scrollBehaviorType: 'smooth' } },
-  nitro: { preset: 'node-server' },
+
+  nitro: { preset: 'node-server', compressPublicAssets: { gzip: true, brotli: true } },
   routeRules: {
+    '/media/**': { headers: { 'cache-control': 'public,max-age=86400' } },
+    '/atlas/**': { headers: { 'cache-control': 'public,max-age=86400' } },
     '/ref=mf': { redirect: { to: 'https://admin.optikom.uz/api/v1/redirect', statusCode: 302 } },
   },
 })

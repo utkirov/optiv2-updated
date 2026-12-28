@@ -1,7 +1,7 @@
 /* Optikom / inner pages */
 .inside{--pad:clamp(26px,4.6vw,76px);--radius:clamp(23px,2.7vw,44px);padding-top:clamp(24px,3.8vw,58px)}
-.inside :is(.editorial,.product-stage,.cinema-hero,.gate-art,.paper-head,.role-head,.contact-intro,.journal-heading,.smart-heading),.home-content .coverage-only{animation:arrive .64s cubic-bezier(.19,1,.25,1) both}
-@keyframes arrive{from{opacity:.18;transform:translateY(14px)}to{opacity:1;transform:none}}
+.inside :is(.editorial,.product-stage,.cinema-hero,.gate-art,.paper-head,.role-head,.contact-intro,.journal-heading,.smart-heading),.home-content .coverage-only{animation:arrive .26s cubic-bezier(.19,1,.25,1) both}
+@keyframes arrive{from{opacity:.8;transform:translateY(6px)}to{opacity:1;transform:none}}
 .inside :is(.feature,.editorial,.cinema-hero,.role-head,.paper-head){border-radius:var(--radius);isolation:isolate;position:relative;overflow:hidden}
 .inside .editorial,.cinema-hero{display:flex;align-items:center;padding:var(--pad);min-height:clamp(340px,29vw,485px);color:white;background:radial-gradient(ellipse at 78% 95%,#323488 0,transparent 50%),linear-gradient(115deg,#0a102c,#131944 58%,#141735)}
 .studio-copy,.cinema-copy{position:relative;z-index:2;width:56%;min-width:0}
@@ -13,7 +13,7 @@
 .white-link,.cinema-hero .action{padding:15px 24px;display:inline-flex;background:white;color:#151a3b;border-radius:60px;margin-top:32px;font-weight:590;font-size:16px;transition:transform .2s,background .2s}
 .white-link:hover,.cinema-hero .action:hover{transform:translateY(-3px);background:#def1ff;color:#151a3b}
 .lightform{position:absolute;right:-3%;top:50%;width:55%;max-width:none;transform:translateY(-50%);overflow:visible;pointer-events:none}
-.lightform g{transform-origin:center;animation:driftForm 16s ease-in-out infinite alternate}
+.lightform img{display:block;width:100%;height:auto;transform-origin:center;animation:driftForm 16s ease-in-out infinite alternate}
 @keyframes driftForm{from{transform:rotate(-4deg) scale(.98)}to{transform:rotate(8deg) scale(1.045)}}
 .glint{animation:traceRay 6s linear infinite}
 @keyframes traceRay{to{stroke-dashoffset:-100}}
@@ -56,8 +56,8 @@
 .cinema-hero .cinema-copy h1{font-size:clamp(42px,4.5vw,78px);max-width:14ch}
 .cinema-hero .cinema-copy p{max-width:35ch}
 .filmwall{display:grid;position:absolute;top:50%;right:-4%;width:57%;grid-template-columns:repeat(4,1fr);gap:12px;transform:translateY(-50%) rotate(10deg);z-index:-2}
-.filmwall img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;animation:filmSlide 17s ease-in-out infinite alternate}
-.filmwall img:nth-child(even){animation-direction:alternate-reverse;position:relative;top:12%}
+.filmwall img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;}
+.filmwall img:nth-child(even){position:relative;top:12%}
 @keyframes filmSlide{from{transform:translateY(-7%)}to{transform:translateY(7%)}}
 .cinema-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d1025 8%,#111532 36%,transparent 72%),linear-gradient(0deg,#00042755,transparent 60%);z-index:-1}
 .channel-tools,.journal-heading,.smart-heading{justify-content:space-between}
@@ -140,7 +140,7 @@
  .section-sign{margin-bottom:15px}
  .inside .role-head h1{font-size:30px}
 }
-@media(prefers-reduced-motion:reduce){.lightform g,.lightform .glint,.frequency i,.filmwall img,.product-stage img,.gate-art img{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.lightform img,.lightform .glint,.frequency i,.filmwall img,.product-stage img,.gate-art img{animation:none!important}}
 
 
 .office-scene{width:100%;max-height:370px;filter:drop-shadow(0 30px 20px #29338022)}
