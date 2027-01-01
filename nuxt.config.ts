@@ -31,6 +31,7 @@ export default defineNuxtConfig({
       checkUrl: 'https://admin.optikom.uz/api/v1/check',
       privacyUrl: '',
       gtmId: 'GTM-KZJS684M',
+      gaId: 'G-ZPDZYR80EH',
     },
   },
   colorMode: {

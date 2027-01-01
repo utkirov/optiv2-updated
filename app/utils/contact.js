@@ -17,9 +17,14 @@ export function tooManyRequests(t) {
   )
 }
 
+export function trackEvent(name, params = {}) {
+  if (!import.meta.client || !window.gtag) return
+  window.gtag('event', name, { ...params, send_to: useRuntimeConfig().public.gaId })
+}
+
 export async function sendInquiry(kind, lang, body) {
   const result = await $fetch('/api/request', { method: 'POST', query: { kind, lang }, body, retry: 0 })
-  if (import.meta.client && result?.ok && window.dataLayer)
-    window.dataLayer.push({ event: 'form_submit', form_kind: kind })
+  // form_submit GA4 отправляет сам при любом нажатии, generate_lead означает принятую заявку.
+  if (result?.ok) trackEvent('generate_lead', { form_kind: kind })
   return result
 }

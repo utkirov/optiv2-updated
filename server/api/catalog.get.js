@@ -69,7 +69,7 @@ function normalize(row) {
       result.cover = '/media/compact/' + local + '-900.webp'
     }
   }
-  for (const field of ['name', 'text'])
+  for (const field of ['name', 'text', 'department'])
     if (typeof result[field] === 'string') result[field] = correctCopy(result[field])
   if (row.text) result.text = html(result.text)
   if (row.name === null && row.text)

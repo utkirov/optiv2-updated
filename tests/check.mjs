@@ -7,11 +7,14 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { periods, tariffPrice, tariffSpeed } from '../shared/tariffs.js'
 import { formatPhone } from '../app/utils/contact.js'
-import { legacyRedirect, isProductionHost } from '../shared/seo.js'
+import { legacyRedirect, isProductionHost, postedDate } from '../shared/seo.js'
 assert.equal(legacyRedirect('/ru/INTERNET'), '/internet')
 assert.equal(legacyRedirect('/ru/article/show/22-a-router-bepul'), '/article')
 assert.equal(legacyRedirect('/article/show/30-my-Optikom'), null)
 assert.equal(legacyRedirect('/ru//example.com'), null)
+assert.equal(postedDate({ created_at: '2026-12-01T09:00:00Z' }), '2026-12-01')
+assert.equal(postedDate({ date: '05.11.2026 10:00' }), '2026-11-05')
+assert.equal(postedDate({ id: 5 }), '')
 assert.equal(isProductionHost('optikom.uz'), true)
 assert.equal(isProductionHost('optikom-sable.vercel.app'), false)
 
@@ -161,6 +164,10 @@ try {
   const corporate = await (await fetch(base + '/corporate')).text()
   assert(corporate.includes('href="https://business.optikom.uz/"'))
   assert(!corporate.includes('href="https://business.optikom.uz/ru"'))
+  const about = await (await fetch(base + '/about')).text()
+  assert(about.includes('Инженер-проектировщик') && !/Инженер проектировщик|IT отдела/.test(about))
+  const role = await (await fetch(base + '/vacancyDetail/5')).text()
+  assert(role.includes('6/1, дневная смена') && !role.includes('дневка'))
   console.log('Pre-launch SEO assertions passed')
 
   const urls = [

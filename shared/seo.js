@@ -17,6 +17,15 @@ const sections = new Map(
   ].map((path) => [path.toLowerCase(), path]),
 )
 
+// Google принимает JobPosting только с датой публикации. Если админка её не отдаёт, разметки нет.
+export function postedDate(row) {
+  const raw = String(row?.datePosted || row?.created_at || row?.date || '')
+  const iso = raw.match(/^(20\d\d-\d\d-\d\d)/)
+  if (iso) return iso[1]
+  const local = raw.match(/^(\d\d)\.(\d\d)\.(20\d\d)/)
+  return local ? local[3] + '-' + local[2] + '-' + local[1] : ''
+}
+
 export function isProductionHost(hostname) {
   return hostname.toLowerCase() === 'optikom.uz'
 }

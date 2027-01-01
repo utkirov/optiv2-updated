@@ -1,4 +1,4 @@
-import { isProductionHost } from '#shared/seo.js'
+import { isProductionHost, postedDate } from '#shared/seo.js'
 import { tariffName } from '#shared/tariffs.js'
 const summaries = {
   '/': [
@@ -233,14 +233,15 @@ export function useTitle(ru, uz, detail = null, catalog = null) {
         datePublished: date ? date[3] + '-' + date[2] + '-' + date[1] : undefined,
       })
     }
-    if (isJob && plain && /^\d{4}-\d\d-\d\d/.test(row?.datePosted) && row?.jobLocation)
+    const posted = isJob && postedDate(row)
+    if (posted && plain)
       graph.push({
         '@type': 'JobPosting',
         title: label,
-        description: plain,
-        hiringOrganization: org,
-        datePosted: row.datePosted,
-        jobLocation: row.jobLocation,
+        description: row.text,
+        hiringOrganization: { '@type': 'Organization', name: 'Optikom', sameAs: root + '/' },
+        datePosted: posted,
+        jobLocation: { '@type': 'Place', address: org.address },
         url: canonical,
       })
     const og = {
