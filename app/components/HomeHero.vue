@@ -22,14 +22,7 @@
             <stop offset="1" stop-color="#7562ff" />
           </linearGradient>
         </defs>
-        <path
-          v-for="i in 22"
-          :key="i"
-          :d="wave(i)"
-          stroke="url(#ray)"
-          stroke-width="1"
-          opacity=".45"
-        /></svg
+        <path v-for="i in 22" :key="i" :d="wave(i)" stroke="url(#ray)" stroke-width="1" opacity=".45" /></svg
       ><i v-for="k in 3" :key="k" class="spark"></i>
     </div>
     <div class="stage" v-show="slide === 0">
@@ -44,11 +37,13 @@
         </div>
       </div>
       <div class="copy">
-        <div class="kicker"><i></i>{{ t('Домашний интернет в Ташкенте', 'Toshkentda uy interneti') }}</div>
-        <h1>
+        <h1 class="kicker seo-heading">
+          <i></i>{{ t('Интернет-провайдер Optikom в Ташкенте', 'Toshkentdagi Optikom internet provayderi') }}
+        </h1>
+        <div class="hero-heading">
           {{ t('Интернет', 'Internet') }}<br /><em>{{ t('в ритме дома', 'uy ritmida') }}</em
           ><b>.</b>
-        </h1>
+        </div>
         <p>
           {{
             t(
@@ -287,8 +282,7 @@ export default defineComponent({
       this.position = previous.map((v, i) => v + (this.point[i] - v) * 0.25)
       this.nodes.forEach((node, i) => {
         const k = i < 2 ? 1 : -1.22
-        node.style.transform =
-          'translate3d(' + this.position[0] * k + 'px,' + this.position[1] * k + 'px,0)'
+        node.style.transform = 'translate3d(' + this.position[0] * k + 'px,' + this.position[1] * k + 'px,0)'
       })
       if (this.position.some((v, i) => Math.abs(v - this.point[i]) > 0.15)) this.queue()
     },

@@ -7,8 +7,21 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { periods, tariffPrice, tariffSpeed } from '../shared/tariffs.js'
 import { formatPhone } from '../app/utils/contact.js'
+import { legacyRedirect, isProductionHost, postedDate } from '../shared/seo.js'
+assert.equal(legacyRedirect('/ru/INTERNET'), '/internet')
+assert.equal(legacyRedirect('/ru/article/show/22-a-router-bepul'), '/article')
+assert.equal(legacyRedirect('/article/show/30-my-Optikom'), null)
+assert.equal(legacyRedirect('/ru//example.com'), null)
+assert.equal(postedDate({ created_at: '2026-12-01T09:00:00Z' }), '2026-12-01')
+assert.equal(postedDate({ date: '05.11.2026 10:00' }), '2026-11-05')
+assert.equal(postedDate({ id: 5 }), '')
+assert.equal(isProductionHost('optikom.uz'), true)
+assert.equal(isProductionHost('optikom-sable.vercel.app'), false)
 
-assert.deepEqual(periods.map(months => tariffPrice(185000, months)), [185000, 175750, 157250, 129500])
+assert.deepEqual(
+  periods.map((months) => tariffPrice(185000, months)),
+  [185000, 175750, 157250, 129500],
+)
 assert.equal(tariffPrice(185000, 12, true), 1554000)
 assert.throws(() => tariffPrice(185000, 2), RangeError)
 assert.equal(tariffSpeed({ fulltime: true, speed: 100 }), 100)
@@ -70,7 +83,7 @@ try {
   }
   const invalid = await fetch(base + '/api/request?kind=plan', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Origin: base },
     body: JSON.stringify({
       name: 'Mock',
       phone: '+998901234567',
@@ -82,6 +95,81 @@ try {
   })
   assert.equal(invalid.status, 409)
   assert.equal(posts.length, 0)
+  const ask = (headers = {}, extra = {}) =>
+    fetch(base + '/api/request?kind=help', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: base, ...headers },
+      body: JSON.stringify({ name: 'Mock', phone: '+998901234567', message: 'x', ...extra }),
+    })
+  assert.equal((await ask({ Origin: 'https://example.com' })).status, 403)
+  assert.equal((await ask({ Origin: '' })).status, 403)
+  // Бот заполнил скрытое поле: отвечаем успехом, но оператору не отправляем.
+  assert.equal((await ask({}, { contact_topic: 'spam' })).status, 200)
+  assert.equal(posts.length, 0)
+  const visitor = { 'X-Forwarded-For': '198.51.100.7' }
+  for (let i = 0; i < 10; i++) assert.equal((await ask(visitor)).status, 200)
+  const blocked = await ask(visitor)
+  assert.equal(blocked.status, 429)
+  assert(Number(blocked.headers.get('retry-after')) > 0)
+  assert.equal((await ask({ 'X-Forwarded-For': '198.51.100.8' })).status, 200)
+  const resume = new FormData()
+  for (const [k, v] of Object.entries({ name: 'Mock', phone: '+998901234567', vacancy_id: '9' }))
+    resume.append(k, v)
+  resume.append('files', new Blob(['not a pdf']), 'resume.pdf')
+  assert.equal(
+    (await fetch(base + '/api/request?kind=job', { method: 'POST', headers: { Origin: base }, body: resume }))
+      .status,
+    422,
+  )
+  posts.length = 0
+  const front = await fetch(base)
+  for (const name of ['content-security-policy', 'x-content-type-options', 'strict-transport-security'])
+    assert(front.headers.get(name), name)
+  assert.equal(front.headers.get('x-powered-by'), null)
+  console.log('Request protection passed')
+  for (const [old, target] of [
+    ['/ru', '/'],
+    ['/ru/INTERNET?from=old', '/internet?from=old'],
+    ['/article/show/22-a-router-bepul', '/article'],
+    ['/ru/article/show/22-a-router-bepul', '/article'],
+    ['/UZ/INTERNET', '/uz/internet'],
+  ]) {
+    const res = await fetch(base + old, { redirect: 'manual' })
+    assert.equal(res.status, 301, old)
+    assert.equal(res.headers.get('location'), target, old)
+  }
+  const frontHtml = await front.text()
+  assert.equal(front.headers.get('x-robots-tag'), 'noindex, follow')
+  assert(frontHtml.includes('name="robots" content="noindex,follow"'))
+  assert(frontHtml.includes('Интернет-провайдер Optikom в Ташкенте'))
+  for (const path of ['/', '/internet']) {
+    const html = await (await fetch(base + path)).text()
+    for (const price of ['185 000', '210 000', '550 000', '1 200 000'])
+      assert(html.includes(price), path + ' ' + price)
+  }
+  const internetHtml = await (await fetch(base + '/internet')).text()
+  assert(internetHtml.includes('href="/uz/internet"'))
+  const uzHtml = await (await fetch(base + '/uz/internet')).text()
+  assert(uzHtml.includes('href="/internet"'))
+  const seo = JSON.parse(
+    internetHtml.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1],
+  )
+  assert.equal(seo['@graph'].find((x) => x['@type'] === 'Service').offers.length, 5)
+  assert(seo['@graph'].find((x) => Array.isArray(x['@type']) && x['@type'].includes('Organization')).address)
+  const coverageHtml = await (await fetch(base + '/coverage')).text()
+  assert(!coverageHtml.includes('github.com/akbartus'))
+  assert(coverageHtml.includes('/atlas/NOTICE.txt'))
+  const notice = await (await fetch(base + '/atlas/NOTICE.txt')).text()
+  assert(notice.includes('GeoJSON-Uzbekistan') && notice.includes('GPL-3.0'))
+  const corporate = await (await fetch(base + '/corporate')).text()
+  assert(corporate.includes('href="https://business.optikom.uz/"'))
+  assert(!corporate.includes('href="https://business.optikom.uz/ru"'))
+  const about = await (await fetch(base + '/about')).text()
+  assert(about.includes('Инженер-проектировщик') && !/Инженер проектировщик|IT отдела/.test(about))
+  const role = await (await fetch(base + '/vacancyDetail/5')).text()
+  assert(role.includes('6/1, дневная смена') && !role.includes('дневка'))
+  console.log('Pre-launch SEO assertions passed')
+
   const urls = [
     '/',
     '/tv',
@@ -158,6 +246,13 @@ try {
   console.log('Sitemap and SEO verified', urlsInMap.length)
   b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
   const issues = []
+  const policy = await b.newPage()
+  policy.on('console', (m) => {
+    if (m.text().includes('Content Security Policy')) issues.push(policy.url() + ' ' + m.text())
+  })
+  for (const path of ['/', '/documents', '/contact', '/tv', '/coverage'])
+    await policy.goto(base + path, { waitUntil: 'load' })
+  await policy.close()
   for (const width of [390, 1440]) {
     const p = await b.newPage({ viewport: { width, height: 920 }, reducedMotion: 'reduce' })
     p.setDefaultTimeout(6000)
@@ -273,7 +368,7 @@ try {
     await go('/vacancyDetail/9')
     await personal('.inquiry')
     await p.setInputFiles('input[type=file]', [
-      { name: 'test.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test') },
+      { name: 'test.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') },
     ])
     await click('.inquiry button')
     await p.waitForSelector('.inquiry [role=status]')
@@ -375,10 +470,10 @@ try {
     await click('.service-page .return-link')
     await p.waitForURL('**/services?group=install#item-3')
     await click('#item-10 h3 a')
-    await fill('.move-to input','Test Street 17')
+    await fill('.move-to input', 'Test Street 17')
     await click('.controls .action')
     await p.waitForSelector('#inquiry textarea')
-    assert.match(await p.locator('textarea').inputValue(),/Test Street 17/)
+    assert.match(await p.locator('textarea').inputValue(), /Test Street 17/)
     assert(!p.url().includes('Street'))
     await go('/service/7')
     await click('.gear-selector a:last-child')
@@ -434,6 +529,51 @@ try {
   console.log('Background price refresh passed')
   await tab.close()
   assert.deepEqual(issues, [])
+  // Зависший API не должен задерживать страницы.
+  const frozen = createServer(() => {})
+  frozen.listen(0, '127.0.0.1')
+  await once(frozen, 'listening')
+  const slowPort = Number(port) + 1
+  const slow = spawn(process.execPath, ['.output/server/index.mjs'], {
+    windowsHide: true,
+    env: {
+      ...process.env,
+      HOST: '127.0.0.1',
+      PORT: String(slowPort),
+      NUXT_API_BASE: 'http://127.0.0.1:' + frozen.address().port,
+      NUXT_LIVE_CATALOG: 'true',
+    },
+    stdio: 'inherit',
+  })
+  try {
+    const slowBase = 'http://127.0.0.1:' + slowPort
+    for (let i = 0; i < 50; i++) {
+      try {
+        await fetch(slowBase + '/robots.txt')
+        break
+      } catch {
+        await delay(150)
+      }
+    }
+    for (const [path, limit] of [
+      ['/tv', 4500],
+      ['/', 1500],
+      ['/article', 1500],
+      ['/vacancy', 1500],
+    ]) {
+      const began = Date.now()
+      const response = await fetch(slowBase + path)
+      await response.text()
+      const spent = Date.now() - began
+      assert.equal(response.status, 200, path)
+      assert(spent < limit, path + ' ' + spent + ' ms')
+      console.log('Frozen API', path, spent, 'ms')
+    }
+  } finally {
+    slow.kill()
+    frozen.closeAllConnections()
+    frozen.close()
+  }
   console.log('Verified', posts.length, 'requests to local mock')
 } finally {
   if (b) await b.close()

@@ -1,17 +1,19 @@
-import { periods, tariffName, tariffPrice, tariffSpeed } from '../../shared/tariffs.js'
+import { periods, tariffName, tariffPrice, tariffSpeed } from '#shared/tariffs.js'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   if (String(config.public.submitForms) !== 'true')
     throw createError({ statusCode: 403, statusMessage: 'Preview mode' })
   setResponseHeader(event, 'Cache-Control', 'no-store')
+  // Браузер всегда передаёт Origin при POST. Запросы без него или с чужого сайта не принимаем.
   const origin = getHeader(event, 'origin')
-  if (
-    origin &&
-    (origin === 'null' || !URL.canParse(origin) || new URL(origin).host !== getRequestHost(event))
-  )
+  if (!origin || !URL.canParse(origin) || new URL(origin).host !== getRequestHost(event))
     throw createError({ statusCode: 403 })
-  if (Number(getHeader(event, 'content-length')) > 10500000) throw createError({ statusCode: 413 })
+  // Без точного размера тело пришлось бы целиком читать в память до проверки.
+  const size = Number(getHeader(event, 'content-length'))
+  if (!size) throw createError({ statusCode: 411 })
+  if (size > 10500000) throw createError({ statusCode: 413 })
+  limitRequests(event)
   const { kind, lang } = getQuery(event)
   const check = (ok) => {
     if (!ok) throw createError({ statusCode: 422, statusMessage: 'Invalid data' })
@@ -28,6 +30,7 @@ export default defineEventHandler(async (event) => {
     body
   if (kind === 'job') {
     const input = await readFormData(event)
+    if (input.get('contact_topic')) return { ok: true, message: '' }
     const data = contact(input.get('name'), input.get('phone'))
     check(/^\d{1,8}$/.test(input.get('vacancy_id')))
     body = new FormData()
@@ -35,8 +38,9 @@ export default defineEventHandler(async (event) => {
     body.append('vacancy_id', input.get('vacancy_id'))
     const files = input.getAll('files')
     check(files.length <= 5 && files.reduce((a, f) => a + f.size, 0) <= 10 * 1024 * 1024)
+    for (const file of files)
+      check(/\.(pdf|docx?|png|webp|jpe?g)$/i.test(file.name) && (await matchesFileType(file)))
     files.forEach((f, i) => {
-      check(/\.(pdf|docx?|png|webp|jpe?g)$/i.test(f.name))
       body.append('files', f, f.name)
       if (!i) body.append('file', f, f.name)
     })
@@ -44,6 +48,8 @@ export default defineEventHandler(async (event) => {
   } else {
     const input = await readBody(event)
     check(input && typeof input === 'object')
+    // Скрытое поле заполняют только боты.
+    if (input.contact_topic) return { ok: true, message: '' }
     body = contact(input.name, input.phone)
     function field(k, max, required = true) {
       const s = input[k]

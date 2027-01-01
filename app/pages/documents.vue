@@ -34,12 +34,7 @@ const file = '/docs/publichnaya-oferta.pdf'
     <div class="book">
       <div>
         <h2>{{ t('Оглавление', 'Mundarija') }}</h2>
-        <a
-          v-for="[n, label] of chapters"
-          :key="n"
-          :href="file + '#page=' + n"
-          target="_blank"
-          rel="noopener"
+        <a v-for="[n, label] of chapters" :key="n" :href="file + '#page=' + n" target="_blank" rel="noopener"
           >{{ label }} <b>{{ n }} ↗</b></a
         >
       </div>

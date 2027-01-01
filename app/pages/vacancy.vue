@@ -7,9 +7,10 @@ useTitle('Вакансии', 'Vakansiyalar')
 <template>
   <div class="inside home-wrap careers">
     <div id="positions" class="openings">
-      <h1>
-        {{ $t('vacancy.title') }}<sup v-if="data?.list?.length">{{ data.list.length }}</sup>
-      </h1>
+      <div class="opening-heading">
+        <h1>{{ t('Вакансии Optikom', 'Optikom vakansiyalari') }}</h1>
+        <sup v-if="data?.list?.length">{{ data.list.length }}</sup>
+      </div>
       <SiteLink class="team-link" to="/about#team">
         <span aria-hidden="true"
           ><StaffPortrait

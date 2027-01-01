@@ -1,12 +1,13 @@
 <script setup>
 const { t } = useSite()
 defineProps({ brief: Boolean })
+const icons = ['internet', 'home', 'camera', 'television', 'phone', 'media', 'rack', 'tools']
 const items = computed(() => [
   [t('Интернет', 'Internet'), '/internet'],
   [t('Умный дом', 'Aqlli uy'), '/home'],
   [t('Безопасность', 'Xavfsizlik'), '/article/show/51-tapo'],
   [t('IP-телевидение', 'IP televideniye'), '/tv'],
-  [t('IP-телефония', 'IP telefoniya'), '/contact?service=IP-'+t('телефония','telefoniya')+'#inquiry'],
+  [t('IP-телефония', 'IP telefoniya'), '/contact?service=IP-' + t('телефония', 'telefoniya') + '#inquiry'],
   [t('Медиапортал', 'Mediaportal'), '/optimedia'],
   ['Co-location', '/contact?service=Co-location#inquiry'],
   [t('Монтаж', 'Montaj'), '/service/6'],
@@ -21,11 +22,11 @@ const items = computed(() => [
         :key="i"
         class="surface tile"
         :to="items[i - 1][1]"
-        ><img :src="'/media/service-' + i + (i === 7 ? '.png' : '.webp')" width="64" alt="" /><b>{{
-          items[i - 1][0]
-        }}</b></SiteLink
+        ><ServiceIcon :name="icons[i - 1]" /><b>{{ items[i - 1][0] }}</b></SiteLink
       >
     </div>
-    <div v-if="brief" class="switch"><SiteLink to="/services">{{t('Больше сервисов','Boshqa xizmatlar')}} →</SiteLink></div>
+    <div v-if="brief" class="switch">
+      <SiteLink to="/services">{{ t('Больше сервисов', 'Boshqa xizmatlar') }} →</SiteLink>
+    </div>
   </section>
 </template>

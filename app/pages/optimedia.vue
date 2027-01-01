@@ -20,9 +20,7 @@ const localFilms = [8464, 9681, 9787, 9790, 9954, 9260, 9253, 9254, 8465, 8236, 
 function poster(film, small = false) {
   const id = localFilms.findIndex((n) => film.url === 'https://optimedia.uz/films/' + n)
   if (id < 0) return film.poster?.startsWith('media/') ? '/' + film.poster : film.poster
-  return small
-    ? '/media/compact/film' + id + '.webp'
-    : '/media/poster' + id + (id === 10 ? '.jfif' : '.webp')
+  return small ? '/media/compact/film' + id + '.webp' : '/media/poster' + id + (id === 10 ? '.jfif' : '.webp')
 }
 function choose(index) {
   selected.value = (index + films.value.length) % films.value.length
@@ -47,8 +45,8 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
         <div class="stage">
           <div class="intro">
             <h1>
-              <img src="/media/optimedia.svg" alt="Optimedia" width="188" height="34" /><span>{{
-                t('Кино на вечер', 'Kechki kino')
+              <img src="/media/optimedia.svg" alt="" width="188" height="34" /><span>{{
+                t('Optimedia: фильмы и телеканалы', 'Optimedia: filmlar va telekanallar')
               }}</span>
             </h1>
             <div v-if="current" aria-live="polite">
@@ -74,11 +72,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
               </button>
               <button :disabled="busy" @click="open()">{{ t('Весь каталог', 'Barcha filmlar') }} ↗</button>
             </div>
-            <p
-              v-if="!busy && (denied || error || notice === 'network')"
-              role="status"
-              class="media-feedback"
-            >
+            <p v-if="!busy && (denied || error || notice === 'network')" role="status" class="media-feedback">
               {{
                 error
                   ? t(
@@ -239,7 +233,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
 .credits span + span {
   border: 1px solid #717584;
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
   font-size: 14px;
 }
 .audience,
@@ -268,7 +262,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
 }
 .ctas .media-access {
   background: #f8faff;
-  border-radius: 50px;
+  border-radius: var(--r-pill);
   color: #101320;
   padding: 0 26px;
   height: 54px;
@@ -293,7 +287,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
   aspect-ratio: 2/3;
   object-fit: cover;
   left: 16%;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   box-shadow: -14px 8px 44px #0008;
 }
 .art .preview {
@@ -364,7 +358,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
   flex: 0 0 clamp(108px, calc((100% - 120px) / 11), 140px);
   padding: 3px;
   border: 2px solid transparent;
-  border-radius: 9px;
+  border-radius: var(--r-s);
 }
 .shelf button[aria-pressed='true'] {
   border-color: #fff;
@@ -377,7 +371,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
   width: 100%;
   aspect-ratio: 2/3;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
 }
 .viewing {
   padding-block: clamp(44px, 7vw, 105px);
@@ -403,7 +397,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
   letter-spacing: -0.03em;
 }
 .guide p {
-  font-size: 17px;
+  font-size: 16px;
   color: var(--soft);
   line-height: 1.55;
   margin: 14px 0;
@@ -493,7 +487,7 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
     display: none;
   }
   .controls h2 {
-    font-size: 19px;
+    font-size: 18px;
   }
   .shelf {
     gap: 6px;

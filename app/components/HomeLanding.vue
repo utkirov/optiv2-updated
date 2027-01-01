@@ -1,7 +1,7 @@
 <template>
   <div class="home-content" :class="{ still: paused }">
     <home-hero
-      :items="catalog.ads"
+      :items="heroAds"
       v-if="!plansOnly && !coverageOnly"
       :plan-index="sel"
       :blocked="!!modal"
@@ -63,7 +63,7 @@
               :style="{ '--y': arc(i).y + '%' }"
             >
               <i></i><strong>{{ speed(item) }}</strong
-              ><small>{{ mb }}</small>
+              ><small>{{ item.fulltime ? mb : t('до / после 18:00', '18:00 gacha / keyin') }}</small>
             </button>
           </div>
         </div>
@@ -183,7 +183,9 @@
           />
           <div class="geo-fields">
             <component :is="coverageOnly ? 'h1' : 'h2'">{{
-              t('Зона покрытия', 'Qamrov hududi')
+              coverageOnly
+                ? t('Зона покрытия Optikom в Ташкенте', 'Toshkentda Optikom qamrov hududi')
+                : t('Зона покрытия', 'Qamrov hududi')
             }}</component>
             <div v-if="coverageOnly" class="address-picker">
               <p class="place-note">
@@ -209,23 +211,16 @@
                 </select>
               </label>
             </div>
-            <p v-else>{{ t('Ташкент · Выберите район на схеме', 'Toshkent · Sxemada tumanni tanlang') }}</p>
+            <p v-else>{{ t('Выберите свой район', 'Tumaningizni tanlang') }}</p>
             <p v-if="coverageOnly && loadingStreets" role="status">
               {{ t('Загружаем улицы…', 'Ko‘chalar yuklanmoqda…') }}
             </p>
             <a v-if="coverageOnly" class="address-help" href="tel:+998787770001"
-              >{{
-                t('Нет района или улицы? Позвоните', 'Tuman yoki ko‘cha yo‘qmi? Qo‘ng‘iroq qiling')
-              }}
-              +998 78 777 00 01</a
+              >{{ t('Нет района или улицы? Позвоните', 'Tuman yoki ko‘cha yo‘qmi? Qo‘ng‘iroq qiling') }} +998
+              78 777 00 01</a
             >
             <div v-if="!coverageOnly" class="districts">
-              <button
-                v-for="(d, i) in districts"
-                :key="d.id"
-                @click="openAddress(d.id)"
-                :class="'area' + i"
-              >
+              <button v-for="(d, i) in districts" :key="d.id" @click="openAddress(d.id)" :class="'area' + i">
                 {{ t(d.name, d.uz) }}
               </button>
             </div>
@@ -236,70 +231,15 @@
               {{ t('Проверить адрес', 'Manzilni tekshirish') }}
               <SiteIcon name="arrow-right" />
             </button>
+            <ul v-if="!coverageOnly && coverageNews.length" class="coverage-news">
+              <li v-for="ad in coverageNews" :key="ad.name">{{ (uz && ad.uzName) || ad.name }}</li>
+            </ul>
           </div>
         </article>
       </section>
       <template v-if="!coverageOnly"
-        ><section id="cinema" class="cinema block" ref="movie">
-          <div class="wrap">
-            <div class="cinecopy rise">
-              <img src="/media/optimedia.svg" alt="Optimedia" />
-              <h2>{{ t('Вечер у экрана', 'Kino oqshomi') }}</h2>
-              <p>
-                {{
-                  t(
-                    'Более 10 000 видео и телеканалы в подписке OptiPrime.',
-                    'OptiPrime obunasida 10 000 dan ortiq video va telekanallar.',
-                  )
-                }}
-              </p>
-              <SiteLink class="btn" to="/optimedia">
-                {{ t('Открыть Optimedia', 'Optimedia’ni ochish') }}
-                <SiteIcon name="play" /></SiteLink
-              ><SiteLink class="link" to="/tv"
-                >{{ t('Список каналов', 'Kanallar ro‘yxati') }}
-                <SiteIcon name="arrow-up-right" />
-              </SiteLink>
-            </div>
-            <div class="wall" ref="posters">
-              <button v-for="(film, i) in films" :key="i" :aria-label="film.name" @click="access(film)">
-                <img :src="mediaUrl(film.poster)" :alt="film.name" loading="lazy" /><span>
-                  <SiteIcon name="play" />
-                  {{ film.name }}</span
-                >
-              </button>
-            </div>
-          </div>
-        </section>
-        <section id="services" class="wrap block">
-          <h2>{{ t('Услуги Optikom', 'Optikom xizmatlari') }}</h2>
-          <div class="services">
-            <div class="service-route" v-for="(s, i) in services" :key="s">
-              <ServiceIcon :name="s" />
-              <SiteLink :to="serviceLinks[i]"
-                ><strong>{{ names[i] }}</strong></SiteLink
-              >
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                :aria-label="t('Об услуге', 'Xizmat haqida') + ' · ' + names[i]"
-                @click="showService(i)"
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 10v7M12 6.5v2" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </section>
+        ><HomeCinema :films="films" :paused="paused" />
+        <HomeServices @details="showService" />
         <section class="wrap block">
           <h2>{{ t('Что входит в тариф', 'Tarifga nimalar kiradi') }}</h2>
           <div class="stats rise">
@@ -308,18 +248,7 @@
             </div>
           </div>
         </section>
-        <section class="wrap block faq">
-          <h2>{{ t('Частые вопросы', 'Ko‘p so‘raladigan savollar') }}</h2>
-          <div>
-            <details name="home-faq" v-for="(q, i) in faq" :key="i">
-              <summary>
-                {{ q[0] }}
-                <SiteIcon name="plus" />
-              </summary>
-              <p>{{ q[1] }}</p>
-            </details>
-          </div>
-        </section>
+        <HomeFaq />
         <section class="wrap block help panel rise">
           <div>
             <h2>{{ t('Остались вопросы?', 'Savollaringiz bormi?') }}</h2>
@@ -361,12 +290,14 @@
           <SiteIcon name="x" />
         </button>
         <h2 id="modalTitle">{{ modalTitle }}</h2>
-        <div v-if="modal === 'service'" class="serviceInfo">
-          <ServiceIcon :name="services[service]" />
-          <p>{{ serviceText }}</p>
+        <TariffCompare v-show="modal === 'compare'" :plans="plans" :selected="sel" @select="selectPlan" />
+        <div v-if="modal === 'compare'"></div>
+        <div v-else-if="modal === 'service'" class="serviceInfo">
+          <ServiceIcon :name="services[service].icon" />
+          <p>{{ services[service].text }}</p>
           <SiteLink
             class="btn"
-            :to="service === 0 ? '/internet#plans' : serviceLinks[service]"
+            :to="service === 0 ? '/internet#plans' : services[service].link"
             @click="$refs.dialog.close()"
             >{{
               service === 0
@@ -381,59 +312,7 @@
             {{ t('Задать вопрос', 'Savol berish') }}
           </button>
         </div>
-        <div v-else-if="modal === 'compare'" class="comparison">
-          <p>{{ t('Скорость днём и вечером, Мбит/с', 'Kunduzgi va kechki tezlik, Mbit/s') }}</p>
-          <div class="coltitles">
-            <span>{{ t('Тариф', 'Tarif') }}</span><span>00–18</span><span>18–24</span
-            ><span>{{ unit }}</span>
-          </div>
-          <button
-            v-for="(item, i) in plans"
-            :key="i"
-            :aria-pressed="String(i === sel)"
-            @click="selectPlan(i)"
-          >
-            <span>{{ item.fullName }}</span><span>{{ item.speed || item.night_speed }}</span
-            ><span>{{ item.speed || item.daytime_speed }}</span
-            ><b>{{ money(item.price) }}</b>
-          </button>
-          <p>
-            {{ t('Выберите строку, чтобы открыть тариф.', 'Tarifni ko‘rish uchun qatorni tanlang.') }}
-          </p>
-        </div>
-        <template v-else-if="modal === 'quiz'"
-          ><div v-if="answers.length < 3" :key="answers.length" class="step">
-            <progress :value="answers.length + 1" max="3"></progress>
-            <p>{{ answers.length + 1 }} / 3</p>
-            <h3>{{ questions[answers.length][0] }}</h3>
-            <button
-              class="option"
-              v-for="(v, i) in questions[answers.length][1]"
-              :key="i"
-              @click="answers.push(i)"
-            >
-              {{ v }}
-              <SiteIcon name="chevron-right" />
-            </button>
-          </div>
-          <div v-else-if="rec" class="step">
-            <p>{{ t('Рекомендуем', 'Tavsiya qilamiz') }}</p>
-            <h3>{{ rec.fullName }} · {{ speed(rec) }} {{ mb }}</h3>
-            <p>{{ reason }}</p>
-            <p>{{ money(rec.price) }} {{ unit }}</p>
-            <button class="btn" @click="pick">
-              {{ t('Показать тариф', 'Tarifni ko‘rish') }}
-              <SiteIcon name="arrow-right" />
-            </button>
-          </div>
-          <p v-if="answers.length === 3 && !rec">
-            {{ t('Выберите тариф вручную', 'Tarifni qo‘lda tanlang') }}
-          </p>
-          <button v-if="answers.length" class="link back" @click="answers.pop()">
-            <SiteIcon name="arrow-left" />
-            {{ t('Назад', 'Orqaga') }}
-          </button></template
-        >
+        <TariffQuiz v-else-if="modal === 'quiz'" :plans="plans" @pick="pick" />
         <template v-else-if="modal === 'terms'"
           ><p>{{ termsText }}</p>
           <a class="link" :href="localPath('/documents')"
@@ -542,10 +421,7 @@
             </div>
             <a class="address-help" href="tel:+998787770001"
               >{{
-                t(
-                  'Частный дом или нет улицы в списке? Позвоните',
-                  'Xususiy uy yoki ko‘cha ro‘yxatda yo‘qmi?',
-                )
+                t('Частный дом или нет улицы в списке? Позвоните', 'Xususiy uy yoki ko‘cha ro‘yxatda yo‘qmi?')
               }}
               +998 78 777 00 01</a
             ></template
@@ -577,6 +453,7 @@
             >{{ t('Ваш вопрос', 'Savolingiz')
             }}<textarea v-model="message" required maxlength="1500"></textarea>
           </label>
+          <FormGuard v-model="trap" />
           <small class="notice" v-if="live">{{
             t('После отправки данные поступят в Optikom.', 'Yuborilgach, ma’lumotlar Optikomga uzatiladi.')
           }}</small>
@@ -605,18 +482,22 @@
 <script>
 import ServiceIcon from './ServiceIcon.vue'
 import HomeHero from './HomeHero.vue'
+import HomeCinema from './home/HomeCinema.vue'
+import HomeServices from './home/HomeServices.vue'
+import HomeFaq from './home/HomeFaq.vue'
+import TariffCompare from './home/TariffCompare.vue'
+import TariffQuiz from './home/TariffQuiz.vue'
 
-import { periods, discounts, tariffName, tariffPrice, tariffSpeed } from '../../shared/tariffs.js'
+import { periods, discounts, tariffName, tariffPrice, tariffSpeed } from '#shared/tariffs.js'
 const formatPlans = (plans) => plans.map((plan) => ({ ...plan, fullName: tariffName(plan) }))
-const format = new Intl.NumberFormat('ru')
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
 export default defineComponent({
   name: 'HomeLanding',
-  components: { HomeHero, ServiceIcon },
+  components: { HomeHero, HomeCinema, HomeServices, HomeFaq, TariffCompare, TariffQuiz, ServiceIcon },
   setup() {
     const { locale, live, t, localPath } = useSite()
-    const { access: checkAccess } = useAccess()
-    return { locale, live, checkAccess, localPath, t, periods, discounts, mediaUrl }
+    const services = useHomeServices()
+    return { locale, live, localPath, t, periods, discounts, services }
   },
   props: { catalog: { type: Object, required: true }, plansOnly: Boolean, coverageOnly: Boolean },
   data() {
@@ -636,7 +517,6 @@ export default defineComponent({
       draft: '',
       copied: false,
       modal: '',
-      answers: [],
       conditions: false,
       district: '',
       street: '',
@@ -645,27 +525,22 @@ export default defineComponent({
       person: '',
       phone: '',
       message: '',
+      trap: '',
       sending: false,
       done: false,
       error: '',
       pastPlans: false,
       offerVisible: true,
-      services: ['internet', 'home', 'camera', 'television', 'phone', 'media', 'rack', 'tools'],
-      serviceLinks: [
-        '/internet',
-        '/home',
-        '/article/show/51-tapo',
-        '/tv',
-        '/contact?service=' +
-          encodeURIComponent(this.locale === 'uz' ? 'IP telefoniya' : 'IP-телефония') +
-          '#inquiry',
-        '/optimedia',
-        '/corporate',
-        '/services?group=install#service-list',
-      ],
     }
   },
   computed: {
+    // Новости о районах показываем рядом с картой, чтобы не перегружать карусель.
+    coverageNews() {
+      return this.catalog.ads.filter((ad) => ad.url === '#coverage')
+    },
+    heroAds() {
+      return this.catalog.ads.filter((ad) => ad.url !== '#coverage').slice(0, 4)
+    },
     uz() {
       return this.locale === 'uz'
     },
@@ -692,54 +567,6 @@ export default defineComponent({
     total() {
       return tariffPrice(this.p.price, periods[this.period], true)
     },
-    names() {
-      return this.t(
-        [
-          'Интернет',
-          'Умный дом',
-          'Безопасность',
-          'IP-телевидение',
-          'IP-телефония',
-          'Медиапортал',
-          'Co-location',
-          'Монтаж',
-        ],
-        [
-          'Internet',
-          'Aqlli uy',
-          'Xavfsizlik',
-          'IP televideniye',
-          'IP telefoniya',
-          'Mediaportal',
-          'Co-location',
-          'Montaj',
-        ],
-      )
-    },
-    serviceText() {
-      return this.t(
-        [
-          'Пять безлимитных тарифов OptiPrime от 100 до 1 000 Мбит/с. Сравните дневную и вечернюю скорость и рассчитайте цену подписки.',
-          'Управляйте устройствами дома со смартфона. Уточните у оператора, какие устройства совместимы и что понадобится для установки.',
-          'Камеры TP-Link Tapo позволяют наблюдать за домом со смартфона. Сравните варианты с ночным видением и уведомлениями о движении.',
-          'В каталоге показана часть каналов. Количество указано в выбранном тарифе. Точный список и способ просмотра уточните у оператора.',
-          'Узнайте, как подключить телефон через интернет. Сообщите оператору, сколько линий нужно и какие аппараты вы используете.',
-          'Видеоклуб Optimedia входит в OptiPrime. Для просмотра может потребоваться подключение к сети провайдера.',
-          'Обсудите размещение серверного оборудования с отделом для бизнеса. Для расчёта подготовьте размеры, мощность и требования к каналу.',
-          'Опишите задачу оператору. Укажите адрес, число комнат и места для роутера и сетевых розеток. Стоимость зависит от объёма работ.',
-        ],
-        [
-          '100 dan 1 000 Mbit/s gacha beshta cheksiz OptiPrime tarifi. Kunduzgi va kechki tezlikni solishtiring va obuna narxini hisoblang.',
-          'Uy jihozlarini smartfon orqali boshqaring. Mos qurilmalar va o‘rnatish talablarini operatordan aniqlang.',
-          'TP-Link Tapo kameralari uyingizni smartfon orqali kuzatish imkonini beradi. Tungi ko‘rish va harakat xabarnomasi funksiyalarini solishtiring.',
-          'Katalogda kanallarning bir qismi ko‘rsatilgan. Kanallar soni tanlangan tarifda yozilgan. To‘liq ro‘yxatni operatordan so‘rang.',
-          'Internet orqali telefon ulash uchun operatorga liniyalar soni va telefoningiz modelini ayting.',
-          'Optimedia videoklubi OptiPrime tarifiga kiritilgan. Tomosha qilish uchun provayder tarmog‘iga ulanish talab qilinishi mumkin.',
-          'Server joylashtirish uchun biznes bo‘limiga murojaat qiling. O‘lchami, quvvati va kanal talablarini tayyorlang.',
-          'Operatorga manzil, xonalar soni, router va tarmoq rozetkalari joyini ayting. Narx ish hajmiga bog‘liq.',
-        ],
-      )[this.service]
-    },
     stats() {
       return [
         ['24/7', this.t('поддержка абонентов', 'abonentlar uchun yordam')],
@@ -748,109 +575,15 @@ export default defineComponent({
         ['∞', this.t('интернет без лимита', 'cheksiz internet')],
       ]
     },
-    faq() {
-      return this.t(
-        [
-          [
-            'Как подключиться к Optikom?',
-            'Выберите тариф и срок. Заполните форму и отправьте заявку оператору. Можно также позвонить по номеру +998 78 777 00 01.',
-          ],
-          [
-            'Почему у OptiPrime 2 две скорости?',
-            'С 00:00 до 18:00 доступно 200 Мбит/с, а с 18:00 до полуночи — 100 Мбит/с. Для постоянных 200 Мбит/с выберите OptiPrime 3.',
-          ],
-          [
-            'Как работает скидка за подписку?',
-            '3 месяца — 5%, 6 месяцев — 15%, 12 месяцев — 30%. Оплата за весь срок.',
-          ],
-          ['Как смотреть Optimedia?', 'Подключитесь к сети Optikom и откройте раздел «Ресурсы».'],
-        ],
-        [
-          [
-            'Optikom’ga qanday ulanish mumkin?',
-            'Tarif va muddatni tanlang. Arizani tayyorlab, operatorga yuboring yoki +998 78 777 00 01 raqamiga qo‘ng‘iroq qiling.',
-          ],
-          [
-            'Nega OptiPrime 2 da ikkita tezlik bor?',
-            '00:00 dan 18:00 gacha 200 Mbit/s, 18:00 dan 00:00 gacha 100 Mbit/s. Doimiy 200 Mbit/s uchun OptiPrime 3 ni tanlang.',
-          ],
-          ['Obuna chegirmasi qanday ishlaydi?', '3 oyga 5%, 6 oyga 15%, 12 oyga 30% chegirma.'],
-          [
-            'Optimedia’ni qanday tomosha qilaman?',
-            'Optikom tarmog‘iga ulanib, Resurslar bo‘limini oching.',
-          ],
-        ],
-      )
-    },
-    questions() {
-      return this.t(
-        [
-          [
-            'Сколько человек обычно в сети одновременно?',
-            ['Один или двое', 'Трое или четверо', 'Пять и больше'],
-          ],
-          [
-            'Чем чаще всего занимаетесь онлайн?',
-            [
-              'Переписка, музыка и сайты',
-              'Видеозвонки, фильмы и игры',
-              'Несколько трансляций 4К и большие файлы',
-            ],
-          ],
-          ['Сколько устройств активно одновременно?', ['До трёх', 'От четырёх до семи', 'Восемь и больше']],
-        ],
-        [
-          ['Bir vaqtda necha kishi internetda bo‘ladi?', ['1–2', '3–4', '5 va undan ko‘p']],
-          [
-            'Internetdan nima uchun foydalanasiz?',
-            [
-              'Xabarlar, musiqa, saytlar',
-              'Videoaloqa, filmlar va o‘yinlar',
-              'Bir nechta 4K video va katta fayllar',
-            ],
-          ],
-          ['Bir vaqtda qancha qurilma ishlaydi?', ['3 tagacha', '4–7 ta', '8 ta va undan ko‘p']],
-        ],
-      )
-    },
-    recIndex() {
-      const score = this.answers.reduce((r, n, i) => r + n * (i === 1 ? 2 : 1), 0)
-      const target = [1, 1, 2, 3, 3, 4, 4, 4, 5][score]
-      return Math.max(
-        0,
-        this.plans.findIndex((p) => p.fullName === 'OptiPrime ' + target),
-      )
-    },
-    rec() {
-      return this.plans[this.recIndex]
-    },
     termsText() {
       return this.t(
         'При оплате сразу за 3 месяца скидка составляет 5%, за 6 месяцев — 15%, за 12 месяцев — 30%. Подписка действует весь выбранный срок. На годовом плане обслуживание «Сервис плюс» включено, расходные материалы оплачиваются отдельно.',
         '3 oyga oldindan to‘lov uchun 5%, 6 oyga 15%, 12 oyga 30% chegirma beriladi. Obuna butun muddatga amal qiladi. Yillik obunaga «Servis plyus» kiradi. Sarf materiallari alohida to‘lanadi.',
       )
     },
-    reason() {
-      return this.t(
-        [
-          'Для переписки и повседневных задач можно начать со 100 Мбит/с.',
-          'Днём скорость достигает 200 Мбит/с. После 18:00 она снижается до 100 Мбит/с.',
-          'Для одновременных звонков и просмотра кино подойдут 200 Мбит/с без вечернего снижения.',
-          'Для нескольких активных устройств и крупных загрузок стоит рассмотреть 500 Мбит/с.',
-          'Для одновременной загрузки больших файлов и просмотра 4K рассмотрите 1 Гбит/с. Проверьте, поддерживает ли роутер эту скорость.',
-        ],
-        [
-          'Xabarlar va kundalik ishlar uchun 100 Mbit/s dan boshlash mumkin.',
-          'Kunduzi 200 Mbit/s, soat 18:00 dan keyin 100 Mbit/s.',
-          'Videoqo‘ng‘iroqlar va filmlar uchun doimiy 200 Mbit/s.',
-          'Bir nechta qurilma va katta fayllar uchun 500 Mbit/s ni ko‘rib chiqing.',
-          '4K video va katta fayllar uchun 1 Gbit/s. Router tezligini tekshiring.',
-        ],
-      )[this.recIndex]
-    },
     modalTitle() {
       return {
-        service: this.names[this.service],
+        service: this.services[this.service].name,
         compare: this.t('Сравнение тарифов', 'Tariflarni solishtirish'),
         quiz: this.t('Подбор тарифа', 'Tarif tanlash'),
         plan: this.t('Подключение', 'Ulanish'),
@@ -873,9 +606,6 @@ export default defineComponent({
       this.films = next.films
       if (this.modal !== 'address') this.districts = next.districts
       if (!['plan', 'quiz', 'compare'].includes(this.modal)) this.syncPlans()
-    },
-    paused(value) {
-      if (value && this.$refs.posters) this.$refs.posters.style.removeProperty('transform')
     },
   },
   mounted() {
@@ -907,16 +637,11 @@ export default defineComponent({
     )
     this.motionObserver = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
-        if (e.target === this.$refs.movie) {
-          this.movieVisible = e.isIntersecting
-          this.queueDrift()
-        } else e.target.classList.toggle('active', e.isIntersecting)
+        e.target.classList.toggle('active', e.isIntersecting)
       }),
     )
-    if (this.$refs.movie) this.motionObserver.observe(this.$refs.movie)
     const quiz = this.$el.querySelector('.quiz')
     if (quiz) this.motionObserver.observe(quiz)
-    window.addEventListener('scroll', this.queueDrift, { passive: true })
     this.observe()
   },
   updated() {
@@ -926,8 +651,6 @@ export default defineComponent({
     this.observer.disconnect()
     this.motionObserver.disconnect()
     cancelAnimationFrame(this.priceFrame)
-    cancelAnimationFrame(this.driftFrame)
-    window.removeEventListener('scroll', this.queueDrift)
     if (this.$refs.dialog.open) this.$refs.dialog.close()
   },
   methods: {
@@ -937,7 +660,7 @@ export default defineComponent({
     },
     askAboutService() {
       this.open('help')
-      this.message = this.names[this.service] + '. '
+      this.message = this.services[this.service].name + '. '
     },
     selectPlan(index) {
       this.choose(index)
@@ -948,30 +671,8 @@ export default defineComponent({
       this.done = false
       this.copied = false
     },
-    queueDrift() {
-      if (
-        this.driftFrame ||
-        !this.movieVisible ||
-        !this.$refs.posters ||
-        innerWidth <= 740 ||
-        this.paused ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches
-      )
-        return
-      this.driftFrame = requestAnimationFrame(() => {
-        this.driftFrame = 0
-        if (this.$refs.movie && this.$refs.posters) {
-          const y = clamp(
-            (this.$refs.movie.getBoundingClientRect().top - innerHeight * 0.25) * 0.12,
-            -70,
-            70,
-          )
-          this.$refs.posters.style.transform = 'translate3d(0,calc(-50% + ' + y + 'px),0) rotate(10deg)'
-        }
-      })
-    },
     money(n) {
-      return format.format(Math.round(n))
+      return formatMoney(n)
     },
     speed(p) {
       return tariffSpeed(p, '/')
@@ -983,10 +684,7 @@ export default defineComponent({
     saveChoice() {
       if (!this.planChosen || !this.p) return
       try {
-        sessionStorage.setItem(
-          'opti-choice',
-          JSON.stringify({ name: this.p.fullName, period: this.period }),
-        )
+        sessionStorage.setItem('opti-choice', JSON.stringify({ name: this.p.fullName, period: this.period }))
       } catch {}
     },
     syncPlans() {
@@ -1062,7 +760,6 @@ export default defineComponent({
       this.draft = ''
       this.modal = kind
 
-      this.answers = []
       this.done = false
       this.error = ''
       this.conditions = false
@@ -1084,8 +781,8 @@ export default defineComponent({
       this.draft = this.message = this.person = this.phone = this.house = this.flat = ''
       this.done = false
     },
-    pick() {
-      if (this.rec) this.choose(this.recIndex)
+    pick(index) {
+      this.choose(index)
       this.$refs.dialog.close()
       document.getElementById('plans').scrollIntoView()
     },
@@ -1124,9 +821,6 @@ export default defineComponent({
         }
       if (this.district === d) this.loadingStreets = false
     },
-    access(film) {
-      return this.checkAccess(false, film)
-    },
     async copyText() {
       this.error = ''
       try {
@@ -1135,8 +829,7 @@ export default defineComponent({
       } catch {
         this.$refs.draft.select()
         this.copied = document.execCommand('copy')
-        if (!this.copied)
-          this.error = this.t('Скопируйте выделенный текст.', 'Belgilangan matnni nusxalang.')
+        if (!this.copied) this.error = this.t('Скопируйте выделенный текст.', 'Belgilangan matnni nusxalang.')
       }
     },
     async submit() {
@@ -1184,7 +877,7 @@ export default defineComponent({
           )
           return
         }
-        const input = { name: this.person.trim(), phone: this.phone }
+        const input = { name: this.person.trim(), phone: this.phone, contact_topic: this.trap }
         if (this.modal === 'plan')
           Object.assign(input, {
             tariff_name: this.p.fullName,
@@ -1217,20 +910,20 @@ export default defineComponent({
             return
           }
           this.error =
-            err.response?.status === 422
-              ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.')
-              : t(
-                  'Подтверждение не получено. Перед повторной отправкой уточните статус по телефону +998 78 777 00 01.',
-                  'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.',
-                )
+            err.response?.status === 429
+              ? tooManyRequests(t)
+              : err.response?.status === 422
+                ? t('Проверьте поля формы.', 'Maydonlarni tekshiring.')
+                : t(
+                    'Подтверждение не получено. Перед повторной отправкой уточните статус по телефону +998 78 777 00 01.',
+                    'Tasdiq olinmadi. Qayta yuborishdan oldin +998 78 777 00 01 orqali holatni tekshiring.',
+                  )
         } finally {
           this.sending = false
         }
         return
       }
-      this.draft = [t('Здравствуйте!', 'Assalomu alaykum!'), body, this.person.trim(), this.phone].join(
-        '\n',
-      )
+      this.draft = [t('Здравствуйте!', 'Assalomu alaykum!'), body, this.person.trim(), this.phone].join('\n')
       this.done = true
       this.$refs.dialog.scrollTop = 0
     },

@@ -1,7 +1,7 @@
 <script setup>
 definePageMeta({ validate: (route) => /^\d+$/.test(route.params.id) })
-const { data } = await useCatalog('story' + useRoute().params.id)
-if (!data.value?.id) throw createError({ statusCode: 404 })
+const { data, error } = await useCatalog('story' + useRoute().params.id)
+if (!data.value?.id) throw catalogError(error.value)
 const route = useRoute()
 const { localPath, t } = useSite()
 const origin = useState('journal-origin', () => null)
@@ -13,9 +13,7 @@ const back =
   (from?.page > 1 ? (news ? '&' : '?') + 'page=' + from.page : '') +
   (from?.anchor ? '#post-' + from.anchor : '')
 const article = data.value
-const target = localPath(
-  '/article/show/' + article.id + '-' + encodeURIComponent(article.slug || 'optikom'),
-)
+const target = localPath('/article/show/' + article.id + '-' + encodeURIComponent(article.slug || 'optikom'))
 const requested = import.meta.server ? useRequestURL().pathname : route.path
 if (
   requested !== target &&
@@ -32,7 +30,7 @@ useTitle('Публикация', 'Maqola', data)
     >
     <div class="spread" :class="{ 'no-photo': !data.poster }">
       <div>
-        <time>{{ data.date }}</time>
+        <time>{{ data.date?.slice(0, 10) }}</time>
         <h1>{{ data.name }}</h1>
         <strong class="ended" v-if="data.expired">{{
           t('Акция завершилась ' + data.ends, 'Aksiya ' + data.ends + ' da tugagan')

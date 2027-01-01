@@ -53,11 +53,7 @@ const { id } = defineProps({ id: Number })
         stroke-dasharray="6 8"
         stroke-width="4"
       />
-      <g
-        v-for="n in [0, 1]"
-        :key="n"
-        :transform="'translate(' + (34 + n * 205) + ' ' + (108 - n * 85) + ')'"
-      >
+      <g v-for="n in [0, 1]" :key="n" :transform="'translate(' + (34 + n * 205) + ' ' + (108 - n * 85) + ')'">
         <path d="M0 58L76 16l76 42-76 42Z" fill="#7579ee" />
         <path d="M0 58v53l76 44v-55Z" fill="url(#case)" />
         <path d="M152 58v53l-76 44v-55Z" fill="#738bff" />

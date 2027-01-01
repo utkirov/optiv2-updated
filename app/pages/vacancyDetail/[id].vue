@@ -1,8 +1,7 @@
 <script setup>
 definePageMeta({ validate: (route) => /^\d+$/.test(route.params.id) })
-const { t } = useSite()
-const { data } = await useCatalog('job' + useRoute().params.id)
-if (!data.value?.id) throw createError({ statusCode: 404 })
+const { data, error } = await useCatalog('job' + useRoute().params.id)
+if (!data.value?.id) throw catalogError(error.value)
 useTitle('Вакансия', 'Vakansiya', data)
 </script>
 <template>

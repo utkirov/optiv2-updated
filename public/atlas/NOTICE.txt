@@ -1,0 +1,7 @@
+Tashkent district map data
+Source: akbartus / GeoJSON-Uzbekistan
+https://github.com/akbartus/GeoJSON-Uzbekistan
+License: GNU General Public License v3.0 (GPL-3.0).
+Full license: LICENSE.txt (in this directory).
+The distributed tashkent.geojson contains the Tashkent district data used by the map.
+The notice and copy of the license must be retained with the distributed data.
