@@ -1,7 +1,7 @@
 .home-content * {
   box-sizing: border-box;
 }
-.home-content h1,
+.home-content :is(h1:not(.seo-heading), .hero-heading),
 .home-content h2,
 .home-content h3,
 .home-content p,
@@ -302,7 +302,7 @@
   border-radius: 50%;
   box-shadow: 0 0 0 4px #ff484116;
 }
-.home-content h1,
+.home-content :is(h1:not(.seo-heading), .hero-heading),
 .home-content h2,
 .home-content h3,
 .home-content .order strong {
@@ -310,25 +310,25 @@
   line-height: 1.06;
   font-weight: 660;
 }
-.home-content h1 {
+.home-content :is(h1:not(.seo-heading), .hero-heading) {
   font-size: clamp(62px, 5.55vw, 98px);
   line-height: 0.99;
   letter-spacing: -0.068em;
 }
-.home-content h1 b {
+.home-content :is(h1:not(.seo-heading), .hero-heading) b {
   color: var(--accent);
 }
 .home-content em {
   color: var(--blue);
   font-style: normal;
 }
-.home-content h1 em {
+.home-content :is(h1:not(.seo-heading), .hero-heading) em {
   display: inline-block;
   background: linear-gradient(100deg, #3380ff, #574bfc 76%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-[data-theme='dark'] .home-content h1 em {
+[data-theme='dark'] .home-content :is(h1:not(.seo-heading), .hero-heading) em {
   background-image: linear-gradient(90deg, #7fc2ff, #b8a6ff);
 }
 .home-content p {
@@ -386,7 +386,7 @@
 .home-content .copy > * {
   animation: lift 0.95s var(--ease) 0.29s backwards;
 }
-.home-content .copy h1 em {
+.home-content .copy .hero-heading em {
   animation: lift 0.88s var(--ease) 0.4s backwards;
 }
 @keyframes lift {
@@ -1158,7 +1158,7 @@
   .home-content .ad h2 {
     font-size: 28px;
   }
-  .home-content .copy h1 {
+  .home-content .copy .hero-heading {
     font-size: 54px;
   }
   .home-content .ctas .btn {
@@ -1264,7 +1264,7 @@
     width: 100%;
     padding: 0 8px;
   }
-  .home-content .copy h1 {
+  .home-content .copy .hero-heading {
     font-size: clamp(40px, 10.9vw, 62px);
   }
   .home-content .kicker {
@@ -1602,7 +1602,7 @@
   .home-content .bottom svg {
     display: none;
   }
-  .home-content .copy h1 {
+  .home-content .copy .hero-heading {
     font-size: 36px;
   }
   .home-content .stage {
@@ -1776,7 +1776,7 @@
   animation-duration: 0.65s;
   animation-delay: 0.13s;
 }
-.home-content .copy h1 em {
+.home-content .copy .hero-heading em {
   animation-delay: 0.2s;
   animation-duration: 0.65s;
 }
@@ -2710,7 +2710,7 @@
   }
 }
 
-.home-content .hero .copy h1 em,
+.home-content .hero .copy .hero-heading em,
 .home-content .hero .product .art,
 .home-content .hero .product .art span:after {
   animation: none;
@@ -2727,7 +2727,7 @@
 .home-content .hero .rays {
   opacity: 0.53;
 }
-.home-content .hero .copy h1 em {
+.home-content .hero .copy .hero-heading em {
   background: none;
   color: var(--blue);
   -webkit-text-fill-color: currentColor;
@@ -2841,4 +2841,13 @@
   border-radius: 50%;
   vertical-align: middle;
   background: var(--accent);
+}
+
+/* The factual H1 is the existing kicker; the campaign slogan retains its original styling. */
+.home-content .copy h1.seo-heading {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-size: 12px;
+  line-height: 1.4;
 }

@@ -17,6 +17,9 @@ export function tooManyRequests(t) {
   )
 }
 
-export function sendInquiry(kind, lang, body) {
-  return $fetch('/api/request', { method: 'POST', query: { kind, lang }, body, retry: 0 })
+export async function sendInquiry(kind, lang, body) {
+  const result = await $fetch('/api/request', { method: 'POST', query: { kind, lang }, body, retry: 0 })
+  if (import.meta.client && result?.ok && window.dataLayer)
+    window.dataLayer.push({ event: 'form_submit', form_kind: kind })
+  return result
 }

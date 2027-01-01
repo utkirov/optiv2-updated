@@ -1,7 +1,12 @@
 <script setup>
 const { t } = useSite()
-useTitle('Домашний интернет в Ташкенте — тарифы и цены', 'Toshkentda uy interneti — tariflar va narxlar')
 const { data } = await useCatalog('home')
+useTitle(
+  'Домашний интернет в Ташкенте — тарифы и цены',
+  'Toshkentda uy interneti — tariflar va narxlar',
+  null,
+  data,
+)
 const entry = computed(
   () =>
     (data.value?.plans || [])
@@ -73,13 +78,19 @@ const strands = Array.from({ length: 76 }, (_, i) => {
               ><span>/</span>{{ t('до ' + topSpeed + ' Мбит/с', topSpeed + ' Mbit/s gacha') }}</template
             >
           </p>
-          <h1>{{ t('Домашний', 'Uy') }} <br />{{ t('интернет', 'interneti') }}<span>.</span></h1>
+          <h1>{{ t('Домашний интернет в Ташкенте', 'Toshkentda uy interneti') }}</h1>
           <p class="rate" v-if="entry">
-            {{ t('До ' + entry.speed + ' Мбит/с', entry.speed + ' Mbit/s gacha') }} ·
             {{
               t(
-                Number(entry.price).toLocaleString('ru-RU') + ' сум/мес.',
-                'oyiga ' + Number(entry.price).toLocaleString('ru-RU') + ' so‘m',
+                'До ' + topSpeed.toLocaleString('ru-RU') + ' Мбит/с',
+                topSpeed.toLocaleString('ru-RU') + ' Mbit/s gacha',
+              )
+            }}
+            ·
+            {{
+              t(
+                'от ' + Number(entry.price).toLocaleString('ru-RU') + ' сум/мес.',
+                'oyiga ' + Number(entry.price).toLocaleString('ru-RU') + ' so‘mdan',
               )
             }}
           </p>

@@ -1,11 +1,11 @@
 const csp = [
   "default-src 'self'",
   // Nuxt и переключатель темы передают данные встроенными скриптами.
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "connect-src 'self' https:",
-  "frame-src 'self' https://yandex.com https://yandex.ru https://yandex.uz",
+  "frame-src 'self' https://yandex.com https://yandex.ru https://yandex.uz https://www.googletagmanager.com",
   "frame-ancestors 'self'",
   "form-action 'self'",
   "base-uri 'self'",
@@ -30,6 +30,7 @@ export default defineNuxtConfig({
       submitForms: true,
       checkUrl: 'https://admin.optikom.uz/api/v1/check',
       privacyUrl: '',
+      gtmId: 'GTM-KZJS684M',
     },
   },
   colorMode: {

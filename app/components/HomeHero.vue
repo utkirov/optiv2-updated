@@ -37,11 +37,13 @@
         </div>
       </div>
       <div class="copy">
-        <div class="kicker"><i></i>{{ t('Домашний интернет в Ташкенте', 'Toshkentda uy interneti') }}</div>
-        <h1>
+        <h1 class="kicker seo-heading">
+          <i></i>{{ t('Интернет-провайдер Optikom в Ташкенте', 'Toshkentdagi Optikom internet provayderi') }}
+        </h1>
+        <div class="hero-heading">
           {{ t('Интернет', 'Internet') }}<br /><em>{{ t('в ритме дома', 'uy ritmida') }}</em
           ><b>.</b>
-        </h1>
+        </div>
         <p>
           {{
             t(

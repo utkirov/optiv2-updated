@@ -67,11 +67,11 @@ const dark = computed(() => color.preference === 'dark')
 function changeTheme() {
   color.preference = dark.value ? 'light' : 'dark'
 }
-function changeLang() {
-  const target = location.pathname.replace(/^\/uz(?=\/|$)/, '') || '/'
+const languageLink = computed(() => {
+  const target = activeRoute.path.replace(/^\/uz(?=\/|$)/, '') || '/'
   const path = uz.value ? target : target === '/' ? '/uz' : '/uz' + target
-  location.assign(location.origin + path + location.search + location.hash)
-}
+  return path + (activeRoute.fullPath.slice(activeRoute.path.length) || '')
+})
 function dismiss() {
   menu.value = false
 }
@@ -153,8 +153,8 @@ const cols = [
               </g>
             </svg>
           </button>
-          <button
-            @click="changeLang"
+          <a
+            :href="languageLink"
             class="lang"
             :aria-label="t('RU — переключить на узбекский', 'UZ — rus tiliga o‘tish')"
           >
@@ -163,7 +163,7 @@ const cols = [
               <ellipse cx="12" cy="12" rx="4.6" ry="10" />
               <path d="M2 12h20" /></svg
             >{{ locale.toUpperCase() }}
-          </button>
+          </a>
           <SiteLink
             class="cab"
             external

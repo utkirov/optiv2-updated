@@ -1,3 +1,5 @@
+import { isProductionHost } from '#shared/seo.js'
+import { tariffName } from '#shared/tariffs.js'
 const summaries = {
   '/': [
     'Тарифы OptiPrime, подбор скорости и проверка адреса подключения в Ташкенте. Телевидение, видеоклуб и поддержка абонентов.',
@@ -56,10 +58,11 @@ const summaries = {
     'Shaxsiy kabinetga kirishni tekshirish va My Optikom ilovasini yuklash.',
   ],
 }
-export function useTitle(ru, uz, detail = null) {
+export function useTitle(ru, uz, detail = null, catalog = null) {
   const route = useRoute(),
     { t, locale } = useSite()
   const root = useRuntimeConfig().public.siteUrl.replace(/\/$/, '')
+  const preview = useState('is-preview-host', () => !isProductionHost(useRequestURL().hostname))
   useHead(() => {
     const row = detail?.value
     const path =
@@ -124,16 +127,47 @@ export function useTitle(ru, uz, detail = null) {
       row?.poster || (path === '/optimedia' ? '/media/promo7.webp' : '/media/home-devices.webp'),
       root,
     ).href
-    const noindex = path === '/optimanCabinet'
+    const noindex = preview.value || path === '/optimanCabinet'
     const org = {
-      '@type': 'Organization',
+      '@type': ['Organization', 'LocalBusiness'],
       '@id': root + '/#organization',
       name: 'Optikom',
       url: root,
       logo: root + '/media/optikom.svg',
       telephone: '+998787770001',
+      email: 'info@optikom.uz',
+      image: root + '/media/home-devices.webp',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Сергелийский район, квартал 7, дом 33, офис 20',
+        addressLocality: 'Ташкент',
+        addressCountry: 'UZ',
+      },
+      areaServed: { '@type': 'City', name: 'Ташкент' },
+      sameAs: [
+        'https://t.me/optikomuz',
+        'https://www.instagram.com/optikom.uz/',
+        'https://www.facebook.com/optikom.uz',
+      ],
     }
     const graph = [org]
+    if (path === '/')
+      graph.push({
+        '@type': 'WebSite',
+        '@id': root + '/#website',
+        url: root + '/',
+        name: 'Optikom',
+        publisher: { '@id': org['@id'] },
+      })
+    const offers = (catalog?.value?.plans || [])
+      .filter((plan) => Number(plan.price) > 0)
+      .map((plan) => ({
+        '@type': 'Offer',
+        name: tariffName(plan),
+        priceCurrency: 'UZS',
+        price: Number(plan.price),
+        url: canonical,
+      }))
     if (
       isService ||
       ['/internet', '/optimedia', '/tv', '/services', '/home', '/coverage', '/corporate'].includes(path)
@@ -144,6 +178,7 @@ export function useTitle(ru, uz, detail = null) {
         description,
         url: canonical,
         provider: { '@id': org['@id'] },
+        ...(path === '/internet' && offers.length ? { offers } : {}),
         ...(isService && Number.isFinite(row?.amount)
           ? { offers: { '@type': 'Offer', priceCurrency: 'UZS', price: row.amount, url: canonical } }
           : {}),
@@ -206,6 +241,7 @@ export function useTitle(ru, uz, detail = null) {
         hiringOrganization: org,
         datePosted: row.datePosted,
         jobLocation: row.jobLocation,
+        url: canonical,
       })
     const og = {
       title,

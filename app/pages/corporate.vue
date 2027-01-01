@@ -120,7 +120,7 @@ const extras = computed(() => [
             )
           }}
         </p>
-        <a :href="t('https://business.optikom.uz/ru', 'https://business.optikom.uz/uz')"
+        <a :href="t('https://business.optikom.uz/', 'https://business.optikom.uz/uz')"
           >{{ t('Сверить условия в Optikom Business', 'Optikom Business shartlarini ko‘rish') }} ↗</a
         >
       </div>

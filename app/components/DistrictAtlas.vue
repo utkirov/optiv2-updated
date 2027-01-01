@@ -99,12 +99,12 @@ const label = (id) => {
     </div>
     <small>{{
       t(
-        'Цветом отмечены районы из справочника Optikom. Серые районы уточняйте по телефону.',
-        'Rangli tumanlar Optikom ro‘yxatida. Kulrang tumanlarni telefon orqali aniqlang.',
+        'Цветом отмечены районы, где работает Optikom. Подключение в других районах уточните по телефону.',
+        'Rang bilan Optikom ishlaydigan tumanlar ko‘rsatilgan. Boshqa tumanlarda ulanishni telefon orqali aniqlang.',
       )
     }}</small>
-    <a href="https://github.com/akbartus/GeoJSON-Uzbekistan" target="_blank" rel="noopener"
-      >© akbartus · GPL-3.0</a
-    >
+    <a href="/atlas/NOTICE.txt" target="_blank" rel="noopener">{{
+      t('Данные карты и лицензия', 'Xarita ma’lumotlari va litsenziya')
+    }}</a>
   </div>
 </template>

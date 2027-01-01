@@ -96,7 +96,7 @@ function clearFilters() {
       </div>
       <div class="cinema-copy">
         <img src="/media/optimedia.svg" alt="Optimedia" width="350" height="64" />
-        <h1>{{ $t('tv.title') }}</h1>
+        <h1>{{ t('IPTV и цифровое телевидение в Ташкенте', 'Toshkentda IPTV va raqamli televideniye') }}</h1>
         <p class="section-note">
           {{
             t(
@@ -141,8 +141,8 @@ function clearFilters() {
     <p class="catalog-note">
       {{
         t(
-          'В открытом каталоге показана часть каналов. Состав подписки зависит от тарифа.',
-          'Ochiq katalogda kanallarning bir qismi ko‘rsatilgan. Obuna tarkibi tarifga bog‘liq.',
+          'Здесь показана часть каналов. Полный список зависит от тарифа.',
+          'Bu yerda kanallarning bir qismi ko‘rsatilgan. To‘liq ro‘yxat tarifga bog‘liq.',
         )
       }}
       <a href="#packages">{{ t('Сравнить пакеты', 'Paketlarni solishtirish') }} ↓</a>

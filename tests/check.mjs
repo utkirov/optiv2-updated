@@ -7,6 +7,13 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { periods, tariffPrice, tariffSpeed } from '../shared/tariffs.js'
 import { formatPhone } from '../app/utils/contact.js'
+import { legacyRedirect, isProductionHost } from '../shared/seo.js'
+assert.equal(legacyRedirect('/ru/INTERNET'), '/internet')
+assert.equal(legacyRedirect('/ru/article/show/22-a-router-bepul'), '/article')
+assert.equal(legacyRedirect('/article/show/30-my-Optikom'), null)
+assert.equal(legacyRedirect('/ru//example.com'), null)
+assert.equal(isProductionHost('optikom.uz'), true)
+assert.equal(isProductionHost('optikom-sable.vercel.app'), false)
 
 assert.deepEqual(
   periods.map((months) => tariffPrice(185000, months)),
@@ -117,6 +124,45 @@ try {
     assert(front.headers.get(name), name)
   assert.equal(front.headers.get('x-powered-by'), null)
   console.log('Request protection passed')
+  for (const [old, target] of [
+    ['/ru', '/'],
+    ['/ru/INTERNET?from=old', '/internet?from=old'],
+    ['/article/show/22-a-router-bepul', '/article'],
+    ['/ru/article/show/22-a-router-bepul', '/article'],
+    ['/UZ/INTERNET', '/uz/internet'],
+  ]) {
+    const res = await fetch(base + old, { redirect: 'manual' })
+    assert.equal(res.status, 301, old)
+    assert.equal(res.headers.get('location'), target, old)
+  }
+  const frontHtml = await front.text()
+  assert.equal(front.headers.get('x-robots-tag'), 'noindex, follow')
+  assert(frontHtml.includes('name="robots" content="noindex,follow"'))
+  assert(frontHtml.includes('Интернет-провайдер Optikom в Ташкенте'))
+  for (const path of ['/', '/internet']) {
+    const html = await (await fetch(base + path)).text()
+    for (const price of ['185 000', '210 000', '550 000', '1 200 000'])
+      assert(html.includes(price), path + ' ' + price)
+  }
+  const internetHtml = await (await fetch(base + '/internet')).text()
+  assert(internetHtml.includes('href="/uz/internet"'))
+  const uzHtml = await (await fetch(base + '/uz/internet')).text()
+  assert(uzHtml.includes('href="/internet"'))
+  const seo = JSON.parse(
+    internetHtml.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1],
+  )
+  assert.equal(seo['@graph'].find((x) => x['@type'] === 'Service').offers.length, 5)
+  assert(seo['@graph'].find((x) => Array.isArray(x['@type']) && x['@type'].includes('Organization')).address)
+  const coverageHtml = await (await fetch(base + '/coverage')).text()
+  assert(!coverageHtml.includes('github.com/akbartus'))
+  assert(coverageHtml.includes('/atlas/NOTICE.txt'))
+  const notice = await (await fetch(base + '/atlas/NOTICE.txt')).text()
+  assert(notice.includes('GeoJSON-Uzbekistan') && notice.includes('GPL-3.0'))
+  const corporate = await (await fetch(base + '/corporate')).text()
+  assert(corporate.includes('href="https://business.optikom.uz/"'))
+  assert(!corporate.includes('href="https://business.optikom.uz/ru"'))
+  console.log('Pre-launch SEO assertions passed')
+
   const urls = [
     '/',
     '/tv',

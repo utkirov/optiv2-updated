@@ -182,7 +182,11 @@
             @pick="pickDistrict"
           />
           <div class="geo-fields">
-            <component :is="coverageOnly ? 'h1' : 'h2'">{{ t('Зона покрытия', 'Qamrov hududi') }}</component>
+            <component :is="coverageOnly ? 'h1' : 'h2'">{{
+              coverageOnly
+                ? t('Зона покрытия Optikom в Ташкенте', 'Toshkentda Optikom qamrov hududi')
+                : t('Зона покрытия', 'Qamrov hududi')
+            }}</component>
             <div v-if="coverageOnly" class="address-picker">
               <p class="place-note">
                 {{
@@ -207,7 +211,7 @@
                 </select>
               </label>
             </div>
-            <p v-else>{{ t('Ташкент · Выберите район на схеме', 'Toshkent · Sxemada tumanni tanlang') }}</p>
+            <p v-else>{{ t('Выберите свой район', 'Tumaningizni tanlang') }}</p>
             <p v-if="coverageOnly && loadingStreets" role="status">
               {{ t('Загружаем улицы…', 'Ko‘chalar yuklanmoqda…') }}
             </p>
@@ -286,7 +290,9 @@
           <SiteIcon name="x" />
         </button>
         <h2 id="modalTitle">{{ modalTitle }}</h2>
-        <div v-if="modal === 'service'" class="serviceInfo">
+        <TariffCompare v-show="modal === 'compare'" :plans="plans" :selected="sel" @select="selectPlan" />
+        <div v-if="modal === 'compare'"></div>
+        <div v-else-if="modal === 'service'" class="serviceInfo">
           <ServiceIcon :name="services[service].icon" />
           <p>{{ services[service].text }}</p>
           <SiteLink
@@ -306,7 +312,6 @@
             {{ t('Задать вопрос', 'Savol berish') }}
           </button>
         </div>
-        <TariffCompare v-else-if="modal === 'compare'" :plans="plans" :selected="sel" @select="selectPlan" />
         <TariffQuiz v-else-if="modal === 'quiz'" :plans="plans" @pick="pick" />
         <template v-else-if="modal === 'terms'"
           ><p>{{ termsText }}</p>

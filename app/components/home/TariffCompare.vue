@@ -18,7 +18,7 @@ const { t } = useSite()
     >
       <span>{{ item.fullName }}</span><span>{{ item.speed || item.night_speed }}</span
       ><span>{{ item.speed || item.daytime_speed }}</span
-      ><b>{{ formatMoney(item.price) }}</b>
+      ><b>{{ formatMoney(item.price).replace(/\s/g, ' ') }}</b>
     </button>
     <p>
       {{ t('Выберите строку, чтобы открыть тариф.', 'Tarifni ko‘rish uchun qatorni tanlang.') }}

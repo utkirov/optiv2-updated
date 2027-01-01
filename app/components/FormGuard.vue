@@ -13,7 +13,9 @@ const policy = useRuntimeConfig().public.privacyUrl
     <input type="checkbox" required />
     <span
       >{{ t('Согласен на обработку персональных данных.', 'Shaxsiy ma’lumotlarni qayta ishlashga roziman.') }}
-      <a :href="policy" target="_blank" rel="noopener">{{ t('Политика', 'Siyosat') }}</a></span
+      <a :href="policy" target="_blank" rel="noopener">{{
+        t('Политика обработки персональных данных', 'Shaxsiy ma’lumotlarni qayta ishlash siyosati')
+      }}</a></span
     >
   </label>
 </template>

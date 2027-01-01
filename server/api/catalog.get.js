@@ -4,6 +4,7 @@ import { period, service, summary } from '../data/editorial'
 import store from '../data/catalog.json'
 import home from '../data/home.json'
 import sanitize from 'sanitize-html'
+import { correctCopy } from '../utils/editorial-copy.js'
 
 const archiveUz = {
   24: '<p>Hurmatli abonentlar!</p><p>Sergeli 8 hududida magistral kabel uzilgani sababli Sergeli 8, Sergeli 8a va Yangi Sergeli mavzelarida internet va IPTV xizmatlari ishlamayapti. Avariya brigadasi kabelni tiklamoqda. Barcha xizmatlar kun davomida tiklanadi.</p><p>Noqulaylik uchun uzr so‘raymiz va tushunganingiz uchun rahmat. Optikom ma’muriyati.</p>',
@@ -68,7 +69,9 @@ function normalize(row) {
       result.cover = '/media/compact/' + local + '-900.webp'
     }
   }
-  if (row.text) result.text = html(row.text)
+  for (const field of ['name', 'text'])
+    if (typeof result[field] === 'string') result[field] = correctCopy(result[field])
+  if (row.text) result.text = html(result.text)
   if (row.name === null && row.text)
     result.name = sanitize(row.text.split('</p>')[0], { allowedTags: [] }).slice(0, 145)
   return result
@@ -78,6 +81,10 @@ for (const [key, group] of Object.entries(store))
   if (/^(promo|news)\d*-ru$/.test(key))
     for (const item of group.list) slugs.set(item.id, item.slug || 'optikom')
 function archiveTitle(row, lang) {
+  if (lang === 'ru' && Number(row.id) === 56 && /тариф/i.test(row.text || ''))
+    return 'Изменения тарифов с 1 сентября 2026 года'
+  if (lang === 'ru' && Number(row.id) === 23 && /второй месяц|2-й месяц|2 месяц/i.test(row.text || ''))
+    return 'Акция для новых абонентов завершена: второй месяц в подарок'
   if (
     !/^(Уважаемые абоненты|Hurmatli abonentlar|Внимание[! .]*тех|Технические работы|Texnik ishlar)/i.test(
       row.name || '',
@@ -155,8 +162,12 @@ export default defineEventHandler(async (event) => {
         url: (a.url || '#coverage').replace(/^https?:\/\/optikom\.uz\//, '/'),
       })),
       districts: Array.isArray(areas?.[0])
-        ? areas[0].map((d) => ({ ...d, uz: home.districts.find((v) => v.id === d.id)?.uz || d.name }))
-        : home.districts,
+        ? areas[0].map((d) => ({
+            ...d,
+            name: correctCopy(d.name),
+            uz: home.districts.find((v) => v.id === d.id)?.uz || d.name,
+          }))
+        : home.districts.map((d) => ({ ...d, name: correctCopy(d.name) })),
     }
   }
   if (kind === 'street') {

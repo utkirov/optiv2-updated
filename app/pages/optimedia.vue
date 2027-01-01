@@ -45,8 +45,8 @@ const error = computed(() => notice.value === 'error' || (tried.value && failed.
         <div class="stage">
           <div class="intro">
             <h1>
-              <img src="/media/optimedia.svg" alt="Optimedia" width="188" height="34" /><span>{{
-                t('Кино на вечер', 'Kechki kino')
+              <img src="/media/optimedia.svg" alt="" width="188" height="34" /><span>{{
+                t('Optimedia: фильмы и телеканалы', 'Optimedia: filmlar va telekanallar')
               }}</span>
             </h1>
             <div v-if="current" aria-live="polite">
